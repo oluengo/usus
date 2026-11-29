@@ -1,0 +1,53 @@
+# Publicar: everything for a new version in one click (Actions → Publicar → Run workflow, branch main).
+# 1. Checks: run from main, APP_VERSION has its section in CHANGELOG.md and the tag vX.Y.Z doesn't exist yet.
+# 2. Tests (tests.yml).
+# 3. Android (android.yml, release: true): signed APK and the GitHub Release vX.Y.Z (tag, notes from CHANGELOG.md, APK).
+#    Obtainium and Zapstore read that Release (Zapstore listing: `zsp publish` by hand, with SIGN_WITH; never a key here).
+# 4. Web (pages.yml): landing, app (main) and beta on GitHub Pages.
+# Secrets used: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
+name: Publicar
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+  actions: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Version, CHANGELOG and tag
+        id: v
+        run: |
+          [ "$GITHUB_REF" = "refs/heads/main" ] || { echo "::error::Run Publicar on the main branch"; exit 1; }
+          v="$(sed -n 's/.*APP_VERSION = "\([0-9.]*\)".*/\1/p' src/js/01-base.js)"
+          [ -n "$v" ] || { echo "::error::APP_VERSION not found"; exit 1; }
+          grep -q "^## \[$v\]" CHANGELOG.md || { echo "::error::CHANGELOG.md has no section for $v"; exit 1; }
+          grep -q "const CACHE = \"usus-$v\"" sw.js || { echo "::error::sw.js cache is not usus-$v"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" >/dev/null; then echo "::error::Tag v$v already exists: bump APP_VERSION"; exit 1; fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Publishing Usus $v" >> "$GITHUB_STEP_SUMMARY"
+
+  tests:
+    needs: check
+    uses: ./.github/workflows/tests.yml
+
+  android:
+    needs: tests
+    uses: ./.github/workflows/android.yml
+    with:
+      release: true
+    secrets: inherit
+
+  web:
+    needs: android
+    uses: ./.github/workflows/pages.yml
