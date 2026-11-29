@@ -1,0 +1,4 @@
+• Menu history: previous menus are kept with what you marked. They go into backups and into “Analyse with external AI”, so you can see how it goes over time.
+• Today shows only the routine due that day: with an ordered plan, the next pending routine no longer appears if it belongs to another day.
+• Skipping a rest starts the get-ready countdown before the next set, timed or reps, also from the notification.
+…

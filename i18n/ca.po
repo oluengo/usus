@@ -624,6 +624,9 @@ msgstr "Al final, una línia que comenci per «PER AL PROPER MENÚ:» amb els ca
 msgid "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla"
 msgstr "En marcar una sèrie, pregunta quantes repeticions (o segons) te'n van faltar per completar-la"
 
+msgid "Al saltar un descanso, cuenta atrás de preparación antes de la siguiente serie, por tiempo o por repeticiones, también desde la notificación (Ajustes → Tiempos → Preparación; con 0, directo)."
+msgstr "En saltar un descans, compte enrere de preparació abans de la sèrie següent, per temps o per repeticions, també des de la notificació (Ajustos → Temps → Preparació; amb 0, directe)."
+
 msgid "Al terminar (s)"
 msgstr "En acabar (s)"
 
@@ -731,8 +734,8 @@ msgstr "Abans de començar:"
 msgid "Antes de empezar: debajo de «Iniciar», el material que necesita la rutina, en una línea. Lo que no tienes en «Mi material» sale marcado. Sale también sin el catálogo activado."
 msgstr "Abans de començar: sota «Iniciar», el material que necessita la rutina, en una línia. El que no tens a «El meu material» surt marcat. Surt també sense el catàleg activat."
 
-msgid "Antes de una serie por tiempo que empiezas tú"
-msgstr "Abans d'una sèrie per temps que comences tu"
+msgid "Antes de una serie por tiempo que empiezas tú y al saltar un descanso"
+msgstr "Abans d'una sèrie per temps que comences tu i en saltar un descans"
 
 msgid "Anticonceptivo hormonal"
 msgstr "Anticonceptiu hormonal"
@@ -2727,6 +2730,9 @@ msgstr "avui"
 msgid "Hoy"
 msgstr "Avui"
 
+msgid "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."
+msgstr "Avui mostra només la rutina que toca aquell dia: amb un pla en ordre, la següent que falta ja no surt si és d'un altre dia (tampoc compta com a dia d'entrenament a Menú i Àpats)."
+
 msgid "Hoy es el último día: lo que falte contará como saltado."
 msgstr "Avui és l'últim dia: el que falti comptarà com a saltat."
 
@@ -3310,6 +3316,12 @@ msgstr "Menú de la setmana, al Diari: el crea la teva IA (amb les teves prefer�
 
 msgid "Menú guardado"
 msgstr "Menú desat"
+
+msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
+msgstr "Menú: el dejuni es marca en verd o vermell com els plats, i s'obre al dia que tens triat al Diari. A l'editor de rutines, la fletxa que desplega sèries i descansos és més gran."
+
+msgid "Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo."
+msgstr "Menú: els menús anteriors es guarden amb el que vas marcar (menjat, no, canviat i per què, i el dejuni). Van a la còpia de seguretat (fitxer i Nostr) i a «Analitzar amb IA externa», per veure com et va amb el temps."
 
 msgid "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados."
 msgstr "Menú: pestanyes com a la resta de l'app i botons de compartir i exportar ordenats; textos en català i anglès revisats."
@@ -6050,6 +6062,9 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "Antes de una serie por tiempo que empiezas tú"
+#~ msgstr "Abans d'una sèrie per temps que comences tu"
 
 #, python-brace-format
 #~ msgid "Prevista: {d}"

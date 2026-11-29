@@ -1,5 +1,11 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.13.0", [
+    N_("Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo."),
+    N_("Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."),
+    N_("Al saltar un descanso, cuenta atrás de preparación antes de la siguiente serie, por tiempo o por repeticiones, también desde la notificación (Ajustes → Tiempos → Preparación; con 0, directo)."),
+    N_("Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande.")
+  ]],
   ["3.12.0", [
     N_("Menú de 1, 2 o 4 semanas: eliges la duración antes de pedírselo a tu IA. Con 4 semanas escribe 2 distintas que se repiten, para que la respuesta no sea demasiado larga. Un selector de semana encima de los días, y «Analizar la semana» se hace semana a semana."),
     N_("Lista de la compra por semanas, con lo fresco de cada una, y una despensa con lo que aguanta todo el menú. Cada lista se comparte o exporta por separado; el Markdown y el PDF del menú las llevan todas.")

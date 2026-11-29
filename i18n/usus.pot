@@ -623,6 +623,9 @@ msgstr ""
 msgid "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla"
 msgstr ""
 
+msgid "Al saltar un descanso, cuenta atrás de preparación antes de la siguiente serie, por tiempo o por repeticiones, también desde la notificación (Ajustes → Tiempos → Preparación; con 0, directo)."
+msgstr ""
+
 msgid "Al terminar (s)"
 msgstr ""
 
@@ -730,7 +733,7 @@ msgstr ""
 msgid "Antes de empezar: debajo de «Iniciar», el material que necesita la rutina, en una línea. Lo que no tienes en «Mi material» sale marcado. Sale también sin el catálogo activado."
 msgstr ""
 
-msgid "Antes de una serie por tiempo que empiezas tú"
+msgid "Antes de una serie por tiempo que empiezas tú y al saltar un descanso"
 msgstr ""
 
 msgid "Anticonceptivo hormonal"
@@ -2726,6 +2729,9 @@ msgstr ""
 msgid "Hoy"
 msgstr ""
 
+msgid "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."
+msgstr ""
+
 msgid "Hoy es el último día: lo que falte contará como saltado."
 msgstr ""
 
@@ -3308,6 +3314,12 @@ msgid "Menú de la semana, en el Diario: lo crea tu IA (con tus preferencias, in
 msgstr ""
 
 msgid "Menú guardado"
+msgstr ""
+
+msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
+msgstr ""
+
+msgid "Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo."
 msgstr ""
 
 msgid "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados."

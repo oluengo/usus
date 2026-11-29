@@ -29,7 +29,7 @@ function viewData() {
     <div class="lgroup">
       ${srowN("restDef", T("Descanso entre series (s)"), defRest(), 'min="0" step="5"')}
       ${srowN("restXDef", T("Descanso entre ejercicios (s)"), defRestX(), 'min="0" step="5"')}
-      ${srowN("prepDef", T("Preparación (s)"), prepSecs(), 'min="0" max="30"', T("Antes de una serie por tiempo que empiezas tú"))}
+      ${srowN("prepDef", T("Preparación (s)"), prepSecs(), 'min="0" max="30"', T("Antes de una serie por tiempo que empiezas tú y al saltar un descanso"))}
       ${srowN("warnDef", T("Aviso final (s)"), warnSecs(), 'min="0" max="10"', T("Tics en los últimos segundos"))}
       ${srowN("switchDef", T("Cambio de lado (s)"), switchSecs(), 'min="0" max="30"')}
       ${srowS("autoStartChk", T("Inicio automático de series por tiempo"), autoStart(), T("Tras el descanso, la siguiente serie por tiempo empieza sola"))}

@@ -2,6 +2,13 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.13.0] — 2026-12-01
+
+- Menu history: previous menus are kept with what you marked (eaten, not eaten, swapped and why, and fasting). They go into backups (file and Nostr) and into “Analyse with external AI”, so you can see how it goes over time.
+- Today shows only the routine due that day: with an ordered plan, the next pending routine no longer appears if it belongs to another day (nor does it count as a training day in Menu and Meals).
+- Skipping a rest starts the get-ready countdown before the next set, timed or reps, also from the notification (Settings → Timing → Get ready; with 0, straight on).
+- Menu: fasting is marked green or red like dishes, and the menu opens on the day selected in the Diary. In the routine editor, the arrow that shows sets and rests is bigger.
+
 ## [3.12.0] — 2026-11-22
 
 - Menu for 1, 2 or 4 weeks: choose the length before asking your AI. With 4 weeks it writes 2 different weeks that repeat, so the reply isn't too long. A week selector above the days, and “Analyse the week” works week by week.
