@@ -1,18 +1,19 @@
 // Capturas con datos inventados.
 // - Ficha de la tienda (fastlane): Hoy, entrenando, cuenta atrás y progreso, en castellano, català e inglés.
 //   Uso: node scripts/capturas.mjs [es ca en] → fastlane/metadata/android/<idioma>/images/phoneScreenshots/NN-nombre.jpg (540×1170)
-// - Web, README y Zapstore (3.10.0), en inglés: node scripts/capturas.mjs web → screenshots/*.jpg y screenshots/cover.jpg (2000×1067)
+// - Web, README y Zapstore (3.13.0), en inglés: node scripts/capturas.mjs web → screenshots/*.jpg (README, Zapstore),
+//   screenshots/*.webp (landing) y screenshots/cover.jpg (2000×1067)
 // PW_CHROMIUM=/ruta/a/chrome si Playwright no trae su navegador.
 import { chromium } from "@playwright/test";
 import { spawn } from "node:child_process";
-import { mkdirSync, rmSync, readFileSync } from "node:fs";
+import { mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 const VERSION = /const APP_VERSION = "([\d.]+)"/.exec(readFileSync("index.html", "utf8"))[1];
 
 const PORT = 4399, BASE = `http://localhost:${PORT}/`;
 const LOCS = { es: "es-ES", ca: "ca", en: "en-US" };
 const WEB = process.argv.includes("web");
 const langs = process.argv.slice(2).filter(l => LOCS[l]); if (!langs.length && !WEB) langs.push("es", "ca", "en");
-const NOW = new Date("2026-10-23T08:40:00");
+const NOW = new Date("2026-10-19T08:40:00");   // lunes: Hoy enseña la rutina A · Upper (3.13.0: solo la del día)
 const DAY = 864e5, day0 = t => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 const key = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 
@@ -26,6 +27,20 @@ const NAMES = {
     meals: { b: "Oats with banana and walnuts", l: "Lentils with rice and salad", s: "Yogurt with fruit", d: "Potato omelette and tomato" } }
 };
 const X = (xid, sets, reps, type = "reps", extra = {}) => ({ name: xid, xid, sets, reps, type, rest: 90, ...extra });
+/* Menú de ejemplo (inglés) que empieza `from` días antes de NOW: lo pasado, marcado (✓ ✗ ⇄); hist: todo comido */
+function menuSeed(from, hist = false) {
+  const st0 = day0(NOW) - from * DAY;
+  const M = [["Eggs with spinach", "Chicken, rice and greens", "Yogurt with berries", "Salmon with roast vegetables"],
+    ["Oats with banana", "Lentil stew", "Apple and almonds", "Tuna salad"], ["Eggs with avocado", "Turkey and quinoa bowl", "Cottage cheese", "Vegetable omelette"],
+    ["Greek yogurt and oats", "Chickpea curry with rice", "Pear and walnuts", "Grilled fish and peppers"], ["Eggs with tomato", "Beef stir-fry", "Kefir", "Pumpkin soup and eggs"],
+    ["Pancakes with fruit", "Paella with vegetables", "Orange", "Pizza night"], ["Eggs and mushrooms", "Roast chicken", "Yogurt", "Leftovers bowl"]];
+  const ST = [["ok", "ok", "ok", "ok"], ["ok", "sw", "ok", "no"], ["ok", "ok", "ok", "sw"]];
+  const days = M.map((row, i) => { const t = st0 + i * DAY, past = t < day0(NOW);
+    const meals = {}; ["b", "l", "s", "d"].forEach((x, j) => { const st = past ? (hist ? "ok" : (ST[i] || [])[j]) : undefined;
+      meals[x] = { name: row[j], time: "15", ing: [], steps: [], ...(st ? { st } : {}), ...(st === "sw" ? { sw: j === 1 ? "Pasta with tuna" : "Takeaway", why: "tiempo" } : {}), ...(st === "no" ? { why: "hambre" } : {}) }; });
+    return { date: key(t), train: new Date(t).getDay() === 1 || new Date(t).getDay() === 3, meals }; });
+  return { start: key(st0), created: st0 - DAY, people: 1, days, shop: [], tips: [] };
+}
 function data(lang) {
   const n = NAMES[lang];
   const R = [
@@ -107,11 +122,18 @@ async function web() {
   await page.keyboard.press("Escape"); await page.clock.runFor(300);
   if (await page.locator(".modal").count()) await page.locator(".modal button.mx, .modal [data-act$='-close']").first().click();
   await tab(page, "diary"); await page.locator('[data-dmove="-1"]').click(); await shoot(page, "05-diary");
+  await ctx.close();
+  // Menú de la semana con lo marcado (y uno anterior en el historial)
+  ({ ctx, page } = await open({ "wk.menu": menuSeed(3), "wk.menuHist": [{ ...menuSeed(10, true), archived: day0(NOW) - 3 * DAY }] }));
+  await tab(page, "diary"); await page.locator('[data-dsh="menu"]').first().click(); await page.clock.runFor(600);
+  await page.locator('[data-mday="1"]').first().click(); await page.clock.runFor(400); await shoot(page, "15-menu");   // sábado: ✓ ⇄ ✗
+  await ctx.close();
+  ({ ctx, page } = await open({}));
   await tab(page, "stats"); await shoot(page, "06-progress");
   await tab(page, "train"); await page.locator('[data-start="ra1"]').first().click(); await page.locator('[data-act="sess-begin"]').click(); await page.clock.runFor(800);
   await page.locator('[data-done="0:0"]').click(); await page.clock.runFor(30000);
   if (await page.locator(".focus").count()) await page.locator('.focus [data-act="run-skip"]').click();
-  await page.clock.runFor(500); await shoot(page, "03-session");
+  await page.clock.runFor(7000); await shoot(page, "03-session");   // 3.13.0: tras saltar, «Prepárate» (5 s) y vuelta a la serie
   for (const j of [1, 2]) { await page.locator(`[data-done="0:${j}"]`).click(); await page.clock.runFor(600); if (j < 2 && await page.locator(".focus").count()) await page.locator('.focus [data-act="run-skip"]').click(); }
   await page.clock.runFor(20000); await shoot(page, "14-countdown");
   await ctx.close();
@@ -126,5 +148,12 @@ async function web() {
   await p.setContent(`<body style="margin:0;background:#1C1815;display:flex;gap:46px;justify-content:center;padding-top:66px;height:1067px;box-sizing:border-box;overflow:hidden">${
     ["01-today", "14-countdown", "05-diary", "06-progress"].map(f => `<img src="${b64(f)}" style="width:432px;height:935px;border-radius:40px;object-fit:cover;object-position:top">`).join("")}</body>`);
   await p.waitForTimeout(300); await p.screenshot({ path: `${dir}/cover.jpg`, type: "jpeg", quality: 88 }); await c.close();
+  // WebP para la landing (las mismas capturas, más ligeras)
+  const w = await browser.newContext(), wp = await w.newPage();
+  for (const f of ["02-routines", "03-session", "04-plan", "05-diary", "06-progress", "11-cycle-today", "13-exercise-card", "14-countdown", "15-menu", "cover"]) {
+    const url = await wp.evaluate(async src => { const img = new Image(); img.src = src; await img.decode(); const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0); return c.toDataURL("image/webp", 0.82); }, "data:image/jpeg;base64," + readFileSync(`${dir}/${f}.jpg`).toString("base64"));
+    writeFileSync(`${dir}/${f}.webp`, Buffer.from(url.split(",")[1], "base64"));
+  }
+  await w.close();
   console.log(`capturas web → ${dir}/`);
 }

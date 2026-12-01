@@ -90,6 +90,7 @@ section { padding: 4.5rem 0; }
 }
 
 .features { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15.5rem, 1fr)); }
+@media (min-width: 60rem) { .features { grid-template-columns: repeat(3, 1fr); } }
 .feature { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; }
 .feature .ic { width: 2.4rem; height: 2.4rem; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin-bottom: .9rem; }
 .feature .ic svg { width: 1.3rem; height: 1.3rem; }
@@ -157,6 +158,20 @@ footer .links a:hover { color: var(--accent); }
 .avail a { display: inline-flex; align-items: center; gap: .4rem; color: inherit; text-decoration: none; font-weight: 600; opacity: .9; }
 .avail a:hover { opacity: 1; text-decoration: underline; }
 .avail img, .avail svg { width: 1.15rem; height: 1.15rem; border-radius: .28rem; flex: none; }
+.rel { margin-top: 1.2rem; display: grid; gap: 1rem; }
+.rel-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .8rem 1.2rem; }
+.rel-k { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.rel-v { font-size: 1.15rem; font-weight: 700; }
+.rel-v a { color: inherit; }
+.rel-v span { font-weight: 400; font-size: .95rem; color: var(--muted); }
+.rel-dl { margin: 0; display: grid; gap: .7rem; }
+.rel-dl dt { font-size: .82rem; color: var(--muted); margin-bottom: .15rem; }
+.rel-dl dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; }
+.rel-dl code { font-size: .78rem; line-height: 1.55; overflow-wrap: anywhere; }
+.rel-copy { font: inherit; font-size: .78rem; background: none; border: 1px solid var(--line); color: inherit; border-radius: 999px; padding: .15rem .7rem; cursor: pointer; }
+.rel-note { margin: 0; font-size: .88rem; color: var(--muted); }
+.rel-files { display: flex; flex-wrap: wrap; gap: .5rem; }
+.rel-files .size { opacity: .7; font-weight: 400; margin-left: .3rem; }
 </style>
 </head>
 <body>
@@ -193,7 +208,7 @@ footer .links a:hover { color: var(--accent); }
 				<div class="avail"><span>Available on</span><a href="https://zapstore.dev/apps/io.github.oluengo.usus"><img src="img/zapstore.png" alt="">Zapstore</a><a href="https://github.com/ImranR98/Obtainium"><img src="img/obtainium.png" alt="">Obtainium</a><a href="app/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>Web</a></div>
 				<ul class="meta" data-list="meta"></ul>
 			</div>
-			<figure><img src="app/screenshots/cover.jpg" width="2000" height="1067" data-i-alt="heroAlt" alt=""></figure>
+			<figure><img src="app/screenshots/cover.webp" width="2000" height="1067" data-i-alt="heroAlt" alt=""></figure>
 		</div>
 	</div>
 
@@ -224,7 +239,6 @@ footer .links a:hover { color: var(--accent); }
 					<div class="actions">
 						<a class="btn primary" href="https://zapstore.dev/apps/io.github.oluengo.usus"><img class="logo" src="img/zapstore.png" alt="">Zapstore</a>
 						<a class="btn line" href="https://github.com/ImranR98/Obtainium"><img class="logo" src="img/obtainium.png" alt="">Obtainium</a>
-						<a class="btn line" href="https://github.com/oluengo/usus/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-i="apk"></span></a>
 					</div>
 				</div>
 				<div class="card">
@@ -235,6 +249,18 @@ footer .links a:hover { color: var(--accent); }
 						<a class="btn line" href="beta/" data-i="beta"></a>
 					</div>
 				</div>
+			</div>
+			<div class="card rel" data-repo="oluengo/usus">
+				<div class="rel-top">
+					<div><div class="rel-k">Latest release</div><div class="rel-v"><a id="relTag" href="https://github.com/oluengo/usus/releases/latest">See it on GitHub</a> <span id="relDate"></span></div></div>
+					<a class="btn line" id="relApk" href="https://github.com/oluengo/usus/releases/latest"><svg class="dlb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span id="relApkLabel">Download APK</span></a>
+				</div>
+				<dl class="rel-dl">
+					<div><dt>Requires</dt><dd>Android 7.0 or later</dd></div>
+					<div><dt>APK SHA-256</dt><dd><code id="relSha">Shown on the release page</code><button class="rel-copy" data-copy="relSha">Copy</button></dd></div>
+					<div><dt>Signing certificate SHA-256</dt><dd><code id="relCert">28:B6:FF:4A:8F:61:F6:88:D4:B4:9D:C7:E8:B7:2D:95:D5:D9:44:45:D2:A2:30:07:1A:FA:72:B1:B2:D0:3E:C8</code><button class="rel-copy" data-copy="relCert">Copy</button></dd></div>
+				</dl>
+				<p class="rel-note">Check the APK with these values, or let <a href="https://github.com/soupslurpr/AppVerifier">AppVerifier</a> compare the certificate for you. Android, and so Obtainium and Zapstore, only installs updates signed with this same certificate.</p>
 			</div>
 			<p class="note" data-i="installNote"></p>
 		</div>
@@ -301,14 +327,15 @@ const I = {
 			["up", "Progression", "After a session, Usus suggests moving to the next exercise or back to the previous one. You decide."],
 			["book", "Exercise catalogue", "A card for each exercise, equipment and progression.", true],
 			["plan", "Guided plan", "Routines at your level and a plan that rotates variants in order, with deloads and pauses. Also with external AI, which can suggest what to eat too.", true],
-			["diary", "Diary and progress", "Sleep, steps, weight, activity, meals, a menu for 1 to 4 weeks and notes. Consistency, PRs, effort and habits at a glance."],
+			["diary", "Diary and progress", "Sleep, steps, weight, activity, meals and notes. Consistency, PRs, effort and habits at a glance."],
+			["menu", "Menus with history", "A menu for 1 to 4 weeks: mark what you ate, skipped or swapped, and why. Past menus are kept, and the AI analysis uses them too."],
 			["people", "Profiles", "Several people on one phone, optional cycle tracking and light, dark and protector themes."],
 			["share", "Share without servers", "Send workouts, routines and the weekly menu by link or file, or post them on Nostr. Backups and CSV export."]
 		],
 		shotsTitle: "Take a look", shotsLead: "The app is in English, Spanish and Catalan.",
-		shots: [["03-session", "Training"], ["14-countdown", "Countdown"], ["02-routines", "Routines"], ["04-plan", "Plan"], ["05-diary", "Diary"], ["06-progress", "Progress"], ["13-exercise-card", "Exercise card"], ["11-cycle-today", "Cycle"]],
+		shots: [["03-session", "Training"], ["14-countdown", "Countdown"], ["02-routines", "Routines"], ["04-plan", "Plan"], ["05-diary", "Diary"], ["06-progress", "Progress"], ["13-exercise-card", "Exercise card"], ["15-menu", "Weekly menu, marked as you go"], ["11-cycle-today", "Cycle"]],
 		installTitle: "Install", installLead: "Choose how to use it. It's free everywhere.",
-		androidSteps: ["<img class='opt-logo' src='img/zapstore.png' alt=''><b>Zapstore</b>: install Usus from the Nostr app store. Updates arrive there.", "<img class='opt-logo' src='img/obtainium.png' alt=''><b>Obtainium</b>: add <code>github.com/oluengo/usus</code> to get updates from GitHub.", "<svg class='opt-logo dl' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg><b>APK</b>: download it from the latest release and open it. Allow installing from that source if Android asks."],
+		androidSteps: ["<img class='opt-logo' src='img/zapstore.png' alt=''><b>Zapstore</b>: install Usus from the Nostr app store. Updates arrive there.", "<img class='opt-logo' src='img/obtainium.png' alt=''><b>Obtainium</b>: add <code>github.com/oluengo/usus</code> to get updates from GitHub.", "<svg class='opt-logo dl' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg><b>APK</b>: download it below and open it. Allow installing from that source if Android asks."],
 		apk: "Download APK",
 		webTitle: "iPhone or computer",
 		webSteps: ["Open Usus in your browser.", "iPhone (Safari): Share → “Add to Home Screen”.", "Chrome or Edge: the install icon in the address bar."],
@@ -339,6 +366,7 @@ const ICONS = {
 	book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
 	plan: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4M8 14h3M13 17h3"/>',
 	diary: '<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+	menu: '<path d="M7 3v8M5 3v4a2 2 0 0 0 4 0V3M7 11v10M17 3c-1.7 1.2-3 3.6-3 6.5V13h3v8"/>',
 	people: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c2.4.2 4.3 1.9 5 4.5"/>',
 	share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>'
 };
@@ -354,7 +382,7 @@ function render(lang) {
 	document.getElementById("features-list").innerHTML = t.features.map(([ic, h, p, opt]) =>
 		`<div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[ic]}</svg></div><h3>${esc(h)}${opt ? `<span class="opt">${lang === "en" ? "optional" : "opcional"}</span>` : ""}</h3><p>${esc(p)}</p></div>`).join("");
 	document.getElementById("gallery").innerHTML = t.shots.map(([f, c]) =>
-		`<figure><img src="app/screenshots/${f}.jpg" width="540" height="1169" loading="lazy" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
+		`<figure><img src="app/screenshots/${f}.webp" width="540" height="1170" loading="lazy" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
 	document.getElementById("faq-list").innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
 	document.getElementById("changelog").href = "https://github.com/oluengo/usus/blob/main/CHANGELOG.md#english";
 }
@@ -372,6 +400,38 @@ document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click"
 	clearTimeout(ct); ct = setTimeout(() => { copied.textContent = ""; }, ok ? 1800 : 8000);
 }));
 render("en");
+</script>
+<script>
+(() => {
+	const box = document.querySelector("[data-repo]"); if (!box) return;
+	const $ = id => document.getElementById(id);
+	const mb = n => (n / 1048576).toFixed(1) + " MB";
+	document.querySelectorAll(".rel-copy").forEach(b => b.addEventListener("click", () => {
+		const t = $(b.dataset.copy).textContent.trim();
+		navigator.clipboard.writeText(t).then(() => { const o = b.textContent; b.textContent = "Copied"; setTimeout(() => b.textContent = o, 1500); }).catch(() => {});
+	}));
+	fetch("https://api.github.com/repos/" + box.dataset.repo + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+		.then(r => r.ok ? r.json() : Promise.reject(r.status))
+		.then(rel => {
+			const pick = re => (rel.assets || []).find(a => re.test(a.name));
+			if ($("relTag")) { $("relTag").textContent = rel.tag_name; $("relTag").href = rel.html_url; }
+			if ($("relDate") && rel.published_at) $("relDate").textContent = "· " + new Date(rel.published_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+			const apk = pick(/\.apk$/i);
+			if (apk && $("relApk")) {
+				$("relApk").href = apk.browser_download_url;
+				$("relApkLabel").textContent = "Download APK (" + mb(apk.size) + ")";
+				if (apk.digest && $("relSha")) $("relSha").textContent = apk.digest.replace(/^sha256:/, "");
+			}
+			document.querySelectorAll("a[data-asset]").forEach(a => {
+				const f = pick(new RegExp(a.dataset.asset, "i")); if (!f) return;
+				a.href = f.browser_download_url;
+				const s = a.querySelector(".size"); if (s) s.textContent = mb(f.size);
+				const h = a.dataset.sha && $(a.dataset.sha); if (h && f.digest) h.textContent = f.digest.replace(/^sha256:/, "");
+			});
+			document.querySelectorAll("[data-rel-ver]").forEach(e => e.textContent = rel.tag_name);
+		})
+		.catch(() => {});
+})();
 </script>
 </body>
 </html>
