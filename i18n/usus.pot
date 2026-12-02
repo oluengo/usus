@@ -3536,6 +3536,9 @@ msgstr ""
 msgid "No hay suplementos activos."
 msgstr ""
 
+msgid "no hecho"
+msgstr ""
+
 msgid "no lo tienes"
 msgstr ""
 
@@ -4090,6 +4093,9 @@ msgstr ""
 msgid "Pendiente desde el {d}"
 msgstr ""
 
+msgid "Pendientes de la semana:"
+msgstr ""
+
 msgid "Pendientes esta semana"
 msgstr ""
 
@@ -4359,6 +4365,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "Prevista para el {d} (± {n} d)."
+msgstr ""
+
+#, python-brace-format
+msgid "Previsto: {x}"
 msgstr ""
 
 msgid "Primer día"

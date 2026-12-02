@@ -85,7 +85,8 @@ test("recuperar la semana pasada: elegir en qué semana vas", async ({ page }) =
   await page.locator('[data-act="plan-save"]').click();
   expect((await ls(page, "wk.plan")).orderAt).toBe(1);
   await nav(page, "train");
-  await expect(page.locator(".today .sugr")).toHaveCount(0);                            // martes: A · Fuerza es de lunes y miércoles (USU-001)
+  await expect(page.locator(".today .sugr.pri")).toHaveCount(0);                        // martes: A · Fuerza es de lunes y miércoles
+  await expect(page.locator(".today .pendr .sn")).toContainText("A · Fuerza");           // USU-008: el lunes ya pasó → pendiente de la semana
   await expect(page.locator(".today")).toContainText("Semana 2 de");
   expect(errors).toEqual([]);
 });
@@ -118,4 +119,37 @@ test("reiniciar el plan: semana 1 desde hoy, sin contar lo de antes", async ({ p
   await nav(page, "routines"); await page.locator('[data-rview="plan"]').click();
   await expect(page.locator('#planSec [data-act="plan-restart"]')).toBeVisible();
   expect(errors).toEqual([]);
+});
+test("Hoy por días: la del día, pendientes de la semana y Diario con lo previsto (USU-008, USU-009)", async ({ page }) => {
+  const ex = [{ name: "Flexión", sets: 3, reps: 10, type: "reps" }];
+  const RF = [["f1", "Força 1", [1]], ["f2", "Força 2", [3]], ["f3", "Força 3", [5]]].map(([id, name, days]) => ({ id, name, block: "full", variant: "A", days, exercises: ex }))
+    .concat([{ id: "dd", name: "Diària", block: "core", variant: "", days: [0, 1, 2, 3, 4, 5, 6], exercises: ex }]);
+  const P = { enabled: true, order: true, name: "Força", start: "2026-11-30", review: "", phases: [{ id: "x1", variant: "A", weeks: 1 }, { id: "x2", variant: "B", weeks: 1 }], deload: { weeks: 0, every: 0 }, up: false };
+  const ses = (id, r, d, h = 8) => ({ id, start: Date.parse(`${d}T0${h}:00:00`), end: Date.parse(`${d}T0${h}:30:00`), routine: r, exercises: [] });
+  const data = { "wk.routines": RF, "wk.plan": P, "wk.sessions": [ses("s1", "Diària", "2026-11-30")] };
+  const errors = await openApp(page, { clock: new Date("2026-12-02T09:00:00"), data });     // miércoles; Força 1 sin hacer
+  const pri = page.locator(".today .sugr.pri .sn"), pend = page.locator(".today .pendr .sn");
+  await expect(pri).toHaveCount(2); await expect(pri.nth(0)).toContainText("Força 2"); await expect(pri.nth(1)).toContainText("Diària");
+  await expect(pend).toHaveCount(1); await expect(pend).toContainText("Força 1");            // la del lunes; Força 3 (viernes) aún no
+  await expect(page.locator(".today")).toContainText("Pendientes de la semana:");
+  await expect(page.locator(".today")).not.toContainText("Força 3");
+  // Diario: título fijo; el lunes, Diària hecha; el martes sin nada → Previsto (Diària) · no hecho
+  await nav(page, "diary");
+  await expect(page.locator(".dnav")).toContainText("Diario"); await expect(page.locator(".dnav")).not.toContainText("Hoy");
+  await page.locator('[data-dsel="2026-12-01"]').click();
+  await expect(page.locator('.dlist [data-dsh="ses"]')).toContainText("Previsto: Diària · no hecho");
+  await page.locator('[data-dsel="2026-11-30"]').click();
+  await expect(page.locator('.dlist [data-dsh="ses"]')).toContainText("Diària");
+  await expect(page.locator('.dlist [data-dsh="ses"]')).not.toContainText("Previsto");
+  expect(errors).toEqual([]);
+  // Força 2 hecha hoy: ✓ y Repetir; sin Diària en el plan, el martes sería «Descanso»
+  const p2 = await page.context().newPage();
+  const e2 = await openApp(p2, { clock: new Date("2026-12-02T09:00:00"), data: { ...data, "wk.routines": RF.slice(0, 3), "wk.sessions": [ses("s2", "Força 2", "2026-12-02", 7)] } });
+  await expect(p2.locator(".today .sugr.pri")).toContainText("Repetir"); await expect(p2.locator(".today .pendr .sn")).toContainText("Força 1");
+  await nav(p2, "diary"); await p2.locator('[data-dsel="2026-12-01"]').click();
+  await expect(p2.locator('.dlist [data-dsh="ses"]')).toContainText("Descanso");
+  // Semana en curso: «Ver en el Diario» abre hoy
+  await nav(p2, "routines"); await p2.locator('[data-rview="plan"]').click(); await p2.locator('[data-pweek="0"]').click();
+  await expect(p2.locator('.modal [data-day]')).toHaveAttribute("data-day", "2026-12-02");
+  expect(e2).toEqual([]);
 });

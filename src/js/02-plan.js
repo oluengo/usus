@@ -118,10 +118,36 @@ function suggestedFor(w, day) {
   return state.routines.filter(r => normVar(r.variant) ? (!w.deload && normVar(r.variant) === w.variant && vd !== null && (r.days || []).includes(vd)) : (r.days || []).includes(day))
     .sort((a, b) => (normVar(a.variant) ? 1 : 0) - (normVar(b.variant) ? 1 : 0));
 }
-/* Lo previsto para un día concreto (USU-001): en un plan en orden, la siguiente que falta solo si es de ese día
-   (o no tiene días); la de otro día no sale en Hoy ni cuenta en Menú y Comidas */
+/* Modelo «por días» (USU-008). En un plan en orden, lo de un día son las rutinas de la variante de la semana cuyo día
+   es ese (y las de todas las semanas); en descarga o pausa, solo las de todas las semanas. Una rutina de la variante
+   sin días cuenta para cualquier día, como antes (USU-001). Menú y Comidas: «hoy entreno» = hay rutina de ese día. */
 const onDay = (r, day) => !(r.days || []).length || r.days.includes(day);
-const plannedFor = (w, day) => suggestedFor(w, day).filter(r => onDay(r, day));
+const dailyFor = day => state.routines.filter(r => !normVar(r.variant) && (r.days || []).includes(day));
+function plannedFor(w, day) {
+  if (!(w.seq || w.base)) return suggestedFor(w, day);
+  return [...(!w.deload && w.seq ? w.seq.filter(r => onDay(r, day)) : []), ...dailyFor(day)];
+}
+/* Hoy (USU-008): «Toca hoy» = las de la variante cuyo día es hoy y no están hechas esta semana del plan (o hechas hoy:
+   ✓ y Repetir) + las de todas las semanas; «Pendientes de la semana» = las que no se han hecho y cuyo día ya pasó
+   dentro de esta semana del plan (su última vez antes de hoy cae desde que empezó la semana del plan) */
+function todayPlan(w, day, now = Date.now()) {
+  const daily = dailyFor(day);
+  if (!w.seq || w.deload) return { today: w.seq || w.base ? daily : suggestedFor(w, day), pend: [] };
+  const todayK = dayKey(now), doneToday = r => state.sessions.some(s => dayKey(s.start) === todayK && s.routine === r.name);
+  const today = w.seq.filter(r => onDay(r, day) && (!w.done.has(r.name) || doneToday(r)));
+  const t0 = dayStart(w.t), td = dayStart(now), ix = d => WEEK_ORDER.indexOf(d);
+  const passed = r => (r.days || []).some(d => { const back = (ix(day) - ix(d) + 7) % 7 || 7; return addDays(td, -back) >= t0; });
+  return { today: [...today, ...daily], pend: w.seq.filter(r => !w.done.has(r.name) && !today.includes(r) && passed(r)) };
+}
+/* Lo que el plan tenía para un día pasado (USU-009, Diario): la semana del plan de ese día, misma regla por días.
+   Antes del plan o sin plan: las rutinas con ese día. */
+function plannedOnDay(k) {
+  const day = new Date(keyTime(k)).getDay(), pn = planNow(), now = Date.now();
+  if (pn?.status === "on" && k === dayKey(now)) return plannedFor(pn.w, day);
+  const w = pn && pn.status !== "pre" ? [...pn.ws].reverse().find(x => x.t && dayKey(x.t) <= k) : null;
+  if (w) return w.deload ? dailyFor(day) : [...(w.seq || planSeq(w.variant)).filter(r => (r.days || []).includes(day)), ...dailyFor(day)];
+  return state.routines.filter(r => (r.days || []).includes(day));
+}
 function plannedDays(w) {
   if (w.deload) return 0;
   return new Set(state.routines.filter(r => normVar(r.variant) === w.variant).flatMap(r => r.days || [])).size;
@@ -155,13 +181,14 @@ function todayCard() {
   const list = rs => rs.length ? rs.map(row).join("") : `<p class="muted" style="margin:6px 0 0">${T("Hoy no hay ninguna rutina prevista.")}</p>`;
   if (pn?.status === "on") {
     const w = pn.w, next = pn.ws.slice(pn.i + 1).find(x => weekLabel(x) !== weekLabel(w));
-    const L = list(plannedFor(w, today));
+    const tp = todayPlan(w, today), L = list(tp.today);
     return `<div class="panel plan-b today" style="border-color:${w.deload ? "var(--line)" : varColor(w.variant)}">
       <div class="row" style="gap:8px;align-items:flex-start"><div style="flex:1"><b class="tdwk">${T("Semana {n} de {m}", { n: w.n, m: pn.ws.length })}</b><span class="tdvar" style="--vc:${w.deload || w.pause ? "var(--muted)" : varColor(w.variant)}">${weekLabel(w)}</span></div><button class="btn icon ghost" data-act="pl-menu" aria-label="${T("Opciones del plan")}" title="${T("Opciones del plan")}">⋯</button></div>
       ${w.up ? `<p class="muted" style="margin:6px 0 0">↑ ${upRuleOf(PL.get()) === "mark" ? T("Variante repetida: sube 1-2 reps o 1 serie si hay margen.") : T("Variante repetida: subida automática según tu plan.")}</p>` : ""}
       ${w.pause ? `<p class="muted" style="margin:6px 0 0">${T("Plan en pausa: solo rutinas de todas las semanas (p. ej. Diaria). Sigue el {d}.", { d: new Date((pn.ws.slice(pn.i).find(x => !x.pause) || { t: addDays(w.t, 7) }).t).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }) })}</p>`
         : w.deload ? `<p class="muted" style="margin:6px 0 0">${T("Semana de descarga: solo rutinas sin variante (p. ej. Diaria).")}</p>` : ""}
       <div class="muted" style="font-size:.85rem;margin-top:10px">${T("Toca hoy:")}</div>${L}
+      ${tp.pend.length ? `<div class="muted" style="font-size:.85rem;margin-top:12px">${T("Pendientes de la semana:")}</div>${tp.pend.map(r => `<div class="sugr pendr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}<small>${WEEK_ORDER.filter(d => (r.days || []).includes(d)).map(d => DIAS[d]).join(", ")}</small></span><button class="btn small" data-start="${r.id}">${T("Empezar")}</button></div>`).join("")}` : ""}
       ${w.seq && !w.deload ? `<button class="weekline" data-pweek="${pn.i}"><span>${T("Esta semana del plan")}</span><span class="wdots" aria-hidden="true">${w.seq.map(r => `<i class="${w.done.has(r.name) ? "on" : ""}"></i>`).join("")}</span><b>${w.done.size}/${w.seq.length}</b><span aria-hidden="true">›</span></button>` : ""}
       ${next ? `<p class="muted" style="font-size:.8rem;margin:10px 0 0">${next.t ? T("Siguiente: {x} desde el {d}", { x: weekLabel(next), d: new Date(next.t).toLocaleDateString(LOC(), { day: "numeric", month: "short" }) }) : T("Después: {x}", { x: weekLabel(next) })}</p>` : ""}
     </div>`;
@@ -195,8 +222,16 @@ function planWeekModal() {
     ${w.pause ? `<p style="margin:0">${T("Pausa: solo rutinas de todas las semanas.")}</p>` : w.deload ? `<p style="margin:0">${T("Semana de descarga: solo rutinas sin variante (p. ej. Diaria).")}</p>`
       : seq.length ? `<div class="lgroup">${seq.map(r => { const d = doneAt(r); return `<div class="lrow"><span class="t"><b>${esc(r.name)}</b><small>${d ? `✓ ${fmt(d)}` : w.t && !cur && (ord ? false : addDays(w.t, 7) <= Date.now()) ? T("no se hizo") : T("pendiente")}</small></span>${d ? `<span style="color:var(--ok);font-weight:700">✓</span>` : ""}</div>`; }).join("")}</div>`
       : `<p class="muted" style="margin:0">${T("Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan.")}</p>`}
-    <div class="row" style="margin-top:14px;flex-wrap:wrap">${cur ? `<button class="btn primary" data-tab="train">${T("Ir a Hoy")}</button>` : ""}${w.t && w.t <= Date.now() ? `<button class="btn" data-day="${dayKey(w.t)}">${T("Ver en el Diario")}</button>` : ""}</div>
+    <div class="row" style="margin-top:14px;flex-wrap:wrap">${cur ? `<button class="btn primary" data-tab="train">${T("Ir a Hoy")}</button>` : ""}${w.t && w.t <= Date.now() ? `<button class="btn" data-day="${planWeekDiaryDay(ws, i, cur)}">${T("Ver en el Diario")}</button>` : ""}</div>
   </div></div>`;
+}
+/* «Ver en el Diario» (USU-009): hoy si es la semana en curso; si no, el último día de esa semana con algo anotado (o el primero) */
+function planWeekDiaryDay(ws, i, cur) {
+  const today = dayKey(Date.now()); if (cur) return today;
+  const w = ws[i], a = dayKey(w.t), nx = ws[i + 1]?.t, endT = nx ? nx - 1 : w.end ? w.end - 1 : w.last || addDays(dayStart(w.t), 6);
+  let k = dayKey(endT); if (k > today) k = today;
+  for (let j = 0; j < 60 && k >= a; j++, k = dayKey(addDays(keyTime(k), -1))) if (dayNoted(k)) return k;
+  return a;
 }
 /* Menú ⋯ de la tarjeta del plan en Hoy */
 function planMenuModal() {

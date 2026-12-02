@@ -3537,6 +3537,9 @@ msgstr "No sessions to export"
 msgid "No hay suplementos activos."
 msgstr "No active supplements."
 
+msgid "no hecho"
+msgstr "not done"
+
 msgid "no lo tienes"
 msgstr "you don't have it"
 
@@ -4091,6 +4094,9 @@ msgstr "To do"
 msgid "Pendiente desde el {d}"
 msgstr "Due since {d}"
 
+msgid "Pendientes de la semana:"
+msgstr "Pending this week:"
+
 msgid "Pendientes esta semana"
 msgstr "Pending this week"
 
@@ -4361,6 +4367,10 @@ msgstr "Expected"
 #, python-brace-format
 msgid "Prevista para el {d} (± {n} d)."
 msgstr "Expected on {d} (± {n} d)."
+
+#, python-brace-format
+msgid "Previsto: {x}"
+msgstr "Planned: {x}"
 
 msgid "Primer día"
 msgstr "First day"

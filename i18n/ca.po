@@ -3537,6 +3537,9 @@ msgstr "No hi ha sessions per exportar"
 msgid "No hay suplementos activos."
 msgstr "No hi ha suplements actius."
 
+msgid "no hecho"
+msgstr "no fet"
+
 msgid "no lo tienes"
 msgstr "no el tens"
 
@@ -4091,6 +4094,9 @@ msgstr "Pendent"
 msgid "Pendiente desde el {d}"
 msgstr "Pendent des de {d}"
 
+msgid "Pendientes de la semana:"
+msgstr "Pendents de la setmana:"
+
 msgid "Pendientes esta semana"
 msgstr "Pendents aquesta setmana"
 
@@ -4361,6 +4367,10 @@ msgstr "Prevista"
 #, python-brace-format
 msgid "Prevista para el {d} (± {n} d)."
 msgstr "Prevista per al {d} (± {n} d)."
+
+#, python-brace-format
+msgid "Previsto: {x}"
+msgstr "Previst: {x}"
 
 msgid "Primer día"
 msgstr "Primer dia"

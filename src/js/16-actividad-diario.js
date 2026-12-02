@@ -141,6 +141,13 @@ const DICO = {
   food: '<path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.2 1.3-3.5 4-3.5 7.5V13H17"/>',
   cyc: '<path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/>'
 };
+/* Un día con algo anotado (para «Ver en el Diario» desde la semana del plan, USU-009) */
+function dayNoted(kk) {
+  const x = DY.all()[kk] || {};
+  return sleepMin(x.sleep) !== null || DY.supps().some(z => x.supp?.[z.id]?.taken) || state.sessions.some(z => dayKey(z.start) === kk) || ACT.list().some(z => z.k === kk)
+    || +x.steps > 0 || !!(x.note || "").trim() || !!(x.tags || []).length || W.list().some(z => dayKey(z.t) === kk) || !!(x.cyc?.sym || []).length
+    || Object.values(x.meals || {}).some(v => String(v || "").trim()) || +x.water > 0;
+}
 function viewDiary() {
   const k = state.day || dayKey(Date.now()), t = keyTime(k), today = dayKey(Date.now());
   const e = DY.get(k), sl = e.sleep || {}, dur = sleepMin(sl), sp = DY.supps().filter(x => !x.archived), taken = e.supp || {};
@@ -214,14 +221,16 @@ function viewDiary() {
   return `
     <div class="dnav">
       <button class="mv" data-dmove="-1" aria-label="${T("Día anterior")}">‹</button>
-      <div style="flex:1;text-align:center"><div style="font-size:1.3rem;font-weight:700">${k === today ? T("Hoy") : k === dayKey(addDays(Date.now(), -1)) ? T("Ayer") : T("Diario")}</div>
+      <div style="flex:1;text-align:center"><div style="font-size:1.3rem;font-weight:700">${T("Diario")}</div>
         <label class="muted" style="font-size:.85rem">${dateTxt.charAt(0).toUpperCase() + dateTxt.slice(1)}<input type="date" id="dPick" value="${k}" max="${today}" aria-label="${T("Elegir fecha")}" class="dpick"></label></div>
       <button class="mv" data-dmove="1" aria-label="${T("Día siguiente")}" ${k >= today ? "disabled" : ""}>›</button>
     </div>
     ${k !== today ? `<div style="text-align:center;margin-top:6px"><button class="btn ghost small" data-dmove="today">${T("Ir a hoy")}</button></div>` : ""}
     <div class="wstrip">${strip}</div>
     ${menuRow(k)}
-    ${(() => { const tl = `      ${sess.length ? tile("ses", T("Entreno"), `${Math.round(sess.reduce((p, z) => p + (z.end - z.start), 0) / 60000)} min`, `${sess.map(z => esc(z.routine || T("Sesión libre"))).join(" · ")} · ${TN(sess.reduce((p, z) => p + doneSets(z), 0), "{n} serie", "{n} series")}`, true) : ""}
+    ${(() => { const pv = sess.length ? [] : plannedOnDay(k);   // USU-009: sin sesión, lo que tocaba o descanso
+      const tl = `      ${sess.length ? tile("ses", T("Entreno"), `${Math.round(sess.reduce((p, z) => p + (z.end - z.start), 0) / 60000)} min`, `${sess.map(z => esc(z.routine || T("Sesión libre"))).join(" · ")} · ${TN(sess.reduce((p, z) => p + doneSets(z), 0), "{n} serie", "{n} series")}`, true)
+        : tile("ses", T("Entreno"), "", pv.length ? `${T("Previsto: {x}", { x: pv.map(r => esc(r.name)).join(", ") })} · ${T("no hecho")}` : T("Descanso"), false, false, true)}
       ${tile("act", T("Actividad"), acts.length ? (acts.some(a => a.km) ? fmtKm(acts.reduce((p, a) => p + (+a.km || 0), 0)) : fmtActDur(acts.reduce((p, a) => p + (+a.min || 0), 0))) : "—", actTxt, acts.length > 0)}
       ${tile("peso", T("Peso"), dayW ? fmtW(dayW.kg) : "—", !dayW && lastW ? `${T("último")}: ${fmtW(lastW.kg)}` : W.goal() ? `${T("objetivo")} ${fmtW(W.goal())}` : "", !!dayW)}
       ${tile("sleep", T("Sueño"), dur !== null ? fmtHM(dur) : "—", q, dur !== null)}
