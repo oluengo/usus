@@ -3146,6 +3146,9 @@ msgstr "On non-fasting days, a normal menu with all four meals."
 msgid "los días sin entreno"
 msgstr "rest days"
 
+msgid "Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano."
+msgstr "Text boxes (menu recipes, exercise, session and day notes, AI profile and Nostr note) are as tall as their text: you see it all without resizing them by hand."
+
 msgid "Luego"
 msgstr "Next"
 

@@ -1,0 +1,1 @@
+• Text boxes (menu recipes, exercise, session and day notes, AI profile and Nostr note) are as tall as their text: you see it all without resizing them by hand.

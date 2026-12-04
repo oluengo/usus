@@ -3146,6 +3146,9 @@ msgstr "Els dies sense dejuni, menú normal amb els quatre àpats."
 msgid "los días sin entreno"
 msgstr "els dies sense entrenament"
 
+msgid "Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano."
+msgstr "Els quadres de text (receptes del menú, notes de l'exercici, de la sessió i del dia, perfil per a la IA i nota de Nostr) tenen l'alçada del seu text: es veu sencer sense haver-los d'engrandir a mà."
+
 msgid "Luego"
 msgstr "Després"
 

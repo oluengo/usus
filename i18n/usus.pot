@@ -3145,6 +3145,9 @@ msgstr ""
 msgid "los días sin entreno"
 msgstr ""
 
+msgid "Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano."
+msgstr ""
+
 msgid "Luego"
 msgstr ""
 

@@ -2,6 +2,10 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.14.1] — 2026-12-04
+
+- Text boxes (menu recipes, exercise, session and day notes, AI profile and Nostr note) are as tall as their text: you see it all without resizing them by hand.
+
 ## [3.14.0] — 2026-12-04
 
 - Today, by day: “Due today” shows the routine of the week's variant that belongs to today (plus the every-week ones). Below, “Pending this week”: those from days that have already passed and you didn't do, so you can catch up.

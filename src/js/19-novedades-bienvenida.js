@@ -1,5 +1,8 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.14.1", [
+    N_("Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano.")
+  ]],
   ["3.14.0", [
     N_("Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas."),
     N_("Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado."),

@@ -1236,7 +1236,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.14.0";
+const APP_VERSION = "3.14.1";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -4760,6 +4760,9 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.14.1", [
+    N_("Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano.")
+  ]],
   ["3.14.0", [
     N_("Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas."),
     N_("Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado."),
@@ -8402,6 +8405,7 @@ const I18N = {
     "Los días de entreno, más energía antes y proteína después. Los días sin entreno, algo más ligero.": "Els dies d'entrenament, més energia abans i proteïna després. Els dies sense entrenament, una mica més lleuger.",
     "Los días sin ayuno, menú normal con las cuatro comidas.": "Els dies sense dejuni, menú normal amb els quatre àpats.",
     "los días sin entreno": "els dies sense entrenament",
+    "Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano.": "Els quadres de text (receptes del menú, notes de l'exercici, de la sessió i del dia, perfil per a la IA i nota de Nostr) tenen l'alçada del seu text: es veu sencer sense haver-los d'engrandir a mà.",
     "Luego": "Després",
     "Lútea": "Lútia",
     "M": "Dt",
@@ -10329,6 +10333,7 @@ const I18N = {
     "Los días de entreno, más energía antes y proteína después. Los días sin entreno, algo más ligero.": "On training days, more energy before and protein after. On rest days, something lighter.",
     "Los días sin ayuno, menú normal con las cuatro comidas.": "On non-fasting days, a normal menu with all four meals.",
     "los días sin entreno": "rest days",
+    "Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano.": "Text boxes (menu recipes, exercise, session and day notes, AI profile and Nostr note) are as tall as their text: you see it all without resizing them by hand.",
     "Luego": "Next",
     "Lútea": "Luteal",
     "M": "T",
