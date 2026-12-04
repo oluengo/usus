@@ -120,7 +120,7 @@ function sessionCard(s) {
       <div class="muted" style="font-size:.875rem">${d.toLocaleTimeString(LOC(), { hour: "numeric", minute: "2-digit" })} · ${mins} min · ${doneSets(s)} ${T("series")} · ${fmtWork(sessionWork(s))}</div></div></summary>
     <div class="body">
       <table>${s.exercises.map(e => `<tr><td>${xLink(e, esc(exLabel(e)))}${e.from ? `<span class="hint2">${T("en lugar de {x}", { x: esc(e.from) })}</span>` : ""}${e.note ? `<span class="hint2">✎ ${esc(e.note)}</span>` : ""}</td><td class="muted">${e.sets.map(x => fmtSet(x, isTime(e), sideReps(e)) + (rirTxt(x, e) ? ` (${rirTxt(x, e)})` : "")).join(", ")}${sideReps(e) ? ` <span style="font-size:.75rem">(${T("izq/der")})</span>` : ""}${e.sets.some(x => rirTxt(x, e)) ? ` <span style="font-size:.75rem">(${T("RIR")})</span>` : ""}</td></tr>`).join("")}</table>
-      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${s.id}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea id="ssn_${s.id}" data-ssnote="${s.id}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
+      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${s.id}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea class="autofit" id="ssn_${s.id}" data-ssnote="${s.id}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
         ${s.exercises.map((e, i) => `<label class="muted" style="font-size:.85rem;display:block;margin-top:8px" for="sxn_${s.id}_${i}">✎ ${esc(exLabel(e))}</label><input type="text" id="sxn_${s.id}_${i}" data-sxnote="${s.id}:${i}" maxlength="140" value="${esc(e.note || "")}">`).join("")}
         <button class="btn small primary" style="margin-top:10px" data-act="snote-done">${T("Hecho")}</button></div>`
         : `${s.note ? `<p style="margin:10px 0 0">✎ ${esc(s.note)}</p>` : ""}`}
@@ -210,7 +210,7 @@ function viewDiary() {
     food: foodSheet(k, e),
     menu: menuSheet(k),
     note: `    <div class="panel">
-      <textarea id="dNote" rows="3" placeholder="${T("Cómo ha ido, por qué no se ha podido entrenar, molestias…")}">${esc(e.note || "")}</textarea>
+      <textarea class="autofit" id="dNote" rows="3" placeholder="${T("Cómo ha ido, por qué no se ha podido entrenar, molestias…")}">${esc(e.note || "")}</textarea>
       <div class="chips">${TAGS.map(([tk, tn]) => `<button data-dtag="${tk}" class="${(e.tags || []).includes(tk) ? "on" : ""}" aria-pressed="${(e.tags || []).includes(tk)}">${T(tn)}</button>`).join("")}</div>
     </div>`
   };

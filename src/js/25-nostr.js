@@ -283,7 +283,7 @@ function nsPostModal() {
       <div class="row" style="margin-top:14px"><a class="btn" style="flex:1;text-align:center" href="https://njump.me/${esc(p.done)}" target="_blank" rel="noopener">${T("Verla en njump.me")} ↗</a><button class="btn primary" style="flex:1" data-act="ns-post-close">${T("Hecho")}</button></div>`
     : p.quick ? `<p class="nsbusy" role="status" style="text-align:center">${esc(b || T("Publicando…"))}</p>`
     : c ? `<p class="muted" style="font-size:.85rem;margin:0 0 10px">${T("Nota pública con tu cuenta {x}. Revisa el texto: lo verá cualquiera.", { x: `<b style="color:var(--ink)">${esc(c.name || nsShort(c))}</b>` })}</p>
-      <textarea id="nsText" class="nstext" rows="9" aria-label="${T("Texto de la nota")}">${esc(p.text)}</textarea>
+      <textarea id="nsText" class="nstext autofit" rows="9" aria-label="${T("Texto de la nota")}">${esc(p.text)}</textarea>
       ${p.k === "sess" ? `<label class="shopt"><span>${T("Con la imagen del entreno")}<small class="muted" style="display:block;font-size:.78rem">${T("Se sube a un servidor Blossom y queda pública.")}</small></span><input type="checkbox" role="switch" id="nsImg" ${p.img ? "checked" : ""}></label>` : ""}
       ${b ? `<p class="nsbusy" role="status">${esc(b)}</p>` : ""}
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="ns-post-close">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="ns-post-go" ${b ? "disabled" : ""}>${T("Publicar")}</button></div>`

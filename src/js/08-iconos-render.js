@@ -36,7 +36,15 @@ function render() {
   document.body.classList.toggle("rtw", state.tab === "routines" && !state.editing && !state.print);
   document.body.classList.toggle("stw", state.tab === "data" && !state.link);
   if (state.print) fitPrint();
+  fitAreas();
 }
+/* Textos que se editan (recetas del menú, notas…): alto fijo según el texto, sin redimensionar a mano. Con
+   field-sizing lo hace el navegador; si no, se mide. Dentro de un desplegable cerrado se mide al abrirlo. */
+const FIT_CSS = typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content");
+function fitArea(t) { if (FIT_CSS || !t.offsetParent) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+function fitAreas(root = document) { if (!FIT_CSS) root.querySelectorAll("textarea.autofit").forEach(fitArea); }
+document.addEventListener("input", ev => { if (ev.target.matches?.("textarea.autofit")) fitArea(ev.target); });
+document.addEventListener("toggle", ev => { if (ev.target.open) fitAreas(ev.target); }, true);
 
 /* Cabecera estándar de las ventanas: [‹ atrás (pasos)] título [✕ cerrar]. Fija arriba al desplazar. */
 const II = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';   // ficha (información)

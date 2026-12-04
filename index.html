@@ -1015,6 +1015,9 @@ body:has(.sbar) .rest{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 .flab{font-size:.8rem;color:var(--muted)}
 .fwin{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:.86rem;font-weight:600}
 .mfast{margin-top:8px}.mfast .mst{grid-template-columns:1fr 1fr}
+
+/* Textos que se ajustan a su contenido (todo visible, sin tirador) */
+textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:calc(2lh + 18px);max-height:none}
 /* Pantalla ancha: barra de secciones lateral */
 @media (min-width:1000px){
   body{padding-left:216px}
@@ -2319,7 +2322,7 @@ function aiFields(f, pre, noBasic) {
   return `${noBasic ? "" : `<div class="aitwo"><div><label class="muted" for="${pre}birth">${T("Fecha de nacimiento")}</label><input type="date" id="${pre}birth" value="${v("birth")}"></div>
       <div><label class="muted" for="${pre}height">${T("Altura (cm)")}</label><input type="number" id="${pre}height" min="80" max="250" inputmode="numeric" value="${v("height")}"></div></div>`}
     <label class="muted" for="${pre}level">${T("Experiencia entrenando")}</label><select id="${pre}level"><option value="">—</option>${AI_LEVELS.map(([k, n]) => `<option value="${k}" ${f.level === k ? "selected" : ""}>${T(n)}</option>`).join("")}</select>
-    ${AI_F.map(([k, n, ph, big]) => `<label class="muted" for="${pre}${k}">${T(n)}</label>${big ? `<textarea id="${pre}${k}" rows="2" maxlength="400" placeholder="${T(ph)}">${v(k)}</textarea>` : `<input type="text" id="${pre}${k}" maxlength="200" placeholder="${T(ph)}" value="${v(k)}">`}`).join("")}`;
+    ${AI_F.map(([k, n, ph, big]) => `<label class="muted" for="${pre}${k}">${T(n)}</label>${big ? `<textarea class="autofit" id="${pre}${k}" rows="2" maxlength="400" placeholder="${T(ph)}">${v(k)}</textarea>` : `<input type="text" id="${pre}${k}" maxlength="200" placeholder="${T(ph)}" value="${v(k)}">`}`).join("")}`;
 }
 function readAiFields(pre) {
   const g = id => document.getElementById(pre + id); if (!g("birth")) return null;
@@ -2484,7 +2487,7 @@ function aipModal() {
   const a = state.aip; if (!a) return "";
   const f = a.f, st = a.step, v = k => esc(f[k] ?? ""), fem = curProf().sex !== "m";
   const inp = (k, lab, ph = "", t = "text", tag = "") => `<label class="muted" for="aip_${k}">${T(lab)}${tag ? ` <span class="aitag">${T(tag)}</span>` : ""}</label><input type="${t}" id="aip_${k}" value="${v(k)}" ${ph ? `placeholder="${T(ph)}"` : ""} ${t === "number" ? 'inputmode="numeric"' : ""} maxlength="200">`;
-  const ta = (k, lab, ph = "") => `<label class="muted" for="aip_${k}">${T(lab)}</label><textarea id="aip_${k}" rows="2" maxlength="400" ${ph ? `placeholder="${T(ph)}"` : ""}>${v(k)}</textarea>`;
+  const ta = (k, lab, ph = "") => `<label class="muted" for="aip_${k}">${T(lab)}</label><textarea class="autofit" id="aip_${k}" rows="2" maxlength="400" ${ph ? `placeholder="${T(ph)}"` : ""}>${v(k)}</textarea>`;
   const sel = (k, lab, opts) => `<label class="muted" for="aip_${k}">${T(lab)}</label><select id="aip_${k}">${opts.map(([o, n]) => `<option value="${o}" ${String(f[k]) === String(o) ? "selected" : ""}>${T(n)}</option>`).join("")}</select>`;
   const ch = (k, opts, multi) => `<div class="chips">${opts.map(([o, n]) => { const on = multi ? (f[k] || []).includes(o) : f[k] === o; return `<button data-aipc="${k}" data-v="${o}" class="${on ? "on" : ""}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>`;
   const STEPS = [N_("Sobre ti"), N_("Qué buscas"), N_("Tu semana"), N_("Para la IA")];
@@ -2856,7 +2859,15 @@ function render() {
   document.body.classList.toggle("rtw", state.tab === "routines" && !state.editing && !state.print);
   document.body.classList.toggle("stw", state.tab === "data" && !state.link);
   if (state.print) fitPrint();
+  fitAreas();
 }
+/* Textos que se editan (recetas del menú, notas…): alto fijo según el texto, sin redimensionar a mano. Con
+   field-sizing lo hace el navegador; si no, se mide. Dentro de un desplegable cerrado se mide al abrirlo. */
+const FIT_CSS = typeof CSS !== "undefined" && CSS.supports?.("field-sizing", "content");
+function fitArea(t) { if (FIT_CSS || !t.offsetParent) return; t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+function fitAreas(root = document) { if (!FIT_CSS) root.querySelectorAll("textarea.autofit").forEach(fitArea); }
+document.addEventListener("input", ev => { if (ev.target.matches?.("textarea.autofit")) fitArea(ev.target); });
+document.addEventListener("toggle", ev => { if (ev.target.open) fitAreas(ev.target); }, true);
 
 /* Cabecera estándar de las ventanas: [‹ atrás (pasos)] título [✕ cerrar]. Fija arriba al desplazar. */
 const II = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';   // ficha (información)
@@ -2982,7 +2993,7 @@ function exCard(e, ei) {
     <div class="ex-head"><strong>${esc(exLabel(e))}</strong><button class="xinfo" style="font-family:inherit" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}">⇄</button><button class="xinfo${e.note || nOpen ? " on" : ""}" style="font-family:inherit" data-enote="${ei}" aria-label="${T("Nota")}" title="${T("Nota")}">✎</button>${e.xid && CATBY[e.xid] ? `<button class="xinfo" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}">i</button>` : ""}
       <span class="hint">${prev ? T("Anterior") + ": " + prev.map(p => fmtSet(p, tm, sideReps(e)) + (rirTxt(p, e) ? ` (${rirTxt(p, e)})` : "")).join(", ") : e.from ? T("Primera vez con este ejercicio") : ""}${lx?.e.note ? `<span class="hint2">✎ ${esc(lx.e.note)}</span>` : ""}${lsw ? `<span class="hint2">${T("La última vez lo cambiaste por {x}", { x: esc(exName(lsw)) })}${lsw.note ? `: ✎ ${esc(lsw.note)}` : ""}</span>` : ""}</span>
       ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${ei}">${T("Deshacer")}</button></span>` : ""}
-      ${nOpen ? `<textarea class="exnote" data-enotet="${ei}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
+      ${nOpen ? `<textarea class="exnote autofit" data-enotet="${ei}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
       <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
       <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
     <div class="sets${sideReps(e) ? " two" : ""}">
@@ -3949,7 +3960,7 @@ function sessionCard(s) {
       <div class="muted" style="font-size:.875rem">${d.toLocaleTimeString(LOC(), { hour: "numeric", minute: "2-digit" })} · ${mins} min · ${doneSets(s)} ${T("series")} · ${fmtWork(sessionWork(s))}</div></div></summary>
     <div class="body">
       <table>${s.exercises.map(e => `<tr><td>${xLink(e, esc(exLabel(e)))}${e.from ? `<span class="hint2">${T("en lugar de {x}", { x: esc(e.from) })}</span>` : ""}${e.note ? `<span class="hint2">✎ ${esc(e.note)}</span>` : ""}</td><td class="muted">${e.sets.map(x => fmtSet(x, isTime(e), sideReps(e)) + (rirTxt(x, e) ? ` (${rirTxt(x, e)})` : "")).join(", ")}${sideReps(e) ? ` <span style="font-size:.75rem">(${T("izq/der")})</span>` : ""}${e.sets.some(x => rirTxt(x, e)) ? ` <span style="font-size:.75rem">(${T("RIR")})</span>` : ""}</td></tr>`).join("")}</table>
-      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${s.id}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea id="ssn_${s.id}" data-ssnote="${s.id}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
+      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${s.id}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea class="autofit" id="ssn_${s.id}" data-ssnote="${s.id}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
         ${s.exercises.map((e, i) => `<label class="muted" style="font-size:.85rem;display:block;margin-top:8px" for="sxn_${s.id}_${i}">✎ ${esc(exLabel(e))}</label><input type="text" id="sxn_${s.id}_${i}" data-sxnote="${s.id}:${i}" maxlength="140" value="${esc(e.note || "")}">`).join("")}
         <button class="btn small primary" style="margin-top:10px" data-act="snote-done">${T("Hecho")}</button></div>`
         : `${s.note ? `<p style="margin:10px 0 0">✎ ${esc(s.note)}</p>` : ""}`}
@@ -4039,7 +4050,7 @@ function viewDiary() {
     food: foodSheet(k, e),
     menu: menuSheet(k),
     note: `    <div class="panel">
-      <textarea id="dNote" rows="3" placeholder="${T("Cómo ha ido, por qué no se ha podido entrenar, molestias…")}">${esc(e.note || "")}</textarea>
+      <textarea class="autofit" id="dNote" rows="3" placeholder="${T("Cómo ha ido, por qué no se ha podido entrenar, molestias…")}">${esc(e.note || "")}</textarea>
       <div class="chips">${TAGS.map(([tk, tn]) => `<button data-dtag="${tk}" class="${(e.tags || []).includes(tk) ? "on" : ""}" aria-pressed="${(e.tags || []).includes(tk)}">${T(tn)}</button>`).join("")}</div>
     </div>`
   };
@@ -6145,7 +6156,7 @@ function nsPostModal() {
       <div class="row" style="margin-top:14px"><a class="btn" style="flex:1;text-align:center" href="https://njump.me/${esc(p.done)}" target="_blank" rel="noopener">${T("Verla en njump.me")} ↗</a><button class="btn primary" style="flex:1" data-act="ns-post-close">${T("Hecho")}</button></div>`
     : p.quick ? `<p class="nsbusy" role="status" style="text-align:center">${esc(b || T("Publicando…"))}</p>`
     : c ? `<p class="muted" style="font-size:.85rem;margin:0 0 10px">${T("Nota pública con tu cuenta {x}. Revisa el texto: lo verá cualquiera.", { x: `<b style="color:var(--ink)">${esc(c.name || nsShort(c))}</b>` })}</p>
-      <textarea id="nsText" class="nstext" rows="9" aria-label="${T("Texto de la nota")}">${esc(p.text)}</textarea>
+      <textarea id="nsText" class="nstext autofit" rows="9" aria-label="${T("Texto de la nota")}">${esc(p.text)}</textarea>
       ${p.k === "sess" ? `<label class="shopt"><span>${T("Con la imagen del entreno")}<small class="muted" style="display:block;font-size:.78rem">${T("Se sube a un servidor Blossom y queda pública.")}</small></span><input type="checkbox" role="switch" id="nsImg" ${p.img ? "checked" : ""}></label>` : ""}
       ${b ? `<p class="nsbusy" role="status">${esc(b)}</p>` : ""}
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="ns-post-close">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="ns-post-go" ${b ? "disabled" : ""}>${T("Publicar")}</button></div>`
@@ -6633,8 +6644,8 @@ function menuSheet(k) {
       ${p.st === "sw" ? `<input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar?")}" maxlength="80" style="margin-top:8px">` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
       <details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
-        <label class="flab" for="mi_${di}${x}">${T("Ingredientes (uno por línea)")}</label><textarea id="mi_${di}${x}" data-ming="${id}" rows="${Math.min(8, Math.max(2, p.ing.length))}">${esc(lines(p.ing))}</textarea>
-        <label class="flab" for="ms_${di}${x}">${T("Pasos (uno por línea)")}</label><textarea id="ms_${di}${x}" data-mstep="${id}" rows="${Math.min(6, Math.max(2, p.steps.length))}">${esc(lines(p.steps))}</textarea></details>
+        <label class="flab" for="mi_${di}${x}">${T("Ingredientes (uno por línea)")}</label><textarea class="autofit" id="mi_${di}${x}" data-ming="${id}" rows="2">${esc(lines(p.ing))}</textarea>
+        <label class="flab" for="ms_${di}${x}">${T("Pasos (uno por línea)")}</label><textarea class="autofit" id="ms_${di}${x}" data-mstep="${id}" rows="2">${esc(lines(p.steps))}</textarea></details>
     </div>`; };
   const wd = m.days.slice(wk * 7, wk * 7 + 7), marked = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name && x.meals[y].st).length, 0), total = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name).length, 0);
   return `${tabs}${strip}

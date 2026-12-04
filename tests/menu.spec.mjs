@@ -246,3 +246,14 @@ test("historial de menús: al hacer uno nuevo se guarda el anterior con su segui
   expect((await ls(b, "wk.menuHist")).map(m => m.start)).toEqual(["2026-11-09", "2026-11-23"]);
   expect(errors).toEqual([]);
 });
+test("recetas del menú: el texto se ve entero, sin redimensionar a mano", async ({ page }) => {
+  const errors = await openApp(page, { clock: new Date("2026-11-26T10:00:00") });
+  await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click(); await page.locator('[data-act="menu-hand"]').click();
+  await page.fill('[data-mname="3:l"]', "Lentejas"); await page.locator('[data-mname="3:l"]').dispatchEvent("change");
+  const box = page.locator('.mmeal [data-ming="3:l"]');
+  await page.locator('.mmeal:has([data-ming="3:l"]) details.aimanual summary').click();
+  await box.fill(Array.from({ length: 9 }, (_, i) => `Ingrediente ${i + 1} con un nombre bastante largo para que no quepa en una sola línea`).join("\n"));
+  const m = await box.evaluate(t => ({ sh: t.scrollHeight, ch: t.clientHeight, rs: getComputedStyle(t).resize }));
+  expect(m.sh).toBeLessThanOrEqual(m.ch + 1); expect(m.rs).toBe("none");
+  expect(errors).toEqual([]);
+});

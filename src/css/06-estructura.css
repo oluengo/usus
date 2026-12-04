@@ -341,3 +341,6 @@ body:has(.sbar) .rest{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 .flab{font-size:.8rem;color:var(--muted)}
 .fwin{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-size:.86rem;font-weight:600}
 .mfast{margin-top:8px}.mfast .mst{grid-template-columns:1fr 1fr}
+
+/* Textos que se ajustan a su contenido (todo visible, sin tirador) */
+textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:calc(2lh + 18px);max-height:none}

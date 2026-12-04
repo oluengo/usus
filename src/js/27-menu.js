@@ -252,8 +252,8 @@ function menuSheet(k) {
       ${p.st === "sw" ? `<input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar?")}" maxlength="80" style="margin-top:8px">` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
       <details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
-        <label class="flab" for="mi_${di}${x}">${T("Ingredientes (uno por línea)")}</label><textarea id="mi_${di}${x}" data-ming="${id}" rows="${Math.min(8, Math.max(2, p.ing.length))}">${esc(lines(p.ing))}</textarea>
-        <label class="flab" for="ms_${di}${x}">${T("Pasos (uno por línea)")}</label><textarea id="ms_${di}${x}" data-mstep="${id}" rows="${Math.min(6, Math.max(2, p.steps.length))}">${esc(lines(p.steps))}</textarea></details>
+        <label class="flab" for="mi_${di}${x}">${T("Ingredientes (uno por línea)")}</label><textarea class="autofit" id="mi_${di}${x}" data-ming="${id}" rows="2">${esc(lines(p.ing))}</textarea>
+        <label class="flab" for="ms_${di}${x}">${T("Pasos (uno por línea)")}</label><textarea class="autofit" id="ms_${di}${x}" data-mstep="${id}" rows="2">${esc(lines(p.steps))}</textarea></details>
     </div>`; };
   const wd = m.days.slice(wk * 7, wk * 7 + 7), marked = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name && x.meals[y].st).length, 0), total = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name).length, 0);
   return `${tabs}${strip}
