@@ -39,5 +39,8 @@ export const ROUTINES = [
 ];
 export const TIMERS = { "wk.prep": 2, "wk.warn": 1, "wk.switch": 2, "wk.fx": "off", "wk.effort": { pem: false, rir: false } };
 /* Qué se ve: título y fase de la cuenta atrás, o el ejercicio en pantalla */
-export const phase = page => page.evaluate(() => { const f = document.querySelector(".focus"); return f ? f.querySelector(".fx").textContent + " / " + f.querySelector(".fph").textContent : "vista: " + (document.querySelector(".ex .ex-head strong")?.textContent || "—"); });
+export const phase = page => page.evaluate(() => { const f = document.querySelector(".focus"); if (!f) return "vista: " + (document.querySelector(".ex .ex-head strong")?.textContent || "—");
+  // USU-010: la fase de trabajo dice «Trabaja»; la serie está en la tabla («1 de 2»)
+  const ph = f.querySelector(".fph").textContent, se = f.querySelector(".ftab b")?.textContent, m = /^Trabaja(?: · lado (\d))?$/.exec(ph);
+  return f.querySelector(".fx").textContent + " / " + (m ? `Serie ${se}${m[1] ? ` · lado ${m[1]}` : ""}` : ph); return "vista: " + (document.querySelector(".ex .ex-head strong")?.textContent || "—"); });
 export const done = page => page.evaluate(() => JSON.parse(localStorage.getItem("wk.active")).exercises.map(e => e.sets.map(s => (s.done ? 1 : 0)).join("")).join(" "));

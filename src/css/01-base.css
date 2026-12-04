@@ -110,7 +110,23 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 .fdots i{width:28px;height:6px;border-radius:3px;background:var(--line)}
 .fdots i.d{background:var(--ok)}
 .fdots i.c{background:var(--accent)}
-.fbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;width:100%;margin-top:18px}
+.fbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;width:100%;margin-top:10px}
+/* Pantalla de trabajo con distribución fija (USU-010): filas de alto fijo; en pantallas bajas se encoge el anillo */
+.fgrid{gap:8px}
+.fhead{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;min-height:3.4em}.fhx{flex:1;min-width:0}
+.fhead .fx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsub{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.finfo{font-size:1.2rem;flex:none}.finfo:disabled{opacity:.35}
+.ftab{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ftab div{padding:8px 6px;display:flex;flex-direction:column;gap:2px;min-width:0}.ftab div+div{border-left:1px solid var(--line)}
+.ftab span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ftab b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgrid .fph{margin-top:4px;font-weight:600;color:var(--ink)}
+.fgrid .fring{width:min(64vw,260px,max(110px,calc(100dvh - 520px)));margin:2px 0}
+@media (max-height:640px){.fgrid .fnum{font-size:2.6rem}.frow{min-height:42px;padding:4px 0}.frow.fef{min-height:72px}.fhead{min-height:3em}.fgrid{gap:6px}}
+.frow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;border-top:1px solid var(--line);padding:6px 0}
+.fk{flex:none;width:68px;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.fnext{flex:1;min-width:0}
+.frow.fef{min-height:86px}.fef.off>span:last-child{font-style:italic}.focus .fef .rirbar{flex:1;margin:0;max-width:none}
+.fadj .btn:disabled{opacity:.4}
+.fstop{margin-top:4px;color:var(--muted);border-color:transparent}
 .fbtns .btn{padding:14px 6px;font-size:1rem}
 .nwl{margin:0;padding-left:18px;line-height:1.55}
 .nwl li{margin:3px 0}

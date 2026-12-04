@@ -190,46 +190,45 @@ function cancelRun() { if (run) { clearInterval(runT); run = null; } syncAwake()
 /* Pantalla encendida mientras hay una sesión en marcha (o una cuenta atrás) */
 const syncAwake = () => keepAwake(!!run || !!(state.active && !state.active.pre));
 document.addEventListener("toggle", ev => { if (ev.target.matches?.("details[data-plans]")) state.plansOpen = ev.target.open; }, true);
-document.addEventListener("toggle", ev => { if (run && ev.target.matches?.("details.fnx")) run.nxo = ev.target.open ? run.i : null; }, true);  // ficha del siguiente: abierta solo en este descanso
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { wakeLock = null; syncAwake(); } });
-/* Descanso antes de otro ejercicio: su ficha resumida (para qué sirve y cómo se hace) y enlace a la completa */
-function nextCard(e) {
-  const x = e?.xid && catReady() && CATBY[e.xid]; if (!x) return "";
-  const inf = x.info?.[LANG] || x.info?.es || {}, how = inf.how || [];
-  return `<details class="fnx"${run?.nxo === run?.i ? " open" : ""}><summary class="fnxh"><b>${esc(xName(x))}</b>${LV(x.level)}<span class="fnxc">${T("Cómo se hace")}</span></summary>
-    ${inf.why ? `<p>${esc(inf.why)}</p>` : ""}${how.length ? `<ol>${how.map(h => `<li>${esc(h)}</li>`).join("")}</ol>` : ""}
-    ${e.note ? `<p class="fnxn">✎ ${esc(e.note)}</p>` : ""}<button class="xl" data-xinfo="${esc(x.id)}">${T("Ver la ficha completa")}</button></details>`;
-}
+/* Pantalla de trabajo (USU-010): las mismas filas en el mismo sitio en todas las fases; lo que no aplica, vacío o atenuado.
+   1 ejercicio (+ rutina · ejercicio X de Y, ⓘ ficha) · 2 tabla Serie / Vuelta / Objetivo · 3 fase y anillo
+   4 Luego y Esfuerzo (la pregunta, solo en el descanso) · 5 −5/+5 s (solo en descansos), Pausa/Saltar y Parar aparte */
 function focusView() {
   if (!run || !state.active) return "";
-  const f = run.q[run.i], e = exOf(f.ei) || {}, nx = run.q[run.i + 1], left = run.lead ? Math.max(0, Math.ceil((run.lead - Date.now()) / 1000)) : run.paused ? Math.ceil(run.rem / 1000) : Math.max(0, Math.ceil((run.end - Date.now()) / 1000));
-  const holding = run.paused && !run.lead;
-  const nSets = e.sets?.length || 0;
-  const title = f.k === "restx" ? T("Descanso entre ejercicios") : esc(e.name || "");
-  const label = f.k === "prep" ? T("Prepárate") : f.k === "switch" ? T("Cambia de lado") : f.k === "rest" ? (f.g === 2 ? T("Descanso entre vueltas") : f.g ? T("Cambio de ejercicio") : T("Descanso entre series")) : f.k === "restx" ? ""
-    : (f.side ? T("Serie {n} de {m} · lado {s}", { n: f.si + 1, m: nSets, s: f.side === "a" ? 1 : 2 }) : T("Serie {n} de {m}", { n: f.si + 1, m: nSets }));
-  const tgt = (ex, j) => { const st = ex.sets[j]; return isTime(ex) ? `${st.r} s` : sideReps(ex) ? `${st.r}/${R2(st)} reps` : `${st.r} reps`; };
-  let next = "";
-  if (f.k === "rest" && f.g) next = T("Siguiente: {x}", { x: `${esc(exName(e))} · ${tgt(e, f.nx)}` }) + (isTime(e) && autoStart() ? ` (${T("empieza sola")})` : "");
-  else if (f.k === "rest") next = isTime(e) && autoStart() ? T("Siguiente: serie {n} (empieza sola)", { n: f.nx + 1 }) : T("Siguiente: serie {n} · {x}", { n: f.nx + 1, x: tgt(e, f.nx) });
-  else if (f.k === "restx") next = T("Siguiente: {x}", { x: `${esc(e.name)} · ${e.sets.filter(z => !z.done).length}× ${tgt(e, e.sets.findIndex(z => !z.done))}` });
-  else if (f.k === "prep" && !nx) next = T("Siguiente: serie {n} · {x}", { n: f.si + 1, x: tgt(e, f.si) });
-  else if (nx) next = nx.k === "rest" ? T("Luego: descanso {n} s", { n: nx.d }) : nx.k === "restx" ? T("Luego: cambio de ejercicio ({n} s)", { n: nx.d })
-    : nx.k === "switch" ? T("Luego: cambio de lado") : nx.ei !== f.ei && exOf(nx.ei) ? T("Luego: {x}", { x: esc(exName(exOf(nx.ei))) }) : nx.k === "work" ? T("Luego: serie {n}", { n: nx.si + 1 }) : T("Luego: serie {n}", { n: (nx.si ?? 0) + 1 });
+  const a = state.active, f = run.q[run.i], e = exOf(f.ei) || {}, nx = run.q[run.i + 1], left = run.lead ? Math.max(0, Math.ceil((run.lead - Date.now()) / 1000)) : run.paused ? Math.ceil(run.rem / 1000) : Math.max(0, Math.ceil((run.end - Date.now()) / 1000));
+  const holding = run.paused && !run.lead, rest = f.k === "rest" || f.k === "restx", nSets = e.sets?.length || 0;
+  const si = f.k === "rest" ? f.nx : f.k === "restx" ? (e.sets || []).findIndex(z => !z.done) : f.si;
+  const tgt = (ex, j) => { const st = ex?.sets?.[j]; if (!st) return "—"; return isTime(ex) ? `${st.r} s` : sideReps(ex) ? `${st.r}/${R2(st)} reps` : `${st.r} reps`; };
+  const g = grpOf(e), rounds = g ? Math.max(...grpIdx(e.grp).map(i => exOf(i).sets.length)) : 0;
+  const label = f.k === "prep" ? T("Prepárate") : f.k === "switch" ? T("Cambia de lado") : f.k === "rest" ? (f.g === 2 ? T("Descanso entre vueltas") : f.g ? T("Cambio de ejercicio") : T("Descanso entre series"))
+    : f.k === "restx" ? T("Descanso entre ejercicios") : f.side ? T("Trabaja · lado {s}", { s: f.side === "a" ? 1 : 2 }) : T("Trabaja");
+  const sola = isTime(e) && autoStart() ? ` (${T("empieza sola")})` : "";
+  let next;
+  if (f.k === "rest" && f.g) next = `${esc(exName(e))} · ${tgt(e, f.nx)}${sola}`;
+  else if (f.k === "rest") next = T("serie {n} · {x}", { n: f.nx + 1, x: tgt(e, f.nx) }) + sola;
+  else if (f.k === "restx") next = `${esc(exName(e))} · ${e.sets.filter(z => !z.done).length}× ${tgt(e, si)}`;
+  else if (f.k === "prep" && !nx) next = T("serie {n} · {x}", { n: f.si + 1, x: tgt(e, f.si) });
+  else if (nx) next = nx.k === "rest" ? T("descanso {n} s", { n: nx.d }) : nx.k === "restx" ? T("cambio de ejercicio ({n} s)", { n: nx.d }) : nx.k === "switch" ? T("cambio de lado")
+    : nx.ei !== f.ei && exOf(nx.ei) ? esc(exName(exOf(nx.ei))) : nx.k === "work" && nx.side && nx.si === f.si ? T("Trabaja · lado {s}", { s: nx.side === "a" ? 1 : 2 }) : T("serie {n}", { n: (nx.si ?? 0) + 1 });
   else next = T("Último tramo");
-  const col = f.k === "rest" || f.k === "restx" ? "var(--ok)" : "var(--accent)";
+  const x = e.xid && catReady() && CATBY[e.xid], rir = rest ? rirAsk() : "";
+  const col = rest ? "var(--ok)" : "var(--accent)";
   const off = RING * (run.paused ? run.rem / (f.d * 1000) : Math.max(0, (run.end - Date.now()) / (f.d * 1000)));
-  return `<div class="focus" role="dialog" aria-modal="true" aria-label="${T("Cuenta atrás")}"><div class="fbox">
-    <div class="fx">${title}</div><div class="fph">${label}</div>
+  const cell = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="focus" role="dialog" aria-modal="true" aria-label="${T("Cuenta atrás")}"><div class="fbox fgrid">
+    <div class="fhead"><div class="fhx"><div class="fx">${esc(e.name || "")}</div><div class="fsub">${a.routine ? `${esc(a.routine)} · ` : ""}${T("ejercicio {n} de {m}", { n: f.ei + 1, m: a.exercises.length })}</div></div>
+      <button class="btn icon ghost finfo" ${x ? `data-xinfo="${esc(x.id)}"` : "disabled"} aria-label="${T("Ver la ficha completa")}" title="${T("Ver la ficha completa")}">ⓘ</button></div>
+    <div class="ftab">${cell(T("Serie"), si >= 0 && nSets ? T("{n} de {m}", { n: si + 1, m: nSets }) : "—")}${cell(T("Vuelta"), g && si >= 0 ? T("{n} de {m}", { n: si + 1, m: rounds }) : "—")}${cell(T("Objetivo"), si >= 0 ? tgt(e, si) : "—")}</div>
+    <div class="fph">${label}</div>
     <div class="fring${holding ? " paused" : ""}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="88"/><circle id="fRing" cx="100" cy="100" r="88" style="stroke:${col};stroke-dasharray:${RING};stroke-dashoffset:${off}"/></svg>
-      <div class="fnum"><span id="fNum">${fmtLeft(left)}</span>${run.lead ? `<small>${T("Reanudando…")}</small>` : run.paused ? `<small>${T("En pausa")}</small>` : ""}</div></div>
-    ${f.k !== "restx" && nSets ? `<div class="fdots">${e.sets.map((z, j) => `<i class="${z.done ? "d" : (f.k === "work" || f.k === "switch") && f.si === j ? "c" : ""}"></i>`).join("")}</div>` : ""}
-    <p class="muted" style="margin:4px 0 0">${next}</p>
-    ${f.k === "restx" || (f.k === "rest" && f.g === 1) ? nextCard(e) : ""}
-    ${f.k === "rest" || f.k === "restx" ? rirAsk() : ""}
-    ${f.k === "rest" || f.k === "restx" ? `<div class="fadj"><button class="btn" data-act="run-adj" data-d="-5">−5 s</button><button class="btn" data-act="run-adj" data-d="5">+5 s</button></div>` : ""}
+      <div class="fnum"><span id="fNum">${fmtLeft(left)}</span><small>${run.lead ? T("Reanudando…") : run.paused ? T("En pausa") : "&nbsp;"}</small></div></div>
+    <div class="frow"><span class="fk">${T("Luego")}</span><span class="fnext">${next}</span></div>
+    <div class="frow fef${rir ? "" : " off"}"><span class="fk">${T("Esfuerzo")}</span>${rir || `<span class="muted">${rest ? "—" : T("En el descanso")}</span>`}</div>
+    <div class="fadj"><button class="btn" data-act="run-adj" data-d="-5" ${rest ? "" : "disabled"}>−5 s</button><button class="btn" data-act="run-adj" data-d="5" ${rest ? "" : "disabled"}>+5 s</button></div>
     <div class="fbtns"><button class="btn primary" data-act="run-pause" aria-pressed="${holding}">${holding ? "▶ " + T("Reanudar") : "❚❚ " + T("Pausa")}</button>
-      <button class="btn" data-act="run-skip">${T("Saltar")}</button><button class="btn" data-act="run-stop">${T("Parar")}</button></div>
+      <button class="btn" data-act="run-skip">${T("Saltar")}</button></div>
+    <button class="btn ghost small fstop" data-act="run-stop">${T("Parar")}</button>
   </div></div>`;
 }
 function tick() {

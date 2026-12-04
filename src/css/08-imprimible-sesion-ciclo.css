@@ -33,7 +33,7 @@
 .skipask .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .exrow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px}
 .exrow.now{border-color:var(--accent)}
-.fadj{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:14px}
+.fadj{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:6px}
 .fadj .btn{padding:12px 6px;font-size:1rem}
 .pend{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .pend .sugr{margin-top:6px}

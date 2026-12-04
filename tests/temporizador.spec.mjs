@@ -56,12 +56,12 @@ test("saltar el descanso antes de una serie por tiempo: cuenta atrás de prepara
   await page.locator('[data-start="rp"]:visible').first().click(); await page.locator('[data-act="sess-begin"]').click();
   await page.locator('[data-play="0:0"]').click();
   await expect(page.locator(".focus .fph")).toHaveText("Prepárate");
-  await page.clock.runFor(5500); await expect(page.locator(".focus .fph")).toHaveText("Serie 1 de 2");
+  await page.clock.runFor(5500); await expect(page.locator(".focus .fph")).toHaveText("Trabaja"); await expect(page.locator(".focus .ftab b").first()).toHaveText("1 de 2");
   await page.clock.runFor(20500); await expect(page.locator(".focus .fph")).toHaveText("Descanso entre series");
   await page.locator('.focus [data-act="run-skip"]').click();
   await expect(page.locator(".focus .fph")).toHaveText("Prepárate");                    // antes, entraba directo en la serie
   await expect(page.locator("#fNum")).toHaveText("5");
-  await page.clock.runFor(5500); await expect(page.locator(".focus .fph")).toHaveText("Serie 2 de 2");
+  await page.clock.runFor(5500); await expect(page.locator(".focus .fph")).toHaveText("Trabaja"); await expect(page.locator(".focus .ftab b").first()).toHaveText("2 de 2");
   expect(errors).toEqual([]);
 });
 test("saltar el descanso antes de una serie por repeticiones: también la preparación (USU-002)", async ({ page }) => {
@@ -71,7 +71,7 @@ test("saltar el descanso antes de una serie por repeticiones: también la prepar
   await expect(page.locator(".focus .fph")).toHaveText("Descanso entre series");
   await page.locator('.focus [data-act="run-skip"]').click();
   await expect(page.locator(".focus .fph")).toHaveText("Prepárate"); await expect(page.locator("#fNum")).toHaveText("5");
-  await expect(page.locator(".focus")).toContainText("Siguiente: serie 2 · 5 reps");
+  await expect(page.locator(".focus .fnext")).toHaveText("serie 2 · 5 reps");
   await page.clock.runFor(5500); await expect(page.locator(".focus")).toHaveCount(0);   // vuelve a la serie para marcarla
   await expect(page.locator('[data-done="0:1"]')).toBeVisible();
   expect(errors).toEqual([]);

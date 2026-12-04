@@ -47,17 +47,15 @@ test("con avisos «Solo sonido» no vibra nunca", async ({ page }) => {
   await page.locator('[data-play="0:0"]').click(); await page.clock.runFor(15000);
   expect(await page.evaluate(() => window.__vib.filter(p => p !== 0).length)).toBe(0);
 });
-test("descanso entre ejercicios: ficha resumida del siguiente y enlace a la completa", async ({ page }) => {
+test("descanso entre ejercicios: el siguiente arriba y ⓘ abre su ficha completa (USU-010)", async ({ page }) => {
   const R = [{ id: "rx", name: "Ficha", block: "full", variant: "", days: [0, 1, 2, 3, 4, 5, 6], exercises: [
     { name: "Flexión", xid: "flexion", sets: 1, reps: 8, type: "reps", rest: 0, restAfter: 30 }, { name: "Dominada", xid: "dominada", sets: 1, reps: 5, type: "reps" }] }];
   const errors = await openApp(page, { catalog: true, clock: new Date("2026-10-16T09:00:00"), data: { "wk.routines": R, "wk.effort": { pem: false, rir: false } } });
   await page.locator('[data-start="rx"]:visible').first().click(); await page.locator('[data-act="sess-begin"]').click(); await page.clock.runFor(300);
   await page.locator('[data-done="0:0"]').click(); await page.clock.runFor(300);
-  await expect(page.locator(".focus .fnx")).toContainText("Dominada");
-  await expect(page.locator(".focus .fnx ol li").first()).toBeHidden();   // plegada por defecto
-  await page.locator(".focus .fnx summary").click(); await page.clock.runFor(1500);
-  await expect(page.locator(".focus .fnx ol li").first()).toBeVisible();  // sigue abierta tras repintar
-  await page.locator(".focus .fnx .xl").click(); await expect(page.locator("#xiT")).toHaveText("Dominada");
+  await expect(page.locator(".focus .fx")).toHaveText("Dominada"); await expect(page.locator(".focus .fph")).toHaveText("Descanso entre ejercicios");
+  await expect(page.locator(".focus .fnx")).toHaveCount(0);                     // sin la ficha desplegable
+  await page.locator(".focus .finfo").click(); await expect(page.locator("#xiT")).toHaveText("Dominada");
   await page.locator('.mhead [data-act="xi-close"]').click(); await expect(page.locator(".focus")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -131,5 +129,18 @@ test("antes de empezar: material de la rutina; cambiar ejercicio: primero su pro
   await page.locator('[data-swap="0"]').click(); await page.clock.runFor(300);
   await expect(page.locator("#xpList .xgrp").first()).toContainText("Más difícil");
   await expect(page.locator("#xpList details.xall")).not.toHaveAttribute("open", "");
+  expect(errors).toEqual([]);
+});
+test("pantalla de trabajo: las mismas filas en el mismo sitio en todas las fases (USU-010)", async ({ page }) => {
+  const errors = await start(page, "r3", true);                                   // plancha lateral, por lado, inicio automático
+  await page.locator('[data-play="0:0"]').click();
+  const shot = () => page.evaluate(() => { const f = document.querySelector(".focus"), y = s => Math.round(f.querySelector(s).getBoundingClientRect().top);
+    return { ph: f.querySelector(".fph").textContent, rows: [".fhead", ".ftab", ".fph", ".fring", ".frow", ".fef", ".fadj", ".fbtns", ".fstop"].map(y), ring: Math.round(f.querySelector(".fring").getBoundingClientRect().width),
+      adj: f.querySelector('[data-d="5"]').disabled }; });
+  const seen = []; for (let s = 0; s < 40; s++) { const x = await shot(); if (seen.at(-1)?.ph !== x.ph) seen.push(x); await page.clock.runFor(1000); if (!(await page.locator(".focus").count())) break; }
+  expect(seen.map(x => x.ph).slice(0, 5)).toEqual(["Prepárate", "Trabaja · lado 1", "Cambia de lado", "Trabaja · lado 2", "Descanso entre series"]);
+  for (const x of seen) { expect(x.rows).toEqual(seen[0].rows); expect(x.ring).toBe(seen[0].ring); }   // nada se mueve
+  expect(seen.find(x => x.ph === "Descanso entre series").adj).toBe(false); expect(seen[1].adj).toBe(true);
+  await expect(page.locator(".focus .ftab")).toContainText("Vuelta—");
   expect(errors).toEqual([]);
 });
