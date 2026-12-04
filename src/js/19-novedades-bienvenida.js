@@ -1,5 +1,10 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.14.0", [
+    N_("Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas."),
+    N_("Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado."),
+    N_("Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado.")
+  ]],
   ["3.13.0", [
     N_("Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo."),
     N_("Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."),

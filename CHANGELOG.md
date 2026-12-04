@@ -2,6 +2,12 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.14.0] — 2026-12-04
+
+- Today, by day: “Due today” shows the routine of the week's variant that belongs to today (plus the every-week ones). Below, “Pending this week”: those from days that have already passed and you didn't do, so you can catch up.
+- Diary: the title is always “Diary”, with the date below. A day without a workout says what was planned (“Planned: … · not done”) or “Rest”. “See in the Diary” for a plan week opens today or that week's last day with something logged.
+- Countdown with the same rows always in the same place: exercise (with ⓘ for its card), set, round and target, the phase above the ring, “Next”, “Effort” and the buttons. Whatever doesn't apply in a phase is dimmed.
+
 ## [3.13.0] — 2026-12-01
 
 - Menu history: previous menus are kept with what you marked (eaten, not eaten, swapped and why, and fasting). They go into backups (file and Nostr) and into “Analyse with external AI”, so you can see how it goes over time.

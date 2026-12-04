@@ -127,7 +127,23 @@ nav.tabs button[aria-current="page"]{color:var(--accent)}
 .fdots i{width:28px;height:6px;border-radius:3px;background:var(--line)}
 .fdots i.d{background:var(--ok)}
 .fdots i.c{background:var(--accent)}
-.fbtns{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;width:100%;margin-top:18px}
+.fbtns{display:grid;grid-template-columns:1.4fr 1fr;gap:8px;width:100%;margin-top:10px}
+/* Pantalla de trabajo con distribución fija (USU-010): filas de alto fijo; en pantallas bajas se encoge el anillo */
+.fgrid{gap:8px}
+.fhead{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;min-height:3.4em}.fhx{flex:1;min-width:0}
+.fhead .fx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fsub{color:var(--muted);font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.finfo{font-size:1.2rem;flex:none}.finfo:disabled{opacity:.35}
+.ftab{display:grid;grid-template-columns:repeat(3,1fr);width:100%;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ftab div{padding:8px 6px;display:flex;flex-direction:column;gap:2px;min-width:0}.ftab div+div{border-left:1px solid var(--line)}
+.ftab span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.ftab b{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgrid .fph{margin-top:4px;font-weight:600;color:var(--ink)}
+.fgrid .fring{width:min(64vw,260px,max(110px,calc(100dvh - 520px)));margin:2px 0}
+@media (max-height:640px){.fgrid .fnum{font-size:2.6rem}.frow{min-height:42px;padding:4px 0}.frow.fef{min-height:72px}.fhead{min-height:3em}.fgrid{gap:6px}}
+.frow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;min-height:48px;border-top:1px solid var(--line);padding:6px 0}
+.fk{flex:none;width:68px;font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.fnext{flex:1;min-width:0}
+.frow.fef{min-height:86px}.fef.off>span:last-child{font-style:italic}.focus .fef .rirbar{flex:1;margin:0;max-width:none}
+.fadj .btn:disabled{opacity:.4}
+.fstop{margin-top:4px;color:var(--muted);border-color:transparent}
 .fbtns .btn{padding:14px 6px;font-size:1rem}
 .nwl{margin:0;padding-left:18px;line-height:1.55}
 .nwl li{margin:3px 0}
@@ -1060,7 +1076,7 @@ body:has(.sbar) .rest{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 .skipask .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .exrow{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px}
 .exrow.now{border-color:var(--accent)}
-.fadj{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:14px}
+.fadj{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin-top:6px}
 .fadj .btn{padding:12px 6px;font-size:1rem}
 .pend{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
 .pend .sugr{margin-top:6px}
@@ -1217,7 +1233,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.13.0";
+const APP_VERSION = "3.14.0";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -3293,46 +3309,45 @@ function cancelRun() { if (run) { clearInterval(runT); run = null; } syncAwake()
 /* Pantalla encendida mientras hay una sesión en marcha (o una cuenta atrás) */
 const syncAwake = () => keepAwake(!!run || !!(state.active && !state.active.pre));
 document.addEventListener("toggle", ev => { if (ev.target.matches?.("details[data-plans]")) state.plansOpen = ev.target.open; }, true);
-document.addEventListener("toggle", ev => { if (run && ev.target.matches?.("details.fnx")) run.nxo = ev.target.open ? run.i : null; }, true);  // ficha del siguiente: abierta solo en este descanso
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { wakeLock = null; syncAwake(); } });
-/* Descanso antes de otro ejercicio: su ficha resumida (para qué sirve y cómo se hace) y enlace a la completa */
-function nextCard(e) {
-  const x = e?.xid && catReady() && CATBY[e.xid]; if (!x) return "";
-  const inf = x.info?.[LANG] || x.info?.es || {}, how = inf.how || [];
-  return `<details class="fnx"${run?.nxo === run?.i ? " open" : ""}><summary class="fnxh"><b>${esc(xName(x))}</b>${LV(x.level)}<span class="fnxc">${T("Cómo se hace")}</span></summary>
-    ${inf.why ? `<p>${esc(inf.why)}</p>` : ""}${how.length ? `<ol>${how.map(h => `<li>${esc(h)}</li>`).join("")}</ol>` : ""}
-    ${e.note ? `<p class="fnxn">✎ ${esc(e.note)}</p>` : ""}<button class="xl" data-xinfo="${esc(x.id)}">${T("Ver la ficha completa")}</button></details>`;
-}
+/* Pantalla de trabajo (USU-010): las mismas filas en el mismo sitio en todas las fases; lo que no aplica, vacío o atenuado.
+   1 ejercicio (+ rutina · ejercicio X de Y, ⓘ ficha) · 2 tabla Serie / Vuelta / Objetivo · 3 fase y anillo
+   4 Luego y Esfuerzo (la pregunta, solo en el descanso) · 5 −5/+5 s (solo en descansos), Pausa/Saltar y Parar aparte */
 function focusView() {
   if (!run || !state.active) return "";
-  const f = run.q[run.i], e = exOf(f.ei) || {}, nx = run.q[run.i + 1], left = run.lead ? Math.max(0, Math.ceil((run.lead - Date.now()) / 1000)) : run.paused ? Math.ceil(run.rem / 1000) : Math.max(0, Math.ceil((run.end - Date.now()) / 1000));
-  const holding = run.paused && !run.lead;
-  const nSets = e.sets?.length || 0;
-  const title = f.k === "restx" ? T("Descanso entre ejercicios") : esc(e.name || "");
-  const label = f.k === "prep" ? T("Prepárate") : f.k === "switch" ? T("Cambia de lado") : f.k === "rest" ? (f.g === 2 ? T("Descanso entre vueltas") : f.g ? T("Cambio de ejercicio") : T("Descanso entre series")) : f.k === "restx" ? ""
-    : (f.side ? T("Serie {n} de {m} · lado {s}", { n: f.si + 1, m: nSets, s: f.side === "a" ? 1 : 2 }) : T("Serie {n} de {m}", { n: f.si + 1, m: nSets }));
-  const tgt = (ex, j) => { const st = ex.sets[j]; return isTime(ex) ? `${st.r} s` : sideReps(ex) ? `${st.r}/${R2(st)} reps` : `${st.r} reps`; };
-  let next = "";
-  if (f.k === "rest" && f.g) next = T("Siguiente: {x}", { x: `${esc(exName(e))} · ${tgt(e, f.nx)}` }) + (isTime(e) && autoStart() ? ` (${T("empieza sola")})` : "");
-  else if (f.k === "rest") next = isTime(e) && autoStart() ? T("Siguiente: serie {n} (empieza sola)", { n: f.nx + 1 }) : T("Siguiente: serie {n} · {x}", { n: f.nx + 1, x: tgt(e, f.nx) });
-  else if (f.k === "restx") next = T("Siguiente: {x}", { x: `${esc(e.name)} · ${e.sets.filter(z => !z.done).length}× ${tgt(e, e.sets.findIndex(z => !z.done))}` });
-  else if (f.k === "prep" && !nx) next = T("Siguiente: serie {n} · {x}", { n: f.si + 1, x: tgt(e, f.si) });
-  else if (nx) next = nx.k === "rest" ? T("Luego: descanso {n} s", { n: nx.d }) : nx.k === "restx" ? T("Luego: cambio de ejercicio ({n} s)", { n: nx.d })
-    : nx.k === "switch" ? T("Luego: cambio de lado") : nx.ei !== f.ei && exOf(nx.ei) ? T("Luego: {x}", { x: esc(exName(exOf(nx.ei))) }) : nx.k === "work" ? T("Luego: serie {n}", { n: nx.si + 1 }) : T("Luego: serie {n}", { n: (nx.si ?? 0) + 1 });
+  const a = state.active, f = run.q[run.i], e = exOf(f.ei) || {}, nx = run.q[run.i + 1], left = run.lead ? Math.max(0, Math.ceil((run.lead - Date.now()) / 1000)) : run.paused ? Math.ceil(run.rem / 1000) : Math.max(0, Math.ceil((run.end - Date.now()) / 1000));
+  const holding = run.paused && !run.lead, rest = f.k === "rest" || f.k === "restx", nSets = e.sets?.length || 0;
+  const si = f.k === "rest" ? f.nx : f.k === "restx" ? (e.sets || []).findIndex(z => !z.done) : f.si;
+  const tgt = (ex, j) => { const st = ex?.sets?.[j]; if (!st) return "—"; return isTime(ex) ? `${st.r} s` : sideReps(ex) ? `${st.r}/${R2(st)} reps` : `${st.r} reps`; };
+  const g = grpOf(e), rounds = g ? Math.max(...grpIdx(e.grp).map(i => exOf(i).sets.length)) : 0;
+  const label = f.k === "prep" ? T("Prepárate") : f.k === "switch" ? T("Cambia de lado") : f.k === "rest" ? (f.g === 2 ? T("Descanso entre vueltas") : f.g ? T("Cambio de ejercicio") : T("Descanso entre series"))
+    : f.k === "restx" ? T("Descanso entre ejercicios") : f.side ? T("Trabaja · lado {s}", { s: f.side === "a" ? 1 : 2 }) : T("Trabaja");
+  const sola = isTime(e) && autoStart() ? ` (${T("empieza sola")})` : "";
+  let next;
+  if (f.k === "rest" && f.g) next = `${esc(exName(e))} · ${tgt(e, f.nx)}${sola}`;
+  else if (f.k === "rest") next = T("serie {n} · {x}", { n: f.nx + 1, x: tgt(e, f.nx) }) + sola;
+  else if (f.k === "restx") next = `${esc(exName(e))} · ${e.sets.filter(z => !z.done).length}× ${tgt(e, si)}`;
+  else if (f.k === "prep" && !nx) next = T("serie {n} · {x}", { n: f.si + 1, x: tgt(e, f.si) });
+  else if (nx) next = nx.k === "rest" ? T("descanso {n} s", { n: nx.d }) : nx.k === "restx" ? T("cambio de ejercicio ({n} s)", { n: nx.d }) : nx.k === "switch" ? T("cambio de lado")
+    : nx.ei !== f.ei && exOf(nx.ei) ? esc(exName(exOf(nx.ei))) : nx.k === "work" && nx.side && nx.si === f.si ? T("Trabaja · lado {s}", { s: nx.side === "a" ? 1 : 2 }) : T("serie {n}", { n: (nx.si ?? 0) + 1 });
   else next = T("Último tramo");
-  const col = f.k === "rest" || f.k === "restx" ? "var(--ok)" : "var(--accent)";
+  const x = e.xid && catReady() && CATBY[e.xid], rir = rest ? rirAsk() : "";
+  const col = rest ? "var(--ok)" : "var(--accent)";
   const off = RING * (run.paused ? run.rem / (f.d * 1000) : Math.max(0, (run.end - Date.now()) / (f.d * 1000)));
-  return `<div class="focus" role="dialog" aria-modal="true" aria-label="${T("Cuenta atrás")}"><div class="fbox">
-    <div class="fx">${title}</div><div class="fph">${label}</div>
+  const cell = (k, v) => `<div><span>${k}</span><b>${v}</b></div>`;
+  return `<div class="focus" role="dialog" aria-modal="true" aria-label="${T("Cuenta atrás")}"><div class="fbox fgrid">
+    <div class="fhead"><div class="fhx"><div class="fx">${esc(e.name || "")}</div><div class="fsub">${a.routine ? `${esc(a.routine)} · ` : ""}${T("ejercicio {n} de {m}", { n: f.ei + 1, m: a.exercises.length })}</div></div>
+      <button class="btn icon ghost finfo" ${x ? `data-xinfo="${esc(x.id)}"` : "disabled"} aria-label="${T("Ver la ficha completa")}" title="${T("Ver la ficha completa")}">ⓘ</button></div>
+    <div class="ftab">${cell(T("Serie"), si >= 0 && nSets ? T("{n} de {m}", { n: si + 1, m: nSets }) : "—")}${cell(T("Vuelta"), g && si >= 0 ? T("{n} de {m}", { n: si + 1, m: rounds }) : "—")}${cell(T("Objetivo"), si >= 0 ? tgt(e, si) : "—")}</div>
+    <div class="fph">${label}</div>
     <div class="fring${holding ? " paused" : ""}"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="trk" cx="100" cy="100" r="88"/><circle id="fRing" cx="100" cy="100" r="88" style="stroke:${col};stroke-dasharray:${RING};stroke-dashoffset:${off}"/></svg>
-      <div class="fnum"><span id="fNum">${fmtLeft(left)}</span>${run.lead ? `<small>${T("Reanudando…")}</small>` : run.paused ? `<small>${T("En pausa")}</small>` : ""}</div></div>
-    ${f.k !== "restx" && nSets ? `<div class="fdots">${e.sets.map((z, j) => `<i class="${z.done ? "d" : (f.k === "work" || f.k === "switch") && f.si === j ? "c" : ""}"></i>`).join("")}</div>` : ""}
-    <p class="muted" style="margin:4px 0 0">${next}</p>
-    ${f.k === "restx" || (f.k === "rest" && f.g === 1) ? nextCard(e) : ""}
-    ${f.k === "rest" || f.k === "restx" ? rirAsk() : ""}
-    ${f.k === "rest" || f.k === "restx" ? `<div class="fadj"><button class="btn" data-act="run-adj" data-d="-5">−5 s</button><button class="btn" data-act="run-adj" data-d="5">+5 s</button></div>` : ""}
+      <div class="fnum"><span id="fNum">${fmtLeft(left)}</span><small>${run.lead ? T("Reanudando…") : run.paused ? T("En pausa") : "&nbsp;"}</small></div></div>
+    <div class="frow"><span class="fk">${T("Luego")}</span><span class="fnext">${next}</span></div>
+    <div class="frow fef${rir ? "" : " off"}"><span class="fk">${T("Esfuerzo")}</span>${rir || `<span class="muted">${rest ? "—" : T("En el descanso")}</span>`}</div>
+    <div class="fadj"><button class="btn" data-act="run-adj" data-d="-5" ${rest ? "" : "disabled"}>−5 s</button><button class="btn" data-act="run-adj" data-d="5" ${rest ? "" : "disabled"}>+5 s</button></div>
     <div class="fbtns"><button class="btn primary" data-act="run-pause" aria-pressed="${holding}">${holding ? "▶ " + T("Reanudar") : "❚❚ " + T("Pausa")}</button>
-      <button class="btn" data-act="run-skip">${T("Saltar")}</button><button class="btn" data-act="run-stop">${T("Parar")}</button></div>
+      <button class="btn" data-act="run-skip">${T("Saltar")}</button></div>
+    <button class="btn ghost small fstop" data-act="run-stop">${T("Parar")}</button>
   </div></div>`;
 }
 function tick() {
@@ -4734,6 +4749,11 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.14.0", [
+    N_("Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas."),
+    N_("Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado."),
+    N_("Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado.")
+  ]],
   ["3.13.0", [
     N_("Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo."),
     N_("Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."),
@@ -7451,6 +7471,7 @@ const I18N = {
     "{n} año\u0004{n} años": ["{n} any","{n} anys"],
     "{n} año": "{n} any",
     "{n} comida apuntada\u0004{n} comidas apuntadas": ["{n} àpat apuntat","{n} àpats apuntats"],
+    "{n} de {m}": "{n} de {m}",
     "{n} de {m} seleccionadas": "{n} de {m} seleccionades",
     "{n} de {m} seleccionadas · sin tus sesiones ni registros.": "{n} de {m} seleccionades · sense les teves sessions ni registres.",
     "{n} de {n} series": "{n} de {n} sèries",
@@ -7717,6 +7738,8 @@ const I18N = {
     "Cambiaste {n} ejercicios": "Vas canviar {n} exercicis",
     "Cambiaste 1 ejercicio": "Vas canviar 1 exercici",
     "Cambio de ejercicio": "Canvi d'exercici",
+    "cambio de ejercicio ({n} s)": "canvi d'exercici ({n} s)",
+    "cambio de lado": "canvi de costat",
     "Cambio de lado (s)": "Canvi de costat (s)",
     "Cambio de lado: {n} s": "Canvi de costat: {n} s",
     "Cambios deshechos": "Canvis desfets",
@@ -7855,6 +7878,7 @@ const I18N = {
     "Cuando la IA responda": "Quan la IA respongui",
     "Cuenta": "Compte",
     "Cuenta atrás": "Compte enrere",
+    "Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado.": "Compte enrere amb les mateixes files sempre al seu lloc: exercici (amb ⓘ per a la seva fitxa), sèrie, volta i objectiu, la fase sobre l'anella, «Després», «Esforç» i els botons. El que no toca a cada fase surt atenuat.",
     "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera.": "Compte enrere refet des de zero amb cinc trams i una regla per a cadascun: preparació, sèrie, canvi de costat (ara ajustable), descans entre sèries i entre exercicis. En acabar un descans, si segueix una sèrie per temps amb inici automàtic, comença sola sense un altre compte enrere; si no, espera.",
     "Cuenta de Nostr": "Compte de Nostr",
     "Cuenta de Nostr conectada": "Compte de Nostr connectat",
@@ -7941,6 +7965,7 @@ const I18N = {
     "Diario": "Diari",
     "Diario en filas: cada dato del día en una fila con su icono, detalle y valor (entreno primero); lo que falta, en «Añadir a este día». El peso se anota aquí.": "Diari en files: cada dada del dia en una fila amb la seva icona, detall i valor (l'entrenament primer); el que falta, a «Afegir a aquest dia». El pes s'anota aquí.",
     "Diario, peso y ciclo": "Diari, pes i cicle",
+    "Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado.": "Diari: el títol és sempre «Diari», amb la data a sota. Un dia sense entrenament diu què tocava («Previst: … · no fet») o «Descans». «Veure al Diari» d'una setmana del pla obre avui o el seu darrer dia amb alguna cosa anotada.",
     "Diario: nota de la sesión y notas de cada ejercicio editables después de terminar.": "Diari: nota de la sessió i notes de cada exercici editables després d'acabar.",
     "días": "dies",
     "Días": "Dies",
@@ -8009,6 +8034,7 @@ const I18N = {
     "Ej. vegetariana, en déficit, 2 comidas al día": "P. ex. vegetariana, en dèficit, 2 àpats al dia",
     "Ejercicio": "Exercici",
     "Ejercicio {n}": "Exercici {n}",
+    "ejercicio {n} de {m}": "exercici {n} de {m}",
     "Ejercicio {n} de {m}": "Exercici {n} de {m}",
     "ejercicios": "exercicis",
     "Ejercicios": "Exercicis",
@@ -8069,6 +8095,7 @@ const I18N = {
     "En «{x}». Las demás rutinas no cambian.": "A «{x}». Les altres rutines no canvien.",
     "En Android, la versión web avisa una vez de que existe la app.": "A Android, la versió web avisa un cop que existeix l'app.",
     "en curso": "en curs",
+    "En el descanso": "Al descans",
     "En el diálogo de impresión elige «Guardar como PDF» para tener el archivo.": "Al diàleg d'impressió tria «Desa com a PDF» per tenir el fitxer.",
     "En este móvil, en tu perfil. Si no, se usan solo ahora.": "En aquest mòbil, al teu perfil. Si no, només es fan servir ara.",
     "En la semana ↑": "A la setmana ↑",
@@ -8246,6 +8273,7 @@ const I18N = {
     "Hoy podría bajarte la regla": "Avui et podria baixar la regla",
     "Hoy toca pesarte": "Avui toca pesar-te",
     "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan.": "Avui, més net: el que toca, la setmana del pla en una línia (toca-la per veure-la) i un menú ⋯ amb descàrrega aquesta setmana o pausar el pla d'1 a 4 setmanes. «Rutines i dies» es trien dins del mateix pla.",
+    "Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas.": "Avui, per dies: «Toca avui» mostra la rutina de la variant de la setmana que és d'avui (i les de totes les setmanes). A sota, «Pendents de la setmana»: les de dies que ja han passat i no has fet, per recuperar-les.",
     "Hoy: «Semana 11 de 16» como título y la variante debajo, como etiqueta de color; todas las rutinas de hoy, también la Diaria, con el mismo botón «Empezar».": "Avui: «Setmana 11 de 16» com a títol i la variant a sota, com a etiqueta de color; totes les rutines d'avui, també la Diària, amb el mateix botó «Comença».",
     "Hoy: lo que toca, arriba y con un único botón Empezar; accesos rápidos a otra rutina, sesión libre y actividad; los avisos, juntos en «Pendiente».": "Avui: el que toca, a dalt i amb un sol botó Comença; accessos ràpids a una altra rutina, sessió lliure i activitat; els avisos, junts a «Pendent».",
     "Huella SHA-256 del certificado de firma:": "Empremta SHA-256 del certificat de signatura:",
@@ -8363,11 +8391,7 @@ const I18N = {
     "Los días de entreno, más energía antes y proteína después. Los días sin entreno, algo más ligero.": "Els dies d'entrenament, més energia abans i proteïna després. Els dies sense entrenament, una mica més lleuger.",
     "Los días sin ayuno, menú normal con las cuatro comidas.": "Els dies sense dejuni, menú normal amb els quatre àpats.",
     "los días sin entreno": "els dies sense entrenament",
-    "Luego: {x}": "Després: {x}",
-    "Luego: cambio de ejercicio ({n} s)": "Després: canvi d'exercici ({n} s)",
-    "Luego: cambio de lado": "Després: canvi de costat",
-    "Luego: descanso {n} s": "Després: descans {n} s",
-    "Luego: serie {n}": "Després: sèrie {n}",
+    "Luego": "Després",
     "Lútea": "Lútia",
     "M": "Dt",
     "Marca al menos una serie como completada": "Marca almenys una sèrie com a completada",
@@ -8974,10 +8998,10 @@ const I18N = {
     "Sensibilidad": "Sensibilitat",
     "Sentadillas": "Esquats",
     "Separar": "Separa",
+    "Serie": "Sèrie",
     "serie {n}": "sèrie {n}",
     "Serie {n}": "Sèrie {n}",
-    "Serie {n} de {m}": "Sèrie {n} de {m}",
-    "Serie {n} de {m} · lado {s}": "Sèrie {n} de {m} · costat {s}",
+    "serie {n} · {x}": "sèrie {n} · {x}",
     "Serie {n} hecha": "Sèrie {n} feta",
     "Serie terminada": "Sèrie acabada",
     "series": "sèries",
@@ -9020,8 +9044,6 @@ const I18N = {
     "Siguiente paso si llegaste al objetivo": "Pas següent si vas arribar a l'objectiu",
     "Siguiente: {x}": "Següent: {x}",
     "Siguiente: {x} desde el {d}": "Següent: {x} des del {d}",
-    "Siguiente: serie {n} · {x}": "Següent: sèrie {n} · {x}",
-    "Siguiente: serie {n} (empieza sola)": "Següent: sèrie {n} (comença sola)",
     "Sin": "Sense",
     "Sin actividad este día.": "Sense activitat aquest dia.",
     "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan.": "Sense barra ni anelles, l'esquena es treballa amb banda o exercicis escapulars. Una barra de porta o unes anelles canvien molt el pla.",
@@ -9170,6 +9192,8 @@ const I18N = {
     "Torso 1": "Tors 1",
     "Torso 2": "Tors 2",
     "Torso y pierna, alternando.": "Tors i cama, alternant.",
+    "Trabaja": "Treballa",
+    "Trabaja · lado {s}": "Treballa · costat {s}",
     "tracción": "tracció",
     "Tracción": "Tracció",
     "Tracción horizontal": "Tracció horitzontal",
@@ -9284,6 +9308,7 @@ const I18N = {
     "Volver al paso anterior": "Tornar al pas anterior",
     "Voy a comer esto: «{x}». ¿Qué me recomiendas en las otras comidas para que el día quede equilibrado?": "Menjaré això: «{x}». Què em recomanes en els altres àpats perquè el dia quedi equilibrat?",
     "Voy a comer…": "Menjaré…",
+    "Vuelta": "Volta",
     "vuelta {n} de {m}": "volta {n} de {m}",
     "Vuelta a la calma": "Tornada a la calma",
     "Vueltas": "Voltes",
@@ -9373,6 +9398,7 @@ const I18N = {
     "{n} año\u0004{n} años": ["{n} year","{n} years"],
     "{n} año": "{n} year",
     "{n} comida apuntada\u0004{n} comidas apuntadas": ["{n} meal noted","{n} meals noted"],
+    "{n} de {m}": "{n} of {m}",
     "{n} de {m} seleccionadas": "{n} of {m} selected",
     "{n} de {m} seleccionadas · sin tus sesiones ni registros.": "{n} of {m} selected · without your sessions or logs.",
     "{n} de {n} series": "{n} of {n} sets",
@@ -9639,6 +9665,8 @@ const I18N = {
     "Cambiaste {n} ejercicios": "You swapped {n} exercises",
     "Cambiaste 1 ejercicio": "You swapped 1 exercise",
     "Cambio de ejercicio": "Next exercise",
+    "cambio de ejercicio ({n} s)": "next exercise ({n} s)",
+    "cambio de lado": "switch sides",
     "Cambio de lado (s)": "Side switch (s)",
     "Cambio de lado: {n} s": "Side switch: {n} s",
     "Cambios deshechos": "Changes undone",
@@ -9777,6 +9805,7 @@ const I18N = {
     "Cuando la IA responda": "When the AI replies",
     "Cuenta": "Account",
     "Cuenta atrás": "Countdown",
+    "Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado.": "Countdown with the same rows always in the same place: exercise (with ⓘ for its card), set, round and target, the phase above the ring, “Next”, “Effort” and the buttons. Whatever doesn't apply in a phase is dimmed.",
     "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera.": "Countdown rebuilt from scratch with five stages and one rule each: get-ready, set, side switch (now adjustable), rest between sets and between exercises. When a rest ends, if a timed set with auto start follows, it starts right away with no extra countdown; otherwise it waits.",
     "Cuenta de Nostr": "Nostr account",
     "Cuenta de Nostr conectada": "Nostr account connected",
@@ -9863,6 +9892,7 @@ const I18N = {
     "Diario": "Diary",
     "Diario en filas: cada dato del día en una fila con su icono, detalle y valor (entreno primero); lo que falta, en «Añadir a este día». El peso se anota aquí.": "Diary in rows: each item of the day in a row with its icon, detail and value (training first); anything missing goes under “Add to this day”. Weight is logged here.",
     "Diario, peso y ciclo": "Diary, weight and cycle",
+    "Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado.": "Diary: the title is always “Diary”, with the date below. A day without a workout says what was planned (“Planned: … · not done”) or “Rest”. “See in the Diary” for a plan week opens today or that week's last day with something logged.",
     "Diario: nota de la sesión y notas de cada ejercicio editables después de terminar.": "Diary: session note and each exercise's note can be edited after finishing.",
     "días": "days",
     "Días": "Days",
@@ -9931,6 +9961,7 @@ const I18N = {
     "Ej. vegetariana, en déficit, 2 comidas al día": "E.g. vegetarian, in a deficit, 2 meals a day",
     "Ejercicio": "Exercise",
     "Ejercicio {n}": "Exercise {n}",
+    "ejercicio {n} de {m}": "exercise {n} of {m}",
     "Ejercicio {n} de {m}": "Exercise {n} of {m}",
     "ejercicios": "exercises",
     "Ejercicios": "Exercises",
@@ -9991,6 +10022,7 @@ const I18N = {
     "En «{x}». Las demás rutinas no cambian.": "In “{x}”. Other routines don't change.",
     "En Android, la versión web avisa una vez de que existe la app.": "On Android, the web version mentions the app once.",
     "en curso": "in progress",
+    "En el descanso": "During the rest",
     "En el diálogo de impresión elige «Guardar como PDF» para tener el archivo.": "In the print dialog choose “Save as PDF” to get the file.",
     "En este móvil, en tu perfil. Si no, se usan solo ahora.": "On this phone, in your profile. Otherwise they're only used now.",
     "En la semana ↑": "In the ↑ week",
@@ -10168,6 +10200,7 @@ const I18N = {
     "Hoy podría bajarte la regla": "Your period could start today",
     "Hoy toca pesarte": "Weigh-in day",
     "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan.": "Cleaner Today: what's on, the plan week in one line (tap to see it) and a ⋯ menu to deload this week or pause the plan for 1 to 4 weeks. “Routines and days” are chosen inside the plan itself.",
+    "Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas.": "Today, by day: “Due today” shows the routine of the week's variant that belongs to today (plus the every-week ones). Below, “Pending this week”: those from days that have already passed and you didn't do, so you can catch up.",
     "Hoy: «Semana 11 de 16» como título y la variante debajo, como etiqueta de color; todas las rutinas de hoy, también la Diaria, con el mismo botón «Empezar».": "Today: “Week 11 of 16” as the title with the variant below as a coloured label; all of today's routines, the Daily one too, with the same “Start” button.",
     "Hoy: lo que toca, arriba y con un único botón Empezar; accesos rápidos a otra rutina, sesión libre y actividad; los avisos, juntos en «Pendiente».": "Today: what's on, at the top with a single Start button; shortcuts to another routine, a free session and an activity; reminders together under “To do”.",
     "Huella SHA-256 del certificado de firma:": "SHA-256 fingerprint of the signing certificate:",
@@ -10285,11 +10318,7 @@ const I18N = {
     "Los días de entreno, más energía antes y proteína después. Los días sin entreno, algo más ligero.": "On training days, more energy before and protein after. On rest days, something lighter.",
     "Los días sin ayuno, menú normal con las cuatro comidas.": "On non-fasting days, a normal menu with all four meals.",
     "los días sin entreno": "rest days",
-    "Luego: {x}": "Then: {x}",
-    "Luego: cambio de ejercicio ({n} s)": "Then: next exercise ({n} s)",
-    "Luego: cambio de lado": "Then: switch sides",
-    "Luego: descanso {n} s": "Then: rest {n} s",
-    "Luego: serie {n}": "Then: set {n}",
+    "Luego": "Next",
     "Lútea": "Luteal",
     "M": "T",
     "Marca al menos una serie como completada": "Mark at least one set as done",
@@ -10896,10 +10925,10 @@ const I18N = {
     "Sensibilidad": "Tenderness",
     "Sentadillas": "Squats",
     "Separar": "Ungroup",
+    "Serie": "Set",
     "serie {n}": "set {n}",
     "Serie {n}": "Set {n}",
-    "Serie {n} de {m}": "Set {n} of {m}",
-    "Serie {n} de {m} · lado {s}": "Set {n} of {m} · side {s}",
+    "serie {n} · {x}": "set {n} · {x}",
     "Serie {n} hecha": "Set {n} done",
     "Serie terminada": "Set done",
     "series": "sets",
@@ -10942,8 +10971,6 @@ const I18N = {
     "Siguiente paso si llegaste al objetivo": "Next step if you hit the target",
     "Siguiente: {x}": "Next: {x}",
     "Siguiente: {x} desde el {d}": "Next: {x} from {d}",
-    "Siguiente: serie {n} · {x}": "Next: set {n} · {x}",
-    "Siguiente: serie {n} (empieza sola)": "Next: set {n} (starts automatically)",
     "Sin": "None",
     "Sin actividad este día.": "No activity this day.",
     "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan.": "Without a bar or rings, your back is trained with a band or shoulder-blade exercises. A doorway bar or a set of rings changes the plan a lot.",
@@ -11092,6 +11119,8 @@ const I18N = {
     "Torso 1": "Upper 1",
     "Torso 2": "Upper 2",
     "Torso y pierna, alternando.": "Upper and lower body, alternating.",
+    "Trabaja": "Work",
+    "Trabaja · lado {s}": "Work · side {s}",
     "tracción": "pull",
     "Tracción": "Pull",
     "Tracción horizontal": "Horizontal pull",
@@ -11206,6 +11235,7 @@ const I18N = {
     "Volver al paso anterior": "Go back a step",
     "Voy a comer esto: «{x}». ¿Qué me recomiendas en las otras comidas para que el día quede equilibrado?": "I'm going to eat this: “{x}”. What do you recommend for my other meals so the day stays balanced?",
     "Voy a comer…": "I'm having…",
+    "Vuelta": "Round",
     "vuelta {n} de {m}": "round {n} of {m}",
     "Vuelta a la calma": "Cool-down",
     "Vueltas": "Rounds",

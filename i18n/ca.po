@@ -232,6 +232,10 @@ msgid "{n} comida apuntada"
 msgstr ""
 
 #, python-brace-format
+msgid "{n} de {m}"
+msgstr "{n} de {m}"
+
+#, python-brace-format
 msgid "{n} de {m} seleccionadas"
 msgstr "{n} de {m} seleccionades"
 
@@ -1119,6 +1123,13 @@ msgstr "Vas canviar 1 exercici"
 msgid "Cambio de ejercicio"
 msgstr "Canvi d'exercici"
 
+#, python-brace-format
+msgid "cambio de ejercicio ({n} s)"
+msgstr "canvi d'exercici ({n} s)"
+
+msgid "cambio de lado"
+msgstr "canvi de costat"
+
 msgid "Cambio de lado (s)"
 msgstr "Canvi de costat (s)"
 
@@ -1545,6 +1556,9 @@ msgstr "Compte"
 msgid "Cuenta atrás"
 msgstr "Compte enrere"
 
+msgid "Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado."
+msgstr "Compte enrere amb les mateixes files sempre al seu lloc: exercici (amb ⓘ per a la seva fitxa), sèrie, volta i objectiu, la fase sobre l'anella, «Després», «Esforç» i els botons. El que no toca a cada fase surt atenuat."
+
 msgid "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera."
 msgstr "Compte enrere refet des de zero amb cinc trams i una regla per a cadascun: preparació, sèrie, canvi de costat (ara ajustable), descans entre sèries i entre exercicis. En acabar un descans, si segueix una sèrie per temps amb inici automàtic, comença sola sense un altre compte enrere; si no, espera."
 
@@ -1818,6 +1832,9 @@ msgstr "Diari en files: cada dada del dia en una fila amb la seva icona, detall 
 msgid "Diario, peso y ciclo"
 msgstr "Diari, pes i cicle"
 
+msgid "Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado."
+msgstr "Diari: el títol és sempre «Diari», amb la data a sota. Un dia sense entrenament diu què tocava («Previst: … · no fet») o «Descans». «Veure al Diari» d'una setmana del pla obre avui o el seu darrer dia amb alguna cosa anotada."
+
 msgid "Diario: nota de la sesión y notas de cada ejercicio editables después de terminar."
 msgstr "Diari: nota de la sessió i notes de cada exercici editables després d'acabar."
 
@@ -2029,6 +2046,10 @@ msgid "Ejercicio {n}"
 msgstr "Exercici {n}"
 
 #, python-brace-format
+msgid "ejercicio {n} de {m}"
+msgstr "exercici {n} de {m}"
+
+#, python-brace-format
 msgid "Ejercicio {n} de {m}"
 msgstr "Exercici {n} de {m}"
 
@@ -2213,6 +2234,9 @@ msgstr "A Android, la versió web avisa un cop que existeix l'app."
 
 msgid "en curso"
 msgstr "en curs"
+
+msgid "En el descanso"
+msgstr "Al descans"
 
 msgid "En el diálogo de impresión elige «Guardar como PDF» para tener el archivo."
 msgstr "Al diàleg d'impressió tria «Desa com a PDF» per tenir el fitxer."
@@ -2758,6 +2782,9 @@ msgstr "Avui toca pesar-te"
 msgid "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan."
 msgstr "Avui, més net: el que toca, la setmana del pla en una línia (toca-la per veure-la) i un menú ⋯ amb descàrrega aquesta setmana o pausar el pla d'1 a 4 setmanes. «Rutines i dies» es trien dins del mateix pla."
 
+msgid "Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas."
+msgstr "Avui, per dies: «Toca avui» mostra la rutina de la variant de la setmana que és d'avui (i les de totes les setmanes). A sota, «Pendents de la setmana»: les de dies que ja han passat i no has fet, per recuperar-les."
+
 msgid "Hoy: «Semana 11 de 16» como título y la variante debajo, como etiqueta de color; todas las rutinas de hoy, también la Diaria, con el mismo botón «Empezar»."
 msgstr "Avui: «Setmana 11 de 16» com a títol i la variant a sota, com a etiqueta de color; totes les rutines d'avui, també la Diària, amb el mateix botó «Comença»."
 
@@ -3119,24 +3146,8 @@ msgstr "Els dies sense dejuni, menú normal amb els quatre àpats."
 msgid "los días sin entreno"
 msgstr "els dies sense entrenament"
 
-#, python-brace-format
-msgid "Luego: {x}"
-msgstr "Després: {x}"
-
-#, python-brace-format
-msgid "Luego: cambio de ejercicio ({n} s)"
-msgstr "Després: canvi d'exercici ({n} s)"
-
-msgid "Luego: cambio de lado"
-msgstr "Després: canvi de costat"
-
-#, python-brace-format
-msgid "Luego: descanso {n} s"
-msgstr "Després: descans {n} s"
-
-#, python-brace-format
-msgid "Luego: serie {n}"
-msgstr "Després: sèrie {n}"
+msgid "Luego"
+msgstr "Després"
 
 msgid "Lútea"
 msgstr "Lútia"
@@ -5031,6 +5042,9 @@ msgstr "Esquats"
 msgid "Separar"
 msgstr "Separa"
 
+msgid "Serie"
+msgstr "Sèrie"
+
 #, python-brace-format
 msgid "serie {n}"
 msgstr "sèrie {n}"
@@ -5040,12 +5054,8 @@ msgid "Serie {n}"
 msgstr "Sèrie {n}"
 
 #, python-brace-format
-msgid "Serie {n} de {m}"
-msgstr "Sèrie {n} de {m}"
-
-#, python-brace-format
-msgid "Serie {n} de {m} · lado {s}"
-msgstr "Sèrie {n} de {m} · costat {s}"
+msgid "serie {n} · {x}"
+msgstr "sèrie {n} · {x}"
 
 #, python-brace-format
 msgid "Serie {n} hecha"
@@ -5181,14 +5191,6 @@ msgstr "Següent: {x}"
 #, python-brace-format
 msgid "Siguiente: {x} desde el {d}"
 msgstr "Següent: {x} des del {d}"
-
-#, python-brace-format
-msgid "Siguiente: serie {n} · {x}"
-msgstr "Següent: sèrie {n} · {x}"
-
-#, python-brace-format
-msgid "Siguiente: serie {n} (empieza sola)"
-msgstr "Següent: sèrie {n} (comença sola)"
 
 msgid "Sin"
 msgstr "Sense"
@@ -5648,6 +5650,13 @@ msgstr "Tors 2"
 msgid "Torso y pierna, alternando."
 msgstr "Tors i cama, alternant."
 
+msgid "Trabaja"
+msgstr "Treballa"
+
+#, python-brace-format
+msgid "Trabaja · lado {s}"
+msgstr "Treballa · costat {s}"
+
 msgid "tracción"
 msgstr "tracció"
 
@@ -6005,6 +6014,9 @@ msgstr "Menjaré això: «{x}». Què em recomanes en els altres àpats perquè 
 msgid "Voy a comer…"
 msgstr "Menjaré…"
 
+msgid "Vuelta"
+msgstr "Volta"
+
 #, python-brace-format
 msgid "vuelta {n} de {m}"
 msgstr "volta {n} de {m}"
@@ -6072,6 +6084,41 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#, python-brace-format
+#~ msgid "Luego: {x}"
+#~ msgstr "Després: {x}"
+
+#, python-brace-format
+#~ msgid "Luego: cambio de ejercicio ({n} s)"
+#~ msgstr "Després: canvi d'exercici ({n} s)"
+
+#~ msgid "Luego: cambio de lado"
+#~ msgstr "Després: canvi de costat"
+
+#, python-brace-format
+#~ msgid "Luego: descanso {n} s"
+#~ msgstr "Després: descans {n} s"
+
+#, python-brace-format
+#~ msgid "Luego: serie {n}"
+#~ msgstr "Després: sèrie {n}"
+
+#, python-brace-format
+#~ msgid "Serie {n} de {m}"
+#~ msgstr "Sèrie {n} de {m}"
+
+#, python-brace-format
+#~ msgid "Serie {n} de {m} · lado {s}"
+#~ msgstr "Sèrie {n} de {m} · costat {s}"
+
+#, python-brace-format
+#~ msgid "Siguiente: serie {n} · {x}"
+#~ msgstr "Següent: sèrie {n} · {x}"
+
+#, python-brace-format
+#~ msgid "Siguiente: serie {n} (empieza sola)"
+#~ msgstr "Següent: sèrie {n} (comença sola)"
 
 #~ msgid "Antes de una serie por tiempo que empiezas tú"
 #~ msgstr "Abans d'una sèrie per temps que comences tu"

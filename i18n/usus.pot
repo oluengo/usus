@@ -231,6 +231,10 @@ msgid "{n} comida apuntada"
 msgstr ""
 
 #, python-brace-format
+msgid "{n} de {m}"
+msgstr ""
+
+#, python-brace-format
 msgid "{n} de {m} seleccionadas"
 msgstr ""
 
@@ -1118,6 +1122,13 @@ msgstr ""
 msgid "Cambio de ejercicio"
 msgstr ""
 
+#, python-brace-format
+msgid "cambio de ejercicio ({n} s)"
+msgstr ""
+
+msgid "cambio de lado"
+msgstr ""
+
 msgid "Cambio de lado (s)"
 msgstr ""
 
@@ -1544,6 +1555,9 @@ msgstr ""
 msgid "Cuenta atrás"
 msgstr ""
 
+msgid "Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado."
+msgstr ""
+
 msgid "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera."
 msgstr ""
 
@@ -1817,6 +1831,9 @@ msgstr ""
 msgid "Diario, peso y ciclo"
 msgstr ""
 
+msgid "Diario: el título es siempre «Diario», con la fecha debajo. Un día sin entreno dice qué tocaba («Previsto: … · no hecho») o «Descanso». «Ver en el Diario» de una semana del plan abre hoy o su último día con algo anotado."
+msgstr ""
+
 msgid "Diario: nota de la sesión y notas de cada ejercicio editables después de terminar."
 msgstr ""
 
@@ -2028,6 +2045,10 @@ msgid "Ejercicio {n}"
 msgstr ""
 
 #, python-brace-format
+msgid "ejercicio {n} de {m}"
+msgstr ""
+
+#, python-brace-format
 msgid "Ejercicio {n} de {m}"
 msgstr ""
 
@@ -2211,6 +2232,9 @@ msgid "En Android, la versión web avisa una vez de que existe la app."
 msgstr ""
 
 msgid "en curso"
+msgstr ""
+
+msgid "En el descanso"
 msgstr ""
 
 msgid "En el diálogo de impresión elige «Guardar como PDF» para tener el archivo."
@@ -2757,6 +2781,9 @@ msgstr ""
 msgid "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan."
 msgstr ""
 
+msgid "Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas."
+msgstr ""
+
 msgid "Hoy: «Semana 11 de 16» como título y la variante debajo, como etiqueta de color; todas las rutinas de hoy, también la Diaria, con el mismo botón «Empezar»."
 msgstr ""
 
@@ -3118,23 +3145,7 @@ msgstr ""
 msgid "los días sin entreno"
 msgstr ""
 
-#, python-brace-format
-msgid "Luego: {x}"
-msgstr ""
-
-#, python-brace-format
-msgid "Luego: cambio de ejercicio ({n} s)"
-msgstr ""
-
-msgid "Luego: cambio de lado"
-msgstr ""
-
-#, python-brace-format
-msgid "Luego: descanso {n} s"
-msgstr ""
-
-#, python-brace-format
-msgid "Luego: serie {n}"
+msgid "Luego"
 msgstr ""
 
 msgid "Lútea"
@@ -5030,6 +5041,9 @@ msgstr ""
 msgid "Separar"
 msgstr ""
 
+msgid "Serie"
+msgstr ""
+
 #, python-brace-format
 msgid "serie {n}"
 msgstr ""
@@ -5039,11 +5053,7 @@ msgid "Serie {n}"
 msgstr ""
 
 #, python-brace-format
-msgid "Serie {n} de {m}"
-msgstr ""
-
-#, python-brace-format
-msgid "Serie {n} de {m} · lado {s}"
+msgid "serie {n} · {x}"
 msgstr ""
 
 #, python-brace-format
@@ -5179,14 +5189,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Siguiente: {x} desde el {d}"
-msgstr ""
-
-#, python-brace-format
-msgid "Siguiente: serie {n} · {x}"
-msgstr ""
-
-#, python-brace-format
-msgid "Siguiente: serie {n} (empieza sola)"
 msgstr ""
 
 msgid "Sin"
@@ -5647,6 +5649,13 @@ msgstr ""
 msgid "Torso y pierna, alternando."
 msgstr ""
 
+msgid "Trabaja"
+msgstr ""
+
+#, python-brace-format
+msgid "Trabaja · lado {s}"
+msgstr ""
+
 msgid "tracción"
 msgstr ""
 
@@ -6002,6 +6011,9 @@ msgid "Voy a comer esto: «{x}». ¿Qué me recomiendas en las otras comidas par
 msgstr ""
 
 msgid "Voy a comer…"
+msgstr ""
+
+msgid "Vuelta"
 msgstr ""
 
 #, python-brace-format

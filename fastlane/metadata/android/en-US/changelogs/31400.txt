@@ -1,0 +1,3 @@
+• Today, by day: “Due today” shows the routine of the week's variant that belongs to today. Below, “Pending this week”: those from days that have already passed and you didn't do, so you can catch up.
+• Diary: the title is always “Diary”, with the date below. A day without a workout says what was planned or “Rest”. “See in the Diary” for a plan week opens today or that week's last day with something logged.
+…
