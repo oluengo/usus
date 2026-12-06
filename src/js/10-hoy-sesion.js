@@ -111,12 +111,14 @@ function curEx(a) {
 function exCard(e, ei) {
   const prev = lastSetsFor(e), tm = isTime(e), lx = lastExFor(e), lsw = !e.from && lastSwapFor(e, state.active?.rid), nOpen = state.noteOpen === ei;
   return `<div class="ex">
-    <div class="ex-head"><strong>${esc(exLabel(e))}</strong><button class="xinfo" style="font-family:inherit" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}">⇄</button><button class="xinfo${e.note || nOpen ? " on" : ""}" style="font-family:inherit" data-enote="${ei}" aria-label="${T("Nota")}" title="${T("Nota")}">✎</button>${e.xid && CATBY[e.xid] ? `<button class="xinfo" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}">i</button>` : ""}
+    <div class="ex-head"><strong>${esc(exLabel(e))}</strong>
+      <div class="exacts"><button class="exb" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}"><span aria-hidden="true">⇄</span>${T("Cambiar")}</button><button class="exb${e.note || nOpen ? " on" : ""}" data-enote="${ei}" aria-label="${T("Nota")}" aria-pressed="${!!(e.note || nOpen)}" title="${T("Nota")}"><span aria-hidden="true">✎</span>${T("Nota")}</button>${e.xid && CATBY[e.xid] ? `<button class="exb" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}" title="${T("Ver ficha")}"><span class="exi" aria-hidden="true">i</span>${T("Ficha")}</button>` : ""}
+        <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
+        <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
       <span class="hint">${prev ? T("Anterior") + ": " + prev.map(p => fmtSet(p, tm, sideReps(e)) + (rirTxt(p, e) ? ` (${rirTxt(p, e)})` : "")).join(", ") : e.from ? T("Primera vez con este ejercicio") : ""}${lx?.e.note ? `<span class="hint2">✎ ${esc(lx.e.note)}</span>` : ""}${lsw ? `<span class="hint2">${T("La última vez lo cambiaste por {x}", { x: esc(exName(lsw)) })}${lsw.note ? `: ✎ ${esc(lsw.note)}` : ""}</span>` : ""}</span>
       ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${ei}">${T("Deshacer")}</button></span>` : ""}
       ${nOpen ? `<textarea class="exnote autofit" data-enotet="${ei}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
-      <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
-      <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
+</div>
     <div class="sets${sideReps(e) ? " two" : ""}">
       <span class="h">#</span><span class="h">${T("lastre kg")}</span>${sideReps(e) ? `<span class="h">${T("izq.")}</span><span class="h">${T("der.")}</span>` : `<span class="h">${tm ? T("seg") : T("reps")}</span>`}<span></span><span></span>
       ${e.sets.map((s, si) => `

@@ -156,6 +156,9 @@ msgstr "Vols sortir sense crear el perfil?"
 msgid "¿Salir sin guardar tus respuestas?"
 msgstr "Vols sortir sense desar les teves respostes?"
 
+msgid "¿Terminar la sesión? Se guarda lo que has hecho."
+msgstr "Vols acabar la sessió? Es desa el que has fet."
+
 #, python-brace-format
 msgid "¿Terminar y guardar igualmente? Se guardan solo las series hechas ({n} pendientes en total)."
 msgstr "Vols acabar i desar igualment? Només es desen les sèries fetes ({n} pendents en total)."
@@ -2501,6 +2504,9 @@ msgstr "fèrtil"
 msgid "Fértil (est.)"
 msgstr "Fèrtil (est.)"
 
+msgid "Ficha"
+msgstr "Fitxa"
+
 msgid "Fichas del catálogo en català e English, y nombres de los ejercicios en català."
 msgstr "Fitxes del catàleg en català i English, i noms dels exercicis en català."
 
@@ -3974,9 +3980,6 @@ msgstr "Per veure la fitxa cal activar el catàleg d'exercicis en aquest perfil.
 
 msgid "Paralelas"
 msgstr "Paral·leles"
-
-msgid "Parar"
-msgstr "Atura"
 
 msgid "Pared"
 msgstr "Paret"
@@ -5515,6 +5518,9 @@ msgstr "Acaba o atura la sèrie en curs"
 msgid "Terminar"
 msgstr "Acaba"
 
+msgid "Terminar sesión"
+msgstr "Acaba la sessió"
+
 msgid "Terminar y guardar"
 msgstr "Acaba i desa"
 
@@ -6087,6 +6093,9 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "Parar"
+#~ msgstr "Atura"
 
 #, python-brace-format
 #~ msgid "Luego: {x}"

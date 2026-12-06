@@ -82,6 +82,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ex-head .hint{order:10;flex-basis:100%}
 .ex-head .swapnote{order:11}
 .ex-head .exnote{order:12;flex-basis:100%}
+.ex-head>strong{flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.exacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;min-width:0}
+.exb{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 .8rem/1 inherit;white-space:nowrap;flex:none}
+.exb>span{color:var(--accent);font-size:.9rem}
+.exb .exi{font:600 .9rem/1 Georgia,serif}
+.exb.on{background:var(--accent-soft);border-color:var(--accent)}
+.exacts .spacer{display:none}
+.exacts .type-t{margin-left:auto}
 .ex-head>.hint2{order:12}
 .swapnote{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 9px;margin-top:4px}
 .swapnote button{border:0;background:none;color:var(--warn);text-decoration:underline;padding:0;font:inherit}

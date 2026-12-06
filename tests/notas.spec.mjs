@@ -7,7 +7,7 @@ test("notas de sesión y de ejercicio en una sesión terminada", async ({ page }
   const errors = await openApp(page, { clock: new Date("2026-10-16T09:00:00"), data: { "wk.routines": R, "wk.effort": { pem: false, rir: false }, "wk.restDefault": 0 } });
   await page.locator('[data-start="r1"]:visible').first().click(); await page.locator('[data-act="sess-begin"]').click(); await page.clock.runFor(300);
   for (const i of [0, 1]) { await page.locator(`[data-done="0:${i}"]`).click(); await page.clock.runFor(300); }
-  if (await page.locator(".focus").count()) { await page.locator('[data-act="run-stop"]').click(); await page.clock.runFor(300); }
+  for (let k = 0; k < 4 && await page.locator(".focus").count(); k++) { await page.locator('[data-act="run-skip"]').click(); await page.clock.runFor(6000); }
   if (!(await page.locator(".exdone").count())) await page.locator('[data-act="ex-prev"]').click();
   await expect(page.locator(".exdone")).toContainText("Dominadas hecho");
   await page.locator('.sbar [data-act="ex-next"]').click(); await page.clock.runFor(300);

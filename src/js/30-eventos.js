@@ -305,6 +305,7 @@ document.addEventListener("click", async ev => {
     case "skip-no": state.skipAsk = null; render(); break;
     case "set-next": { const ei = curEx(a), si = a.exercises[ei].sets.findIndex(x => !x.done); if (si >= 0) document.querySelector(`[data-done="${ei}:${si}"],[data-play="${ei}:${si}"]`)?.click(); break; }
     case "run-stop": stopRun(); break;
+    case "run-end": if (confirm(T("¿Terminar la sesión? Se guarda lo que has hecho."))) await finishSession(); break;
     case "news-all": state.newsOpen = "all"; render(); break;
     case "news-close": LS.set("wk.seenVersion", APP_VERSION); state.newsOpen = null; render(); break;
     case "news-open": state.newsOpen = "all"; render(); break;

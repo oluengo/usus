@@ -156,6 +156,9 @@ msgstr "Leave without creating the profile?"
 msgid "¿Salir sin guardar tus respuestas?"
 msgstr "Leave without saving your answers?"
 
+msgid "¿Terminar la sesión? Se guarda lo que has hecho."
+msgstr "End the session? What you've done is saved."
+
 #, python-brace-format
 msgid "¿Terminar y guardar igualmente? Se guardan solo las series hechas ({n} pendientes en total)."
 msgstr "Finish and save anyway? Only completed sets are saved ({n} pending in total)."
@@ -2501,6 +2504,9 @@ msgstr "fertile"
 msgid "Fértil (est.)"
 msgstr "Fertile (est.)"
 
+msgid "Ficha"
+msgstr "Card"
+
 msgid "Fichas del catálogo en català e English, y nombres de los ejercicios en català."
 msgstr "Catalogue cards in Català and English, and exercise names in Català."
 
@@ -3974,9 +3980,6 @@ msgstr "To see the card you need to turn on the exercise catalogue for this prof
 
 msgid "Paralelas"
 msgstr "Parallel bars"
-
-msgid "Parar"
-msgstr "Stop"
 
 msgid "Pared"
 msgstr "Wall"
@@ -5515,6 +5518,9 @@ msgstr "Finish or stop the current set"
 msgid "Terminar"
 msgstr "Finish"
 
+msgid "Terminar sesión"
+msgstr "End session"
+
 msgid "Terminar y guardar"
 msgstr "Finish and save"
 
@@ -6087,6 +6093,9 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#~ msgid "Parar"
+#~ msgstr "Stop"
 
 #, python-brace-format
 #~ msgid "Luego: {x}"

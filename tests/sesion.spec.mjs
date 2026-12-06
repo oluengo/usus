@@ -1,6 +1,6 @@
 // Sesiones: superseries, circuitos por tiempo y cuenta atrás
 import { test, expect } from "@playwright/test";
-import { openApp, ROUTINES, TIMERS, phase, done } from "./helpers.mjs";
+import { openApp, ROUTINES, TIMERS, phase, done, ls } from "./helpers.mjs";
 const T0 = new Date("2026-10-17T09:00:00");
 async function start(page, rid, auto = true) {
   const errors = await openApp(page, { clock: T0, data: { "wk.routines": ROUTINES, ...TIMERS, "wk.autoStart": auto } });
@@ -142,5 +142,27 @@ test("pantalla de trabajo: las mismas filas en el mismo sitio en todas las fases
   for (const x of seen) { expect(x.rows).toEqual(seen[0].rows); expect(x.ring).toBe(seen[0].ring); }   // nada se mueve
   expect(seen.find(x => x.ph === "Descanso entre series").adj).toBe(false); expect(seen[1].adj).toBe(true);
   await expect(page.locator(".focus .ftab")).toContainText("Vuelta—");
+  expect(errors).toEqual([]);
+});
+test("«Terminar sesión» en la cuenta atrás pide confirmación y la termina guardando lo hecho (USU-010)", async ({ page }) => {
+  const errors = await start(page, "r3", true);
+  await page.locator('[data-play="0:0"]').click(); await page.clock.runFor(300);
+  await expect(page.locator(".focus .fstop")).toHaveText("Terminar sesión");
+  for (let s = 0; s < 40 && !(await page.locator(".focus .fph").textContent()).startsWith("Descanso"); s++) await page.clock.runFor(1000);
+  const asked = []; page.removeAllListeners("dialog"); page.on("dialog", d => { asked.push(d.message()); d.accept(); });
+  await page.locator('.focus [data-act="run-end"]').click(); await page.clock.runFor(400);
+  expect(asked).toEqual(["¿Terminar la sesión? Se guarda lo que has hecho."]);
+  await expect(page.locator(".focus")).toHaveCount(0);
+  expect((await ls(page, "wk.sessions")).length).toBe(1); expect(await ls(page, "wk.active")).toBeFalsy();
+  expect(errors).toEqual([]);
+});
+test("botones del ejercicio en su fila, debajo del nombre, sin partirse a 320 px (USU-012)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  const errors = await start(page, "r3", false);
+  const r = await page.evaluate(() => { const h = document.querySelector(".ex .ex-head"), n = h.querySelector("strong").getBoundingClientRect(), b = [...h.querySelectorAll(".exacts .exb")];
+    return { txt: b.map(x => x.textContent.trim()), tops: b.map(x => Math.round(x.getBoundingClientRect().top)), below: b.every(x => x.getBoundingClientRect().top >= n.bottom), left: Math.round(b[0].getBoundingClientRect().left - n.left),
+      fit: b.every(x => x.scrollWidth <= x.clientWidth), over: document.documentElement.scrollWidth > innerWidth }; });
+  expect(r.txt.slice(0, 2)).toEqual(["⇄Cambiar", "✎Nota"]); expect(new Set(r.tops).size).toBe(1); expect(r.below).toBe(true); expect(r.left).toBe(0); expect(r.fit).toBe(true); expect(r.over).toBe(false);
+  await page.locator('.ex [data-enote="0"]').click(); await expect(page.locator('.ex [data-enote="0"]')).toHaveClass(/on/);
   expect(errors).toEqual([]);
 });

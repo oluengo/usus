@@ -228,7 +228,7 @@ function focusView() {
     <div class="fadj"><button class="btn" data-act="run-adj" data-d="-5" ${rest ? "" : "disabled"}>−5 s</button><button class="btn" data-act="run-adj" data-d="5" ${rest ? "" : "disabled"}>+5 s</button></div>
     <div class="fbtns"><button class="btn primary" data-act="run-pause" aria-pressed="${holding}">${holding ? "▶ " + T("Reanudar") : "❚❚ " + T("Pausa")}</button>
       <button class="btn" data-act="run-skip">${T("Saltar")}</button></div>
-    <button class="btn ghost small fstop" data-act="run-stop">${T("Parar")}</button>
+    <button class="btn ghost small fstop" data-act="run-end">${T("Terminar sesión")}</button>
   </div></div>`;
 }
 function tick() {

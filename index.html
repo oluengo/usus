@@ -402,6 +402,14 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .ex-head .hint{order:10;flex-basis:100%}
 .ex-head .swapnote{order:11}
 .ex-head .exnote{order:12;flex-basis:100%}
+.ex-head>strong{flex-basis:100%;min-width:0;overflow-wrap:anywhere}
+.exacts{display:flex;flex-wrap:wrap;align-items:center;gap:6px;flex-basis:100%;min-width:0}
+.exb{display:inline-flex;align-items:center;gap:4px;height:30px;padding:0 9px;border-radius:15px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:500 .8rem/1 inherit;white-space:nowrap;flex:none}
+.exb>span{color:var(--accent);font-size:.9rem}
+.exb .exi{font:600 .9rem/1 Georgia,serif}
+.exb.on{background:var(--accent-soft);border-color:var(--accent)}
+.exacts .spacer{display:none}
+.exacts .type-t{margin-left:auto}
 .ex-head>.hint2{order:12}
 .swapnote{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:1px 9px;margin-top:4px}
 .swapnote button{border:0;background:none;color:var(--warn);text-decoration:underline;padding:0;font:inherit}
@@ -2990,12 +2998,14 @@ function curEx(a) {
 function exCard(e, ei) {
   const prev = lastSetsFor(e), tm = isTime(e), lx = lastExFor(e), lsw = !e.from && lastSwapFor(e, state.active?.rid), nOpen = state.noteOpen === ei;
   return `<div class="ex">
-    <div class="ex-head"><strong>${esc(exLabel(e))}</strong><button class="xinfo" style="font-family:inherit" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}">⇄</button><button class="xinfo${e.note || nOpen ? " on" : ""}" style="font-family:inherit" data-enote="${ei}" aria-label="${T("Nota")}" title="${T("Nota")}">✎</button>${e.xid && CATBY[e.xid] ? `<button class="xinfo" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}">i</button>` : ""}
+    <div class="ex-head"><strong>${esc(exLabel(e))}</strong>
+      <div class="exacts"><button class="exb" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}"><span aria-hidden="true">⇄</span>${T("Cambiar")}</button><button class="exb${e.note || nOpen ? " on" : ""}" data-enote="${ei}" aria-label="${T("Nota")}" aria-pressed="${!!(e.note || nOpen)}" title="${T("Nota")}"><span aria-hidden="true">✎</span>${T("Nota")}</button>${e.xid && CATBY[e.xid] ? `<button class="exb" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}" title="${T("Ver ficha")}"><span class="exi" aria-hidden="true">i</span>${T("Ficha")}</button>` : ""}
+        <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
+        <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
       <span class="hint">${prev ? T("Anterior") + ": " + prev.map(p => fmtSet(p, tm, sideReps(e)) + (rirTxt(p, e) ? ` (${rirTxt(p, e)})` : "")).join(", ") : e.from ? T("Primera vez con este ejercicio") : ""}${lx?.e.note ? `<span class="hint2">✎ ${esc(lx.e.note)}</span>` : ""}${lsw ? `<span class="hint2">${T("La última vez lo cambiaste por {x}", { x: esc(exName(lsw)) })}${lsw.note ? `: ✎ ${esc(lsw.note)}` : ""}</span>` : ""}</span>
       ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${ei}">${T("Deshacer")}</button></span>` : ""}
       ${nOpen ? `<textarea class="exnote autofit" data-enotet="${ei}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
-      <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
-      <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
+</div>
     <div class="sets${sideReps(e) ? " two" : ""}">
       <span class="h">#</span><span class="h">${T("lastre kg")}</span>${sideReps(e) ? `<span class="h">${T("izq.")}</span><span class="h">${T("der.")}</span>` : `<span class="h">${tm ? T("seg") : T("reps")}</span>`}<span></span><span></span>
       ${e.sets.map((s, si) => `
@@ -3358,7 +3368,7 @@ function focusView() {
     <div class="fadj"><button class="btn" data-act="run-adj" data-d="-5" ${rest ? "" : "disabled"}>−5 s</button><button class="btn" data-act="run-adj" data-d="5" ${rest ? "" : "disabled"}>+5 s</button></div>
     <div class="fbtns"><button class="btn primary" data-act="run-pause" aria-pressed="${holding}">${holding ? "▶ " + T("Reanudar") : "❚❚ " + T("Pausa")}</button>
       <button class="btn" data-act="run-skip">${T("Saltar")}</button></div>
-    <button class="btn ghost small fstop" data-act="run-stop">${T("Parar")}</button>
+    <button class="btn ghost small fstop" data-act="run-end">${T("Terminar sesión")}</button>
   </div></div>`;
 }
 function tick() {
@@ -7093,6 +7103,7 @@ document.addEventListener("click", async ev => {
     case "skip-no": state.skipAsk = null; render(); break;
     case "set-next": { const ei = curEx(a), si = a.exercises[ei].sets.findIndex(x => !x.done); if (si >= 0) document.querySelector(`[data-done="${ei}:${si}"],[data-play="${ei}:${si}"]`)?.click(); break; }
     case "run-stop": stopRun(); break;
+    case "run-end": if (confirm(T("¿Terminar la sesión? Se guarda lo que has hecho."))) await finishSession(); break;
     case "news-all": state.newsOpen = "all"; render(); break;
     case "news-close": LS.set("wk.seenVersion", APP_VERSION); state.newsOpen = null; render(); break;
     case "news-open": state.newsOpen = "all"; render(); break;
@@ -7466,6 +7477,7 @@ const I18N = {
     "¿Salir sin añadir nada?": "Vols sortir sense afegir res?",
     "¿Salir sin crear el perfil?": "Vols sortir sense crear el perfil?",
     "¿Salir sin guardar tus respuestas?": "Vols sortir sense desar les teves respostes?",
+    "¿Terminar la sesión? Se guarda lo que has hecho.": "Vols acabar la sessió? Es desa el que has fet.",
     "¿Terminar y guardar igualmente? Se guardan solo las series hechas ({n} pendientes en total).": "Vols acabar i desar igualment? Només es desen les sèries fetes ({n} pendents en total).",
     "‹ › cambia al ejercicio anterior o siguiente de su escalera. Toca un nombre para ver su ficha. Después podrás editar las rutinas en Biblioteca.": "‹ › canvia a l'exercici anterior o següent de la seva escala. Toca un nom per veure'n la fitxa. Després podràs editar les rutines a Biblioteca.",
     "«¿Qué como?» en Diario → Comidas": "«Què menjo?» a Diari → Àpats",
@@ -8196,6 +8208,7 @@ const I18N = {
     "fecha,hora,rutina,duracion_min,ejercicio,tipo,serie,kg,reps,reps_der,segundos,volumen_kg,1rm_est": "data,hora,rutina,durada_min,exercici,tipus,serie,kg,reps,reps_dre,segons,volum_kg,1rm_est",
     "fértil": "fèrtil",
     "Fértil (est.)": "Fèrtil (est.)",
+    "Ficha": "Fitxa",
     "Fichas del catálogo en català e English, y nombres de los ejercicios en català.": "Fitxes del catàleg en català i English, i noms dels exercicis en català.",
     "Fichas desde cualquier sitio: toca el nombre de un ejercicio del catálogo en la rutina, antes de iniciar o en el Diario para ver cómo se hace. Si el perfil no tiene el catálogo activado, se pide activarlo.": "Fitxes des de qualsevol lloc: toca el nom d'un exercici del catàleg a la rutina, abans d'iniciar o al Diari per veure com es fa. Si el perfil no té el catàleg activat, es demana activar-lo.",
     "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio.": "Fitxes des de les propostes: a «A punt per pujar» (o baixar) i als suggeriments de ⇄ Canviar l'exercici, toca el nom o ⓘ per veure en què consisteix l'exercici.",
@@ -8672,7 +8685,6 @@ const I18N = {
     "Para recuperar lo que te saltaste, elige una semana anterior: Hoy te propone primero lo que falte de ella.": "Per recuperar el que et vas saltar, tria una setmana anterior: Avui et proposa primer el que en falti.",
     "Para ver la ficha hay que activar el catálogo de ejercicios en este perfil. ¿Activarlo?": "Per veure la fitxa cal activar el catàleg d'exercicis en aquest perfil. Vols activar-lo?",
     "Paralelas": "Paral·leles",
-    "Parar": "Atura",
     "Pared": "Paret",
     "Parque / al aire libre": "Parc / a l'aire lliure",
     "Pasa a ser el plan activo; el actual queda guardado en Mis planes.": "Passa a ser el pla actiu; l'actual queda desat a Els meus plans.",
@@ -9162,6 +9174,7 @@ const I18N = {
     "Termina o descarta antes la sesión en curso": "Acaba o descarta abans la sessió en curs",
     "Termina o para la serie en curso": "Acaba o atura la sèrie en curs",
     "Terminar": "Acaba",
+    "Terminar sesión": "Acaba la sessió",
     "Terminar y guardar": "Acaba i desa",
     "Terminas cansado; poco margen al final.": "Acabes cansat; poc marge al final.",
     "Test rápido": "Test ràpid",
@@ -9394,6 +9407,7 @@ const I18N = {
     "¿Salir sin añadir nada?": "Leave without adding anything?",
     "¿Salir sin crear el perfil?": "Leave without creating the profile?",
     "¿Salir sin guardar tus respuestas?": "Leave without saving your answers?",
+    "¿Terminar la sesión? Se guarda lo que has hecho.": "End the session? What you've done is saved.",
     "¿Terminar y guardar igualmente? Se guardan solo las series hechas ({n} pendientes en total).": "Finish and save anyway? Only completed sets are saved ({n} pending in total).",
     "‹ › cambia al ejercicio anterior o siguiente de su escalera. Toca un nombre para ver su ficha. Después podrás editar las rutinas en Biblioteca.": "‹ › switches to the previous or next exercise in its progression. Tap a name to see its card. You can edit the routines later in Library.",
     "«¿Qué como?» en Diario → Comidas": "“What should I eat?” in Diary → Meals",
@@ -10124,6 +10138,7 @@ const I18N = {
     "fecha,hora,rutina,duracion_min,ejercicio,tipo,serie,kg,reps,reps_der,segundos,volumen_kg,1rm_est": "date,time,routine,duration_min,exercise,type,set,kg,reps,reps_right,seconds,volume_kg,est_1rm",
     "fértil": "fertile",
     "Fértil (est.)": "Fertile (est.)",
+    "Ficha": "Card",
     "Fichas del catálogo en català e English, y nombres de los ejercicios en català.": "Catalogue cards in Català and English, and exercise names in Català.",
     "Fichas desde cualquier sitio: toca el nombre de un ejercicio del catálogo en la rutina, antes de iniciar o en el Diario para ver cómo se hace. Si el perfil no tiene el catálogo activado, se pide activarlo.": "Cards from anywhere: tap the name of a catalogue exercise in a routine, before starting or in the Diary to see how it's done. If the profile doesn't have the catalogue turned on, you're asked to turn it on.",
     "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio.": "Cards from suggestions: in “Ready to step up” (or down) and in the ⇄ Swap exercise suggestions, tap the name or ⓘ to see what the exercise is about.",
@@ -10600,7 +10615,6 @@ const I18N = {
     "Para recuperar lo que te saltaste, elige una semana anterior: Hoy te propone primero lo que falte de ella.": "To catch up on what you skipped, choose an earlier week: Today suggests what's missing from it first.",
     "Para ver la ficha hay que activar el catálogo de ejercicios en este perfil. ¿Activarlo?": "To see the card you need to turn on the exercise catalogue for this profile. Turn it on?",
     "Paralelas": "Parallel bars",
-    "Parar": "Stop",
     "Pared": "Wall",
     "Parque / al aire libre": "Park / outdoors",
     "Pasa a ser el plan activo; el actual queda guardado en Mis planes.": "It becomes the active plan; the current one stays saved in My plans.",
@@ -11090,6 +11104,7 @@ const I18N = {
     "Termina o descarta antes la sesión en curso": "Finish or discard the current session first",
     "Termina o para la serie en curso": "Finish or stop the current set",
     "Terminar": "Finish",
+    "Terminar sesión": "End session",
     "Terminar y guardar": "Finish and save",
     "Terminas cansado; poco margen al final.": "You finish tired; little left at the end.",
     "Test rápido": "Quick test",
