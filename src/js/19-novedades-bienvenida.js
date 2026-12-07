@@ -1,5 +1,10 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.15.0", [
+    N_("Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."),
+    N_("La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."),
+    N_("En la sesión, «⇄ Cambiar», «✎ Nota» e «i Ficha» van en su propia fila, debajo del nombre del ejercicio. En la cuenta atrás, «Terminar sesión» (con confirmación) termina la sesión y guarda lo hecho; Pausa sigue siendo el botón grande.")
+  ]],
   ["3.14.1", [
     N_("Los recuadros de texto (recetas del menú, notas del ejercicio, de la sesión y del día, perfil para la IA y nota de Nostr) tienen la altura de su texto: se ve entero sin agrandarlos a mano.")
   ]],

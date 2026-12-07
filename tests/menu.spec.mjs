@@ -7,6 +7,12 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 const pad = n => String(n).padStart(2, "0"), key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const monday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+/* USU-011: el plato se edita en su ficha («✎ Editar» → Guardar) */
+async function setDish(page, id, name, ing) {
+  await page.locator(`[data-med="${id}"]`).click(); await page.fill("#medName", name);
+  if (ing !== undefined) await page.fill("#medIng", ing);
+  await page.locator('[data-act="med-save"]').click();
+}
 function aiMenu() {
   const m = monday(), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(m); d.setDate(m.getDate() + i);
     return { date: key(d), train: i % 2 === 0, meals: { b: { name: "Avena con fruta " + i, time: 5, ingredients: ["40 g avena", "1 plátano"], steps: ["Mezcla", "Sirve"] },
@@ -35,7 +41,7 @@ test("menú: crear con la IA, seguir la semana, compra y análisis", async ({ pa
   const k = key(new Date()), dy = (await ls(page, "wk.diary"))[k];
   expect(dy.meals).toEqual({ l: `Lentejas ${today}`, d: "Pizza" });
   // Cambiar un plato a mano y su receta
-  await page.fill(`[data-mname="${today}:b"]`, "Tostadas con tomate");
+  await setDish(page, `${today}:b`, "Tostadas con tomate");
   expect((await ls(page, "wk.menu")).days[today].meals.b.name).toBe("Tostadas con tomate");
   // Compra: marcar, añadir, quitar lo marcado
   await page.locator('[data-mtab="shop"]').click();
@@ -71,7 +77,7 @@ test("menú a mano y «Apuntar lo del menú» en Comidas", async ({ page }) => {
   await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click();
   await page.locator('[data-act="menu-hand"]').click();
   const today = (new Date().getDay() + 6) % 7;
-  await page.fill(`[data-mname="${today}:b"]`, "Avena"); await page.fill(`[data-mname="${today}:l"]`, "Garbanzos");
+  await setDish(page, `${today}:b`, "Avena"); await setDish(page, `${today}:l`, "Garbanzos");
   await page.locator('[data-act="dsheet-close"]').first().click();
   await expect(page.locator('[data-dsh="menu"]')).toContainText("Avena · Garbanzos");
   await page.locator('[data-dsh="food"]').click(); await page.locator('[data-act="menu-fill"]').click();
@@ -97,7 +103,7 @@ test("menú: compartir por enlace y archivo, importar (archivo, Ajustes, Compart
   const p2 = await context.newPage(); const e2 = await openApp(p2, {});
   await p2.goto(link.slice(link.indexOf("http"))); await p2.waitForTimeout(800);
   await expect.poll(async () => ((await ls(p2, "wk.menu")) || {}).days?.length).toBe(7);
-  await expect(p2.locator("[data-mname$=\":l\"]")).toHaveValue(/Lentejas/);
+  await expect(p2.locator(".mmeal .mname", { hasText: "Lentejas" })).toHaveCount(1);
   expect(e2).toEqual([]);
   // Archivo en Ajustes → Importar (otro perfil vacío) y Compartir con Usus (la respuesta de la IA tal cual)
   const p3 = await context.newPage(); await openApp(p3, {});
@@ -136,9 +142,9 @@ test("ayuno intermitente: en el perfil, en el menú (ventana, seguimiento y aná
   j.days.forEach(d => { d.fast = true; d.window = { from: "13:00", to: "21:00" }; d.meals.b.name = ""; d.meals.l.at = "13:15"; });
   await page.evaluate(t => navigator.clipboard.writeText(t), JSON.stringify(j)); await page.locator('[data-act="menu-clip"]').click();
   const today = (new Date().getDay() + 6) % 7;
-  await expect(page.locator(".mfast")).toContainText("13:00 a 21:00");
-  await expect(page.locator(`[data-mname="${today}:b"]`)).toHaveCount(0);                     // el hueco vacío no sale
-  await expect(page.locator(".mmeal").first()).toContainText("13:15");
+  await expect(page.locator(`[data-mfwin="${today}:from"]`)).toHaveValue("13:00"); await expect(page.locator(`[data-mfwin="${today}:to"]`)).toHaveValue("21:00");
+  await expect(page.locator(`.mempty [data-med="${today}:b"]`)).toHaveCount(1);              // el hueco vacío, en una línea
+  await expect(page.locator(`.mmeal:has([data-med="${today}:l"])`)).toContainText("13:15");
   await page.locator(`[data-fst="${today}:ok"]`).click();
   await expect(page.locator(".mfast")).toHaveClass(/st-ok/);                        // USU-003: en verde, como los platos
   expect(await page.locator(`[data-fst="${today}:ok"]`).evaluate(e => getComputedStyle(e).borderColor)).not.toBe(await page.locator(`[data-fst="${today}:no"]`).evaluate(e => getComputedStyle(e).borderColor));
@@ -179,7 +185,7 @@ test("menú de 4 semanas: la IA escribe 2 que se repiten, compra por semanas con
   await page.locator('[data-mw="2"]').click();
   await expect(page.locator("[data-mday]")).toHaveCount(7);
   await expect(page.locator('[data-mday="14"]')).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator('[data-mname="14:l"]')).toHaveValue("Comida 0");
+  await expect(page.locator('.mmeal:has([data-med="14:l"]) .mname')).toHaveText("Comida 0");
   await page.locator('[data-mst="14:l:ok"]').click();
   await expect(page.locator(".wh", { hasText: "Analizar la semana 3" })).toBeVisible();
   await page.locator('[data-act="menu-an-copy"]').click();
@@ -221,7 +227,7 @@ test("historial de menús: al hacer uno nuevo se guarda el anterior con su segui
   const errors = await openApp(page, { clock: new Date("2026-11-26T10:00:00") });      // jueves
   await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click();
   await page.locator('[data-act="menu-hand"]').click();
-  await page.fill('[data-mname="3:l"]', "Lentejas"); await page.locator('[data-mname="3:l"]').dispatchEvent("change");
+  await setDish(page, "3:l", "Lentejas");
   await page.locator('[data-mst="3:l:sw"]').click(); await page.fill('[data-msw="3:l"]', "Pizza"); await page.locator('[data-msw="3:l"]').dispatchEvent("change");
   await page.locator('[data-mwhy="3:l:tiempo"]').click();
   await page.locator('[data-act="menu-new"]').click();   // confirm aceptado (helpers)
@@ -249,11 +255,62 @@ test("historial de menús: al hacer uno nuevo se guarda el anterior con su segui
 test("recetas del menú: el texto se ve entero, sin redimensionar a mano", async ({ page }) => {
   const errors = await openApp(page, { clock: new Date("2026-11-26T10:00:00") });
   await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click(); await page.locator('[data-act="menu-hand"]').click();
-  await page.fill('[data-mname="3:l"]', "Lentejas"); await page.locator('[data-mname="3:l"]').dispatchEvent("change");
-  const box = page.locator('.mmeal [data-ming="3:l"]');
-  await page.locator('.mmeal:has([data-ming="3:l"]) details.aimanual summary').click();
+  await setDish(page, "3:l", "Lentejas");
+  await page.locator('[data-med="3:l"]').click(); const box = page.locator("#medIng");
   await box.fill(Array.from({ length: 9 }, (_, i) => `Ingrediente ${i + 1} con un nombre bastante largo para que no quepa en una sola línea`).join("\n"));
   const m = await box.evaluate(t => ({ sh: t.scrollHeight, ch: t.clientHeight, rs: getComputedStyle(t).resize }));
   expect(m.sh).toBeLessThanOrEqual(m.ch + 1); expect(m.rs).toBe("none");
+  expect(errors).toEqual([]);
+});
+test("editar el menú de forma sencilla: entreno y ayuno, ficha, mover, duplicar, quitar y compra (USU-011)", async ({ page }) => {
+  const errors = await openApp(page, { clock: new Date("2026-11-26T10:00:00") });      // jueves (3)
+  await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click(); await page.locator('[data-act="menu-hand"]').click();
+  const menu = () => ls(page, "wk.menu"), items = async () => (await menu()).shop.flatMap(g => g.items.map(x => x.t));
+  // Cabecera del día: Entreno y Ayuno con un toque; la ventana se edita ahí
+  await page.locator('[data-mtrain="3"]').click(); await expect(page.locator('[data-mtrain="3"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('[data-mfast="3"]').click(); await expect(page.locator(".mfast")).toBeVisible();
+  await page.fill('[data-mfwin="3:from"]', "13:00"); await page.locator('[data-mfwin="3:from"]').dispatchEvent("change");
+  await page.fill('[data-mfwin="3:to"]', "21:00"); await page.locator('[data-mfwin="3:to"]').dispatchEvent("change");
+  expect((await menu()).days[3]).toMatchObject({ train: true, fast: true, win: { from: "13:00", to: "21:00" } });
+  await page.locator('[data-mfast="3"]').click(); await expect(page.locator(".mfast")).toHaveCount(0);
+  expect((await menu()).days[3].fast).toBe(false);
+  // Ficha: plato, hora, minutos, ingredientes y pasos; en la tarjeta, el nombre como texto
+  await page.locator('[data-med="3:l"]').click();
+  await page.fill("#medName", "Lentejas con verdura"); await page.fill("#medAt", "14:00"); await page.fill("#medTime", "30");
+  await page.fill("#medIng", "200 g lentejas\n1 zanahoria"); await page.fill("#medSteps", "Cuece\nSirve");
+  await page.locator('[data-act="med-save"]').click();
+  await expect(page.locator(".medbox")).toHaveCount(0);
+  await expect(page.locator('.mmeal:has([data-med="3:l"]) .mname')).toHaveText("Lentejas con verdura");
+  await expect(page.locator('.mmeal:has([data-med="3:l"])')).toContainText("14:00"); await expect(page.locator('.mmeal:has([data-med="3:l"])')).toContainText("30 min");
+  expect((await menu()).days[3].meals.l).toMatchObject({ name: "Lentejas con verdura", at: "14:00", time: 30, ing: ["200 g lentejas", "1 zanahoria"], steps: ["Cuece", "Sirve"] });
+  // Compra: lo nuevo entra solo
+  expect(await items()).toEqual(["200 g lentejas", "1 zanahoria"]);
+  // A mano y comprado: no se quitan nunca
+  await page.locator('[data-mtab="shop"]').click(); await page.fill("#mshopNew", "Pan"); await page.locator('[data-act="menu-shop-add"]').click();
+  await page.locator('[data-mtab="week"]').click();
+  await setDish(page, "3:d", "Tortilla", "2 huevos\n1 zanahoria");                       // la zanahoria ya está: no se repite
+  expect(await items()).toEqual(["200 g lentejas", "1 zanahoria", "Pan", "2 huevos"]);
+  await page.locator('[data-mtab="shop"]').click(); await page.locator('.mitem:has-text("2 huevos") input').check(); await page.locator('[data-mtab="week"]').click();
+  // Mover a un hueco ocupado: se intercambian (la hora es del hueco si cambia de comida)
+  await page.locator('[data-med="3:l"]').click(); await page.selectOption('[data-medto="ti"]', "3"); await page.selectOption('[data-medto="tx"]', "d");
+  await expect(page.locator(".medbox")).toContainText("se intercambian");
+  await page.locator('[data-act="med-move"]').click();
+  let d3 = (await menu()).days[3].meals; expect(d3.d.name).toBe("Lentejas con verdura"); expect(d3.l.name).toBe("Tortilla"); expect(d3.l.at).toBe("14:00"); expect(d3.d.at).toBe(null);
+  // Mover a un hueco vacío de otro día y duplicar
+  await page.locator('[data-med="3:d"]').click(); await page.selectOption('[data-medto="ti"]', "4"); await page.selectOption('[data-medto="tx"]', "l");
+  await page.locator('[data-act="med-dup"]').click();
+  expect((await menu()).days[4].meals.l).toMatchObject({ name: "Lentejas con verdura", ing: ["200 g lentejas", "1 zanahoria"] });
+  expect((await menu()).days[3].meals.d.name).toBe("Lentejas con verdura");
+  await page.locator('[data-mday="4"]').click();
+  await page.locator('[data-med="4:l"]').click(); await page.selectOption('[data-medto="ti"]', "5"); await page.selectOption('[data-medto="tx"]', "l"); await page.locator('[data-act="med-move"]').click();
+  const m = await menu(); expect(m.days[4].meals.l.name).toBe(""); expect(m.days[5].meals.l.name).toBe("Lentejas con verdura");
+  // Quitar: la comida queda vacía; lo que ya no usa ningún plato sale de la lista (menos lo comprado y lo de a mano)
+  await page.locator('[data-mday="3"]').click();
+  await page.locator('[data-med="3:l"]').click(); await page.locator('[data-act="med-del"]').click();         // Tortilla (huevos comprados)
+  await page.locator('[data-med="3:d"]').click(); await page.locator('[data-act="med-del"]').click();         // lentejas: aún en el sábado
+  expect((await menu()).days[3].meals.l.name).toBe(""); await expect(page.locator('.mempty [data-med="3:l"]')).toHaveCount(1);
+  expect(await items()).toEqual(["200 g lentejas", "1 zanahoria", "Pan", "2 huevos"]);
+  await page.locator('[data-mday="5"]').click(); await page.locator('[data-med="5:l"]').click(); await page.locator('[data-act="med-del"]').click();
+  expect(await items()).toEqual(["Pan", "2 huevos"]);
   expect(errors).toEqual([]);
 });

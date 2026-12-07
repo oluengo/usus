@@ -2,6 +2,12 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.15.0] — 2026-12-07
+
+- Menu, easier to edit: Training and Fasting switch on or off with one tap in each day's header, and the fasting window is changed right there. In each meal, “✎ Edit” opens its card (dish, time, minutes, ingredients and steps) with “Move to…”, “Duplicate to…” and “Remove”.
+- The shopping list follows the menu: when you change dishes or ingredients, new items are added and those no dish uses any more are removed. What you add by hand and what you've already bought are never removed.
+- In the session, “⇄ Switch”, “✎ Note” and “i Card” sit on their own row, below the exercise name. In the countdown, “End session” (with confirmation) ends the session and saves what you did; Pause is still the big button.
+
 ## [3.14.1] — 2026-12-04
 
 - Text boxes (menu recipes, exercise, session and day notes, AI profile and Nostr note) are as tall as their text: you see it all without resizing them by hand.

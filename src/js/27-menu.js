@@ -151,6 +151,105 @@ function menuToDiary(i, x, prevSw) {
   DY.set(d.date, { meals });
 }
 function menuEdit(i, x, f) { const m = MENU.get(); if (!m?.days[i]) return null; const p = m.days[i].meals[x]; f(p); MENU.set(m); return p; }
+/* USU-011: editar el menú de forma sencilla. «✎ Editar» abre una ficha (plato, hora, minutos, ingredientes, pasos)
+   con un borrador (state.menuEd = { i, x, p, ti, tx }); se guarda con «Guardar». Desde ahí, «Mover a…» (si el hueco
+   está ocupado, se intercambian), «Duplicar en…» y «Quitar». La hora es del hueco si cambia de comida (desayuno → cena);
+   si es la misma comida en otro día, va con el plato. */
+const MENU_EMPTY = () => ({ name: "", at: null, time: null, ing: [], steps: [] });
+const menuDish = p => ({ name: p.name, time: p.time ?? null, ing: [...(p.ing || [])], steps: [...(p.steps || [])] });   // el plato, sin hora ni seguimiento
+function menuEdOpen(i, x) {
+  const m = MENU.get(), p = m?.days[i]?.meals[x]; if (!p) return;
+  const nx = MENU_MEALS.map(([y]) => y).find(y => y !== x) || x;
+  state.menuEd = { i, x, p: { name: p.name || "", at: p.at || "", time: p.time ?? "", ing: lines(p.ing), steps: lines(p.steps) }, ti: i, tx: nx }; render();
+}
+const menuEdClean = e => ({ name: String(e.name || "").trim().slice(0, 60), at: /^\d{2}:\d{2}$/.test(e.at) ? e.at : null, time: Math.max(0, Math.min(240, Math.round(+e.time || 0))) || null, ing: unlines(e.ing), steps: unlines(e.steps).slice(0, 8) });
+function menuEdApply(m) {   // el borrador, en su hueco (sin tocar el seguimiento)
+  const e = state.menuEd, p = m.days[e.i].meals[e.x], c = menuEdClean(e.p);
+  Object.assign(p, c); if (!c.name) { delete p.st; delete p.sw; delete p.why; }
+}
+function menuEdSave() {
+  const m = MENU.get(), e = state.menuEd; if (!m?.days[e.i]) { state.menuEd = null; render(); return; }
+  const before = JSON.parse(JSON.stringify(m)); menuEdApply(m); menuShopSync(before, m); MENU.set(m); state.menuEd = null; render();
+}
+const menuSlotName = (m, i, x) => `${menuDayLabel(m, i)} · ${T(MENU_MEALS.find(([y]) => y === x)[1])}`;
+const menuDayLabel = (m, i) => { const s = new Date(keyTime(m.days[i].date)).toLocaleDateString(LOC(), { weekday: "long", day: "numeric" }); return (menuW(m) > 1 ? T("Semana {n}", { n: Math.floor(i / 7) + 1 }) + " · " : "") + s; };
+function menuEdMove(dup) {
+  const m = MENU.get(), e = state.menuEd, ti = +e.ti, tx = e.tx; if (!m?.days[e.i] || !m.days[ti]?.meals[tx] || (ti === e.i && tx === e.x)) return;
+  const before = JSON.parse(JSON.stringify(m)); menuEdApply(m);
+  const src = m.days[e.i].meals[e.x], dst = m.days[ti].meals[tx], keepAt = tx !== e.x;
+  if (!src.name) { toast(T("Este hueco no tiene plato")); return; }
+  if (dup) {
+    if (dst.name && !confirm(T("{x} ya tiene «{p}». ¿Sustituirlo?", { x: menuSlotName(m, ti, tx), p: dst.name }))) return;
+    m.days[ti].meals[tx] = { ...MENU_EMPTY(), ...menuDish(src), at: keepAt ? dst.at || null : src.at || null };
+  } else {
+    const a = { ...src }, b = { ...dst };
+    m.days[ti].meals[tx] = { ...a, at: keepAt ? b.at || null : a.at || null };
+    m.days[e.i].meals[e.x] = b.name ? { ...b, at: keepAt ? a.at || null : b.at || null } : { ...MENU_EMPTY(), at: keepAt ? a.at || null : null };
+  }
+  menuShopSync(before, m); MENU.set(m); state.menuEd = null;
+  toast(dup ? T("Duplicado en {x}", { x: menuSlotName(m, ti, tx) }) : dst.name ? T("Intercambiado con {x}", { x: menuSlotName(m, ti, tx) }) : T("Movido a {x}", { x: menuSlotName(m, ti, tx) })); render();
+}
+function menuEdRemove() {
+  const m = MENU.get(), e = state.menuEd; if (!m?.days[e.i]) return;
+  const p = m.days[e.i].meals[e.x]; if (p.name && !confirm(T("¿Quitar «{p}»? La comida queda vacía.", { p: p.name }))) return;
+  const before = JSON.parse(JSON.stringify(m)); m.days[e.i].meals[e.x] = { ...MENU_EMPTY(), at: p.at || null };
+  menuShopSync(before, m); MENU.set(m); state.menuEd = null; render();
+}
+function menuEditor() {
+  const m = MENU.get(), e = state.menuEd; if (!m || !e || !m.days[e.i]) return "";
+  const n = MENU_MEALS.find(([y]) => y === e.x)[1], same = +e.ti === e.i && e.tx === e.x, has = !!String(e.p.name).trim() || !!m.days[e.i].meals[e.x].name;
+  const dayOpt = m.days.map((d, i) => `<option value="${i}"${+e.ti === i ? " selected" : ""}>${esc(menuDayLabel(m, i))}</option>`).join("");
+  const mealOpt = MENU_MEALS.map(([y, l]) => `<option value="${y}"${e.tx === y ? " selected" : ""}>${T(l)}</option>`).join("");
+  const occ = !same && m.days[+e.ti]?.meals[e.tx]?.name;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="medT"><div class="mbox medbox">
+    ${mHead("medT", esc(menuSlotName(m, e.i, e.x)), "med-close")}
+    <label class="flab" for="medName">${T("Plato")}</label><input type="text" id="medName" data-medf="name" value="${esc(e.p.name)}" maxlength="60" placeholder="${T(n)}">
+    <div class="bgrid2" style="margin-top:8px"><div><label class="flab" for="medAt">${T("Hora")}</label><input type="time" id="medAt" data-medf="at" value="${esc(e.p.at)}"></div>
+      <div><label class="flab" for="medTime">${T("Minutos")}</label><input type="number" id="medTime" data-medf="time" inputmode="numeric" min="0" max="240" value="${esc(e.p.time)}" placeholder="0"></div></div>
+    <label class="flab" for="medIng" style="display:block;margin-top:8px">${T("Ingredientes (uno por línea)")}</label><textarea class="autofit" id="medIng" data-medf="ing" rows="2">${esc(e.p.ing)}</textarea>
+    <label class="flab" for="medSteps" style="display:block;margin-top:8px">${T("Pasos (uno por línea)")}</label><textarea class="autofit" id="medSteps" data-medf="steps" rows="2">${esc(e.p.steps)}</textarea>
+    <button class="btn primary" style="width:100%;margin-top:12px" data-act="med-save">${T("Guardar")}</button>
+    ${has ? `<h3 class="wh">${T("Mover a… o duplicar en…")}</h3>
+    <div class="panel"><div class="bgrid2"><select data-medto="ti" aria-label="${T("Día")}">${dayOpt}</select><select data-medto="tx" aria-label="${T("Qué comida")}">${mealOpt}</select></div>
+      ${occ ? `<p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Ahí está «{p}»: al mover, se intercambian.", { p: esc(m.days[+e.ti].meals[e.tx].name) })}</p>` : ""}
+      <div class="bgrid2" style="margin-top:8px"><button class="btn" data-act="med-move" ${same ? "disabled" : ""}>${T("Mover")}</button><button class="btn" data-act="med-dup" ${same ? "disabled" : ""}>${T("Duplicar")}</button></div></div>
+    <button class="btn ghost danger" style="width:100%;margin-top:10px" data-act="med-del">${T("Quitar")}</button>` : ""}
+  </div></div>`;
+}
+/* Lista de la compra al cambiar platos (USU-011): se añade lo nuevo y se quita lo que ya no usa ningún plato.
+   Se compara por el ingrediente sin cantidades («200 g de lentejas» → «lentejas»). Nunca se quita lo añadido a mano
+   (man) ni lo marcado como comprado. Con varias semanas: lo nuevo va a la lista de su semana; de la despensa solo se
+   quita si ya no lo usa ningún plato del menú. */
+const MENU_UNITS = "g|gr|grs|gramos?|kg|kilos?|mg|ml|cl|dl|l|litros?|cucharadas?|cucharaditas?|cdas?|cdtas?|cullerad(?:a|es|etes|eta)|tazas?|tasses?|vasos?|gots?|unidad(?:es)?|uds?\\.?|unitats?|units?|pizcas?|pessics?|puñados?|grapats?|dientes?|grans?|lonchas?|llesques?|rebanadas?|latas?|llaun(?:a|es)|botes?|paquetes?|sobres?|ramas?|hojas?|fulles?|chorritos?|chorro|rajolí|tbsp|tsp|cups?|oz|lbs?|cloves?|slices?|cans?|handfuls?|pinch(?:es)?";
+function menuIngKey(t) {
+  let s = String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\([^)]*\)/g, " ").replace(/[,;:].*$/, " ");
+  s = s.replace(/^[\s\d.,/½¼¾⅓⅔x×-]+/, " ").trim();
+  for (let k = 0; k < 3; k++) s = s.replace(new RegExp(`^(?:${MENU_UNITS.normalize("NFD").replace(/[\u0300-\u036f]/g, "")})\\b\\.?\\s*`), "").replace(/^(?:de|del|d'|of|la|el|les|los|las|the|a)\s+/, "").replace(/^[\s\d.,/-]+/, "").trim();
+  s = s.replace(/\b(?:al gusto|opcional|optional|to taste)\b/g, " ").replace(/[^a-z0-9ñç· ]+/g, " ").replace(/\s+/g, " ").trim();
+  return s.split(" ").map(w => w.length > 3 ? w.replace(/s$/, "").replace(/e$/, "") : w).join(" ");
+}
+const menuKeyRel = (a, b) => !!a && !!b && (a === b || ` ${a} `.includes(` ${b} `) || ` ${b} `.includes(` ${a} `));
+function menuKeys(m, wk) {   // ingrediente → su texto, de los platos de la semana wk (o de todo el menú)
+  const map = new Map();
+  m.days.forEach((d, i) => { if (wk !== null && Math.floor(i / 7) !== wk) return; MENU_MEALS.forEach(([x]) => { const p = d.meals[x]; if (!p?.name) return; (p.ing || []).forEach(t => { const k = menuIngKey(t); if (k && !map.has(k)) map.set(k, t); }); }); });
+  return map;
+}
+function menuShopSync(before, m) {
+  const W = menuW(m), allAfter = [...menuKeys(m, null).keys()], og = T("Otros");
+  for (let wk = 0; wk < W; wk++) {
+    const kb = menuKeys(before, wk), ka = menuKeys(m, wk), wn = W > 1 ? wk + 1 : null;
+    const inScope = g => wn === null || (g.w ?? 1) === wn || g.w === 0;
+    const added = [...ka.keys()].filter(k => ![...kb.keys()].some(b => b === k)), gone = [...kb.keys()].filter(k => !ka.has(k));
+    added.forEach(k => {
+      if (m.shop.some(g => inScope(g) && g.items.some(it => menuKeyRel(menuIngKey(it.t), k)))) return;
+      let g = m.shop.find(x => x.g === og && (wn === null || (x.w ?? 1) === wn)); if (!g) m.shop.push(g = { g: og, ...(wn === null ? {} : { w: wn }), items: [] });
+      g.items.push({ t: ka.get(k), done: false });
+    });
+    if (gone.length) m.shop.forEach(g => { if (!inScope(g)) return; const use = g.w === 0 && wn !== null ? allAfter : [...ka.keys()];
+      g.items = g.items.filter(it => { if (it.man || it.done) return true; const ik = menuIngKey(it.t); return !gone.some(k => menuKeyRel(ik, k)) || use.some(k => menuKeyRel(ik, k)); }); });
+  }
+  m.shop = m.shop.filter(g => g.items.length);
+}
 function menuFill(k) {   // Comidas → «Apuntar lo del menú»
   const i = menuDayOf(k); if (i < 0) return;
   const m = MENU.get(), d = m.days[i], e = DY.get(k), meals = { ...(e.meals || {}) }; let n = 0;
@@ -247,22 +346,25 @@ function menuSheet(k) {
     const why = `<div class="chips fchips mwhy">${MENU_WHY.map(([w, l]) => `<button data-mwhy="${id}:${w}" class="${p.why === w ? "on" : ""}" aria-pressed="${p.why === w}">${T(l)}</button>`).join("")}</div>`;
     return `<div class="panel mmeal${p.st ? " st-" + p.st : ""}">
       <div class="row" style="justify-content:space-between"><span class="mlab">${T(n)}${p.at ? ` · ${p.at}` : ""}</span>${p.time ? `<span class="muted" style="font-size:.8rem">${p.time} min</span>` : ""}</div>
-      <input type="text" class="mname" data-mname="${id}" value="${esc(p.name)}" placeholder="${T("Plato")}" maxlength="60" aria-label="${T(n)}">
+      <div class="mnrow"><span class="mname">${esc(p.name)}</span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
       <div class="mst" role="group" aria-label="${T("¿Cómo fue?")}">${[["ok", "✓ " + T("Comido")], ["no", "✗ " + T("No")], ["sw", "⇄ " + T("Cambiado")]].map(([s, l]) => `<button data-mst="${id}:${s}" class="${p.st === s ? "on" : ""}" aria-pressed="${p.st === s}">${l}</button>`).join("")}</div>
       ${p.st === "sw" ? `<input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar?")}" maxlength="80" style="margin-top:8px">` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
-      <details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
-        <label class="flab" for="mi_${di}${x}">${T("Ingredientes (uno por línea)")}</label><textarea class="autofit" id="mi_${di}${x}" data-ming="${id}" rows="2">${esc(lines(p.ing))}</textarea>
-        <label class="flab" for="ms_${di}${x}">${T("Pasos (uno por línea)")}</label><textarea class="autofit" id="ms_${di}${x}" data-mstep="${id}" rows="2">${esc(lines(p.steps))}</textarea></details>
+      ${p.ing.length || p.steps.length ? `<details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
+        ${p.ing.length ? `<p class="flab">${T("Ingredientes")}</p><ul class="mrec">${p.ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
+        ${p.steps.length ? `<p class="flab">${T("Pasos")}</p><ol class="mrec">${p.steps.map(t => `<li>${esc(t)}</li>`).join("")}</ol>` : ""}</details>` : ""}
     </div>`; };
+  /* Hueco sin plato: una línea con «✎ Editar» (también los días de ayuno) */
+  const empty = ([x, n]) => `<div class="panel mmeal mempty"><div class="mnrow"><span><span class="mlab">${T(n)}</span> <span class="muted">· ${T("Sin plato")}</span></span><button class="btn small medit" data-med="${di}:${x}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div></div>`;
   const wd = m.days.slice(wk * 7, wk * 7 + 7), marked = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name && x.meals[y].st).length, 0), total = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name).length, 0);
   return `${tabs}${strip}
-    <p class="mdh">${(() => { const s = new Date(keyTime(d.date)).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); })()}${d.train ? ` · <span class="mtr">${T("Entreno")}</span>` : ""}${d.fast ? ` · <span class="mtr">${T("Ayuno")}</span>` : ""}</p>
-    ${d.fast ? `<div class="panel mfast${d.fst ? " st-" + d.fst : ""}"><div class="row" style="justify-content:space-between"><span class="mlab">${T("Ayuno")}</span><span class="muted" style="font-size:.8rem">${T("comes de {a} a {b}", { a: d.win.from, b: d.win.to })}</span></div>
+    <div class="mdhrow"><p class="mdh">${(() => { const s = new Date(keyTime(d.date)).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); })()}</p>
+      <div class="mtog" role="group" aria-label="${T("Este día")}"><button data-mtrain="${di}" class="${d.train ? "on" : ""}" aria-pressed="${!!d.train}">${T("Entreno")}</button><button data-mfast="${di}" class="${d.fast ? "on" : ""}" aria-pressed="${!!d.fast}">${T("Ayuno")}</button></div></div>
+    ${d.fast ? `<div class="panel mfast${d.fst ? " st-" + d.fst : ""}"><span class="mlab">${T("Ayuno")} · ${T("ventana para comer")}</span><div class="bgrid2 mfwin"><label class="flab">${T("Desde")}<input type="time" data-mfwin="${di}:from" value="${d.win.from}"></label><label class="flab">${T("Hasta")}<input type="time" data-mfwin="${di}:to" value="${d.win.to}"></label></div>
       <div class="mst" role="group" aria-label="${T("Ayuno")}">${[["ok", "✓ " + T("Cumplido")], ["no", "✗ " + T("Roto")]].map(([s, l]) => `<button data-fst="${di}:${s}" class="${d.fst === s ? "on" : ""}" aria-pressed="${d.fst === s}">${l}</button>`).join("")}</div>
       ${d.fst === "no" ? `<div class="row" style="margin-top:8px;gap:10px"><label class="flab" for="fbat${di}" style="margin:0">${T("¿A qué hora?")}</label><input type="time" id="fbat${di}" data-fbat="${di}" value="${d.fat || ""}" style="width:auto"></div>
         <div class="chips fchips mwhy">${FAST_WHY.map(([w, l]) => `<button data-fbr="${di}:${w}" class="${d.fwhy === w ? "on" : ""}" aria-pressed="${d.fwhy === w}">${T(l)}</button>`).join("")}</div>` : ""}</div>` : ""}
-    ${MENU_MEALS.filter(([x]) => !d.fast || d.meals[x].name).map(meal).join("")}
+    ${MENU_MEALS.map(e => d.meals[e[0]].name ? meal(e) : empty(e)).join("")}
     ${m.tips.length ? `<details class="aimanual"><summary>${T("Consejos de la semana")}</summary><ul class="muted" style="font-size:.85rem;margin:6px 0 0;padding-left:20px">${m.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
     <h3 class="wh">${W > 1 ? T("Analizar la semana {n}", { n: wk + 1 }) : T("Analizar la semana")}</h3>
     <div class="panel">

@@ -129,6 +129,10 @@ msgstr "Què vols aconseguir? Com més concret, millor"
 msgid "¿Quitar \"{x}\" de la sesión?"
 msgstr "Vols treure \"{x}\" de la sessió?"
 
+#, python-brace-format
+msgid "¿Quitar «{p}»? La comida queda vacía."
+msgstr "Vols treure «{p}»? L'àpat queda buit."
+
 msgid "¿Quitar la regla que empieza este día?"
 msgstr "Vols treure la regla que comença aquest dia?"
 
@@ -413,6 +417,10 @@ msgid "{x} hecho"
 msgstr "{x} fet"
 
 #, python-brace-format
+msgid "{x} ya tiene «{p}». ¿Sustituirlo?"
+msgstr "{x} ja té «{p}». Vols substituir-lo?"
+
+#, python-brace-format
 msgid "{x}: objetivo cumplido {n} sesiones seguidas."
 msgstr "{x}: objectiu complert {n} sessions seguides."
 
@@ -477,6 +485,9 @@ msgstr "30 dies"
 
 msgid "4 semanas"
 msgstr "4 setmanes"
+
+msgid "a"
+msgstr "a"
 
 #, python-brace-format
 msgid "a las {h}"
@@ -576,6 +587,10 @@ msgstr[1] "Aigua: {n} gots"
 #, python-brace-format
 msgid "Agua: {n} vaso"
 msgstr ""
+
+#, python-brace-format
+msgid "Ahí está «{p}»: al mover, se intercambian."
+msgstr "Allà hi ha «{p}»: en moure, s'intercanvien."
 
 msgid "ahora"
 msgstr "ara"
@@ -1266,10 +1281,6 @@ msgstr "Menjar més lleuger"
 msgid "comer sano y variado"
 msgstr "menjar sa i variat"
 
-#, python-brace-format
-msgid "comes de {a} a {b}"
-msgstr "menges de {a} a {b}"
-
 msgid "Comí fuera"
 msgstr "Vaig menjar fora"
 
@@ -1793,6 +1804,9 @@ msgstr "Detalls de {x}"
 msgid "día"
 msgstr "dia"
 
+msgid "Día"
+msgstr "Dia"
+
 #, python-brace-format
 msgid "Día {n}"
 msgstr "Dia {n}"
@@ -1929,6 +1943,10 @@ msgstr "On entrenes"
 
 msgid "Dosis"
 msgstr "Dosi"
+
+#, python-brace-format
+msgid "Duplicado en {x}"
+msgstr "Duplicat a {x}"
 
 msgid "Duplicar"
 msgstr "Duplica"
@@ -2250,6 +2268,9 @@ msgstr "En aquest mòbil, al teu perfil. Si no, només es fan servir ara."
 msgid "En la semana ↑"
 msgstr "A la setmana ↑"
 
+msgid "En la sesión, «⇄ Cambiar», «✎ Nota» e «i Ficha» van en su propia fila, debajo del nombre del ejercicio. En la cuenta atrás, «Terminar sesión» (con confirmación) termina la sesión y guarda lo hecho; Pausa sigue siendo el botón grande."
+msgstr "A la sessió, «⇄ Canviar», «✎ Nota» i «i Fitxa» van en una fila pròpia, sota el nom de l'exercici. Al compte enrere, «Acaba la sessió» (amb confirmació) acaba la sessió i desa el que has fet; Pausa continua sent el botó gran."
+
 #, python-brace-format
 msgid "en lugar de {x}"
 msgstr "en lloc de {x}"
@@ -2419,8 +2440,14 @@ msgstr "Aquesta setmana no"
 msgid "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan."
 msgstr "Aquesta variant no té rutines. Afegeix-les a «Rutines i dies» en editar el pla."
 
+msgid "Este día"
+msgstr "Aquest dia"
+
 msgid "Este día no está en el menú"
 msgstr "Aquest dia no és al menú"
+
+msgid "Este hueco no tiene plato"
+msgstr "Aquest buit no té plat"
 
 msgid "Este navegador no permite vibrar"
 msgstr "Aquest navegador no permet vibrar"
@@ -2691,6 +2718,9 @@ msgstr "Gana"
 msgid "Han pasado {n} días desde tu última copia."
 msgstr "Han passat {n} dies des de la teva última còpia."
 
+msgid "Hasta"
+msgstr "Fins a"
+
 #, python-brace-format
 msgid "hasta las {h}"
 msgstr "fins a les {h}"
@@ -2737,6 +2767,9 @@ msgstr "Espatlla"
 
 msgid "Hombros"
 msgstr "Espatlles"
+
+msgid "Hora"
+msgstr "Hora"
 
 #, python-brace-format
 msgid "Hora habitual de entreno: {h}."
@@ -2896,6 +2929,9 @@ msgstr "Indicacions copiades"
 msgid "Informar de un problema"
 msgstr "Informar d'un problema"
 
+msgid "Ingredientes"
+msgstr "Ingredients"
+
 msgid "Ingredientes (uno por línea)"
 msgstr "Ingredients (un per línia)"
 
@@ -2928,6 +2964,10 @@ msgstr "Instal·la ara"
 
 msgid "Instalar en el móvil"
 msgstr "Instal·la-la al mòbil"
+
+#, python-brace-format
+msgid "Intercambiado con {x}"
+msgstr "Intercanviat amb {x}"
 
 msgid "Intermedio (2–5 años)"
 msgstr "Intermedi (2–5 anys)"
@@ -2997,6 +3037,9 @@ msgstr "Dl,Dt,Dc,Dj,Dv,Ds,Dg"
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
 msgstr "La còpia, a Nostr i en arxiu, porta ara també els ajustos (material, catàleg, temps, progressió, tema, idioma…) i l'historial de pujades d'exercici."
+
+msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
+msgstr "La llista de la compra segueix el menú: en canviar plats o ingredients s'hi afegeix el que és nou i es treu el que ja no fa servir cap plat. El que afegeixes a mà i el que ja has comprat no es treu mai."
 
 msgid "La lista está vacía."
 msgstr "La llista és buida."
@@ -3337,6 +3380,9 @@ msgstr "Menú de la setmana, al Diari: el crea la teva IA (amb les teves prefer�
 msgid "Menú guardado"
 msgstr "Menú desat"
 
+msgid "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."
+msgstr "Menú més fàcil d'editar: Entrenament i Dejuni s'activen amb un toc a la capçalera de cada dia, i la finestra del dejuni es canvia allà mateix. A cada àpat, «✎ Edita» obre la seva fitxa (plat, hora, minuts, ingredients i passos) amb «Moure a…», «Duplicar a…» i «Treure»."
+
 msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
 msgstr "Menú: el dejuni es marca en verd o vermell com els plats, i s'obre al dia que tens triat al Diari. A l'editor de rutines, la fletxa que desplega sèries i descansos és més gran."
 
@@ -3438,6 +3484,16 @@ msgstr "Mostra l'ovulació i la finestra fèrtil (estimació)"
 
 msgid "Motivo (opcional)"
 msgstr "Motiu (opcional)"
+
+msgid "Mover"
+msgstr "Mou"
+
+msgid "Mover a… o duplicar en…"
+msgstr "Moure a… o duplicar a…"
+
+#, python-brace-format
+msgid "Movido a {x}"
+msgstr "Mogut a {x}"
 
 msgid "Movilidad y calentamiento"
 msgstr "Mobilitat i escalfament"
@@ -4502,6 +4558,9 @@ msgstr "Pots entrenar qualsevol dia: el pla va en ordre."
 msgid "Qué buscas"
 msgstr "Què busques"
 
+msgid "Qué comida"
+msgstr "Quin àpat"
+
 msgid "Qué esperabas"
 msgstr "Què esperaves"
 
@@ -5283,6 +5342,9 @@ msgstr "Sense xiulets ni vibració: només el compte enrere i el flaix a la pant
 msgid "Sin plan de progresión"
 msgstr "Sense pla de progressió"
 
+msgid "Sin plato"
+msgstr "Sense plat"
+
 msgid "Sin platos este día"
 msgstr "Sense plats aquest dia"
 
@@ -5916,6 +5978,9 @@ msgstr "Vegetariana"
 msgid "Ventana fértil"
 msgstr "Finestra fèrtil"
 
+msgid "ventana para comer"
+msgstr "finestra per menjar"
+
 msgid "Ventanas con un mismo diseño: título arriba con ✕ para cerrar siempre en el mismo sitio, pasos con barra de progreso y Atrás/Siguiente abajo. Al cerrar un proceso a medias, Usus avisa de si se pierde o se guarda lo hecho. En Crear plan con IA ya se puede elegir el sexo."
 msgstr "Finestres amb un mateix disseny: títol a dalt amb ✕ per tancar sempre al mateix lloc, passos amb barra de progrés i Enrere/Següent a baix. En tancar un procés a mitges, Usus avisa de si es perd o es desa el que s'ha fet. A Crea un pla amb IA ja es pot triar el sexe."
 
@@ -6093,6 +6158,13 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "comes de"
+#~ msgstr "menges de"
+
+#, python-brace-format
+#~ msgid "comes de {a} a {b}"
+#~ msgstr "menges de {a} a {b}"
 
 #~ msgid "Parar"
 #~ msgstr "Atura"

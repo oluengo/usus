@@ -129,6 +129,10 @@ msgstr "What do you want to achieve? The more specific, the better"
 msgid "¿Quitar \"{x}\" de la sesión?"
 msgstr "Remove \"{x}\" from the session?"
 
+#, python-brace-format
+msgid "¿Quitar «{p}»? La comida queda vacía."
+msgstr "Remove “{p}”? The meal is left empty."
+
 msgid "¿Quitar la regla que empieza este día?"
 msgstr "Remove the period that starts on this day?"
 
@@ -413,6 +417,10 @@ msgid "{x} hecho"
 msgstr "{x} done"
 
 #, python-brace-format
+msgid "{x} ya tiene «{p}». ¿Sustituirlo?"
+msgstr "{x} already has “{p}”. Replace it?"
+
+#, python-brace-format
 msgid "{x}: objetivo cumplido {n} sesiones seguidas."
 msgstr "{x}: target hit {n} sessions in a row."
 
@@ -477,6 +485,9 @@ msgstr "30 days"
 
 msgid "4 semanas"
 msgstr "4 weeks"
+
+msgid "a"
+msgstr "to"
 
 #, python-brace-format
 msgid "a las {h}"
@@ -576,6 +587,10 @@ msgstr[1] "Water: {n} glasses"
 #, python-brace-format
 msgid "Agua: {n} vaso"
 msgstr ""
+
+#, python-brace-format
+msgid "Ahí está «{p}»: al mover, se intercambian."
+msgstr "“{p}” is there: moving swaps them."
 
 msgid "ahora"
 msgstr "now"
@@ -1266,10 +1281,6 @@ msgstr "Eat lighter"
 msgid "comer sano y variado"
 msgstr "eat healthy and varied"
 
-#, python-brace-format
-msgid "comes de {a} a {b}"
-msgstr "you eat from {a} to {b}"
-
 msgid "Comí fuera"
 msgstr "Ate out"
 
@@ -1793,6 +1804,9 @@ msgstr "Details of {x}"
 msgid "día"
 msgstr "day"
 
+msgid "Día"
+msgstr "Day"
+
 #, python-brace-format
 msgid "Día {n}"
 msgstr "Day {n}"
@@ -1929,6 +1943,10 @@ msgstr "Where you train"
 
 msgid "Dosis"
 msgstr "Dose"
+
+#, python-brace-format
+msgid "Duplicado en {x}"
+msgstr "Duplicated to {x}"
 
 msgid "Duplicar"
 msgstr "Duplicate"
@@ -2250,6 +2268,9 @@ msgstr "On this phone, in your profile. Otherwise they're only used now."
 msgid "En la semana ↑"
 msgstr "In the ↑ week"
 
+msgid "En la sesión, «⇄ Cambiar», «✎ Nota» e «i Ficha» van en su propia fila, debajo del nombre del ejercicio. En la cuenta atrás, «Terminar sesión» (con confirmación) termina la sesión y guarda lo hecho; Pausa sigue siendo el botón grande."
+msgstr "In the session, “⇄ Switch”, “✎ Note” and “i Card” sit on their own row, below the exercise name. In the countdown, “End session” (with confirmation) ends the session and saves what you did; Pause is still the big button."
+
 #, python-brace-format
 msgid "en lugar de {x}"
 msgstr "instead of {x}"
@@ -2419,8 +2440,14 @@ msgstr "Skip this week"
 msgid "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan."
 msgstr "This variant has no routines. Add them under “Routines and days” when editing the plan."
 
+msgid "Este día"
+msgstr "This day"
+
 msgid "Este día no está en el menú"
 msgstr "This day isn't in the menu"
+
+msgid "Este hueco no tiene plato"
+msgstr "This slot has no dish"
 
 msgid "Este navegador no permite vibrar"
 msgstr "This browser can't vibrate"
@@ -2691,6 +2718,9 @@ msgstr "Hunger"
 msgid "Han pasado {n} días desde tu última copia."
 msgstr "It's been {n} days since your last backup."
 
+msgid "Hasta"
+msgstr "Until"
+
 #, python-brace-format
 msgid "hasta las {h}"
 msgstr "until {h}"
@@ -2737,6 +2767,9 @@ msgstr "Shoulder"
 
 msgid "Hombros"
 msgstr "Shoulders"
+
+msgid "Hora"
+msgstr "Time"
 
 #, python-brace-format
 msgid "Hora habitual de entreno: {h}."
@@ -2896,6 +2929,9 @@ msgstr "Instructions copied"
 msgid "Informar de un problema"
 msgstr "Report a problem"
 
+msgid "Ingredientes"
+msgstr "Ingredients"
+
 msgid "Ingredientes (uno por línea)"
 msgstr "Ingredients (one per line)"
 
@@ -2928,6 +2964,10 @@ msgstr "Install now"
 
 msgid "Instalar en el móvil"
 msgstr "Install on your phone"
+
+#, python-brace-format
+msgid "Intercambiado con {x}"
+msgstr "Swapped with {x}"
 
 msgid "Intermedio (2–5 años)"
 msgstr "Intermediate (2–5 years)"
@@ -2997,6 +3037,9 @@ msgstr "M,T,W,T,F,S,S"
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
 msgstr "The backup, on Nostr and as a file, now also carries your settings (equipment, catalogue, timers, progression, theme, language…) and the history of exercise move-ups."
+
+msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
+msgstr "The shopping list follows the menu: when you change dishes or ingredients, new items are added and those no dish uses any more are removed. What you add by hand and what you've already bought are never removed."
 
 msgid "La lista está vacía."
 msgstr "The list is empty."
@@ -3337,6 +3380,9 @@ msgstr "Weekly menu, in the Diary: your AI creates it (with your preferences, in
 msgid "Menú guardado"
 msgstr "Menu saved"
 
+msgid "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."
+msgstr "Menu, easier to edit: Training and Fasting switch on or off with one tap in each day's header, and the fasting window is changed right there. In each meal, “✎ Edit” opens its card (dish, time, minutes, ingredients and steps) with “Move to…”, “Duplicate to…” and “Remove”."
+
 msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
 msgstr "Menu: fasting is marked green or red like dishes, and the menu opens on the day selected in the Diary. In the routine editor, the arrow that shows sets and rests is bigger."
 
@@ -3438,6 +3484,16 @@ msgstr "Show ovulation and fertile window (estimate)"
 
 msgid "Motivo (opcional)"
 msgstr "Reason (optional)"
+
+msgid "Mover"
+msgstr "Move"
+
+msgid "Mover a… o duplicar en…"
+msgstr "Move to… or duplicate to…"
+
+#, python-brace-format
+msgid "Movido a {x}"
+msgstr "Moved to {x}"
 
 msgid "Movilidad y calentamiento"
 msgstr "Mobility and warm-up"
@@ -4502,6 +4558,9 @@ msgstr "You can train any day: the plan goes in order."
 msgid "Qué buscas"
 msgstr "Your goals"
 
+msgid "Qué comida"
+msgstr "Which meal"
+
 msgid "Qué esperabas"
 msgstr "What you expected"
 
@@ -5283,6 +5342,9 @@ msgstr "No beeps or vibration: only the countdown and the screen flash."
 msgid "Sin plan de progresión"
 msgstr "No progression plan"
 
+msgid "Sin plato"
+msgstr "No dish"
+
 msgid "Sin platos este día"
 msgstr "No dishes this day"
 
@@ -5916,6 +5978,9 @@ msgstr "Vegetarian"
 msgid "Ventana fértil"
 msgstr "Fertile window"
 
+msgid "ventana para comer"
+msgstr "eating window"
+
 msgid "Ventanas con un mismo diseño: título arriba con ✕ para cerrar siempre en el mismo sitio, pasos con barra de progreso y Atrás/Siguiente abajo. Al cerrar un proceso a medias, Usus avisa de si se pierde o se guarda lo hecho. En Crear plan con IA ya se puede elegir el sexo."
 msgstr "Windows with one design: title at the top with ✕ to close, always in the same place; steps with a progress bar and Back/Next at the bottom. When you close a half-finished process, Usus tells you whether it's lost or saved. In Create plan with AI you can now choose your sex."
 
@@ -6093,6 +6158,13 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#~ msgid "comes de"
+#~ msgstr "eat from"
+
+#, python-brace-format
+#~ msgid "comes de {a} a {b}"
+#~ msgstr "you eat from {a} to {b}"
 
 #~ msgid "Parar"
 #~ msgstr "Stop"

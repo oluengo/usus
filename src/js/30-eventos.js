@@ -130,6 +130,9 @@ document.addEventListener("click", async ev => {
   if (d.mshw !== undefined) { state.menuShopW = +d.mshw; render(); return; }
   if (d.mbud) { MENU.setCfg({ budget: d.mbud }); render(); return; }
   if (d.mst) { const [i, x, s] = d.mst.split(":"); menuEdit(+i, x, p => { p.st = p.st === s ? null : s; if (p.st !== "sw") p.sw = p.sw || ""; if (p.st === "ok") p.why = null; }); menuToDiary(+i, x); render(); return; }
+  if (d.med) { const [i, x] = d.med.split(":"); menuEdOpen(+i, x); return; }
+  if (d.mtrain !== undefined) { const m = MENU.get(), i = +d.mtrain; if (m?.days[i]) { m.days[i].train = !m.days[i].train; MENU.set(m); render(); } return; }
+  if (d.mfast !== undefined) { const m = MENU.get(), i = +d.mfast; if (m?.days[i]) { const dd = m.days[i]; dd.fast = !dd.fast; if (dd.fast && !dd.win) { const fw = fastWin(); dd.win = fw ? { from: fw.from, to: fw.to } : { from: "12:00", to: "20:00" }; } MENU.set(m); render(); } return; }
   if (d.mwhy) { const [i, x, w] = d.mwhy.split(":"); menuEdit(+i, x, p => { p.why = p.why === w ? null : w; }); render(); return; }
   if (d.mshopx) { const [g, i] = d.mshopx.split(":").map(Number), m = MENU.get(); m.shop[g].items.splice(i, 1); if (!m.shop[g].items.length) m.shop.splice(g, 1); MENU.set(m); render(); return; }
   if (d.fq) { state.foodQ = d.fq; render(); setTimeout(() => $("[data-fqx]")?.focus(), 0); return; }
@@ -283,7 +286,7 @@ document.addEventListener("click", async ev => {
     case "run-skip": runSkip(); break;
     case "run-adj": adjRun(+d.d); break;
     case "sess-begin": a.pre = false; a.start = Date.now(); a.pausedMs = 0; a.pausedAt = null; state.exView = null; saveActive(); unlockAudio(); render(); window.scrollTo(0, 0); break;
-    case "dsheet-close": state.dsheet = null; state.cycSymEdit = false; render(); break;
+    case "dsheet-close": state.dsheet = null; state.cycSymEdit = false; state.menuEd = null; render(); break;
     case "cyc-start": if (cycStartOn(dayKey(Date.now()))) toast(T("Regla registrada")); render(); break;
     case "cyc-end": if (cycEndOn(dayKey(Date.now()))) toast(T("Fin de la regla registrado")); render(); break;
     case "cyc-start-day": { const k = state.day || dayKey(Date.now()); if (cycStartOn(k)) toast(T("Regla registrada · {d}", { d: kFmt(k) })); render(); break; }
@@ -466,8 +469,13 @@ document.addEventListener("click", async ev => {
       menuSaveAnalysis(x); break; }
     case "menu-an-paste": menuSaveAnalysis($("#menuAnPaste")?.value); break;
     case "menu-new": if (confirm(T("¿Empezar un menú nuevo? Este se borra (lo comido sigue en el Diario)."))) { MENU.set(null); state.menuTab = "week"; render(); } break;
+    case "med-close": state.menuEd = null; render(); break;
+    case "med-save": menuEdSave(); break;
+    case "med-move": menuEdMove(false); break;
+    case "med-dup": menuEdMove(true); break;
+    case "med-del": menuEdRemove(); break;
     case "menu-fill": menuFill(state.day || dayKey(Date.now())); break;
-    case "menu-shop-add": { const v = ($("#mshopNew")?.value || "").trim().slice(0, 120); if (!v) break; const m = MENU.get(), og = T("Otros"), sw = menuShopSel(m); let g = m.shop.find(x => x.g === og && (sw === null || (x.w ?? 1) === sw)); if (!g) m.shop.push(g = { g: og, ...(sw === null ? {} : { w: sw }), items: [] }); g.items.push({ t: v, done: false }); MENU.set(m); render(); setTimeout(() => $("#mshopNew")?.focus(), 0); break; }
+    case "menu-shop-add": { const v = ($("#mshopNew")?.value || "").trim().slice(0, 120); if (!v) break; const m = MENU.get(), og = T("Otros"), sw = menuShopSel(m); let g = m.shop.find(x => x.g === og && (sw === null || (x.w ?? 1) === sw)); if (!g) m.shop.push(g = { g: og, ...(sw === null ? {} : { w: sw }), items: [] }); g.items.push({ t: v, done: false, man: true }); MENU.set(m); render(); setTimeout(() => $("#mshopNew")?.focus(), 0); break; }
     case "menu-sh-link": menuShare("link"); break;
     case "menu-sh-file": menuShare("file"); break;
     case "menu-sh-nostr": menuShare("nostr"); break;
@@ -507,8 +515,8 @@ document.addEventListener("click", async ev => {
 });
 document.addEventListener("input", ev => {
   if (ev.target.id === "dNote") { DY.set(state.day || dayKey(Date.now()), { note: ev.target.value }); return; }
-  { const ds = ev.target.dataset, f = ds.mname || ds.msw || ds.ming || ds.mstep;
-    if (f) { const [i, x] = f.split(":"), prev = MENU.get()?.days[+i]?.meals[x]?.sw; menuEdit(+i, x, p => { if (ds.mname) p.name = ev.target.value.slice(0, 60); else if (ds.msw) p.sw = ev.target.value.slice(0, 80); else if (ds.ming) p.ing = unlines(ev.target.value); else p.steps = unlines(ev.target.value).slice(0, 8); }); if (ds.msw) menuToDiary(+i, x, prev); return; } }
+  if (ev.target.dataset.medf && state.menuEd) { state.menuEd.p[ev.target.dataset.medf] = ev.target.value; return; }
+  if (ev.target.dataset.msw) { const [i, x] = ev.target.dataset.msw.split(":"), prev = MENU.get()?.days[+i]?.meals[x]?.sw; menuEdit(+i, x, p => { p.sw = ev.target.value.slice(0, 80); }); menuToDiary(+i, x, prev); return; }
   if (ev.target.dataset.fmeal) { const k = state.day || dayKey(Date.now()); DY.set(k, { meals: { ...(DY.get(k).meals || {}), [ev.target.dataset.fmeal]: ev.target.value.slice(0, 200) } }); const p = $(".fprompt"); if (p) p.textContent = foodPrompt(k); return; }
   if (ev.target.dataset.fqx) { state.foodX = { ...(state.foodX || {}), [ev.target.dataset.fqx]: ev.target.value }; const p = $(".fprompt"); if (p) p.textContent = foodPrompt(state.day || dayKey(Date.now())); return; }
   if (ev.target.id === "foodNo") { FOOD.set({ no: ev.target.value.slice(0, 200) }); return; }
@@ -568,6 +576,8 @@ document.addEventListener("change", async ev => {
   if (tg.dataset.nsbkp && state.nsBk) { state.nsBk.pick = tg.dataset.nsbkp; render(); return; }
   if (tg.dataset.mshop) { const [g, i] = tg.dataset.mshop.split(":").map(Number), m = MENU.get(); if (m?.shop[g]?.items[i]) { m.shop[g].items[i].done = tg.checked; MENU.set(m); render(); } return; }
   if (tg.id === "fastFrom" && /^\d{2}:\d{2}$/.test(tg.value)) { fastSet({ from: tg.value }); return; }
+  if (tg.dataset.medto && state.menuEd) { state.menuEd[tg.dataset.medto] = tg.value; render(); return; }
+  if (tg.dataset.mfwin) { const [i, f] = tg.dataset.mfwin.split(":"), m = MENU.get(); if (m?.days[+i]?.win && /^\d{2}:\d{2}$/.test(tg.value)) { m.days[+i].win[f] = tg.value; MENU.set(m); render(); } return; }
   if (tg.dataset.fbat) { const m = MENU.get(), i = +tg.dataset.fbat; if (m?.days[i]) { m.days[i].fat = tg.value || null; MENU.set(m); } return; }
   if (tg.id === "foodAi") { FOOD.set({ ai: tg.checked }); return; }
   if (tg.id === "tmrNotif") { LS.set("wk.tmrNotif", tg.checked); render(); return; }

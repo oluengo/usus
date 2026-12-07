@@ -128,6 +128,10 @@ msgstr ""
 msgid "¿Quitar \"{x}\" de la sesión?"
 msgstr ""
 
+#, python-brace-format
+msgid "¿Quitar «{p}»? La comida queda vacía."
+msgstr ""
+
 msgid "¿Quitar la regla que empieza este día?"
 msgstr ""
 
@@ -412,6 +416,10 @@ msgid "{x} hecho"
 msgstr ""
 
 #, python-brace-format
+msgid "{x} ya tiene «{p}». ¿Sustituirlo?"
+msgstr ""
+
+#, python-brace-format
 msgid "{x}: objetivo cumplido {n} sesiones seguidas."
 msgstr ""
 
@@ -475,6 +483,9 @@ msgid "30 días"
 msgstr ""
 
 msgid "4 semanas"
+msgstr ""
+
+msgid "a"
 msgstr ""
 
 #, python-brace-format
@@ -574,6 +585,10 @@ msgstr[1] ""
 
 #, python-brace-format
 msgid "Agua: {n} vaso"
+msgstr ""
+
+#, python-brace-format
+msgid "Ahí está «{p}»: al mover, se intercambian."
 msgstr ""
 
 msgid "ahora"
@@ -1265,10 +1280,6 @@ msgstr ""
 msgid "comer sano y variado"
 msgstr ""
 
-#, python-brace-format
-msgid "comes de {a} a {b}"
-msgstr ""
-
 msgid "Comí fuera"
 msgstr ""
 
@@ -1792,6 +1803,9 @@ msgstr ""
 msgid "día"
 msgstr ""
 
+msgid "Día"
+msgstr ""
+
 #, python-brace-format
 msgid "Día {n}"
 msgstr ""
@@ -1927,6 +1941,10 @@ msgid "Dónde entrenas"
 msgstr ""
 
 msgid "Dosis"
+msgstr ""
+
+#, python-brace-format
+msgid "Duplicado en {x}"
 msgstr ""
 
 msgid "Duplicar"
@@ -2249,6 +2267,9 @@ msgstr ""
 msgid "En la semana ↑"
 msgstr ""
 
+msgid "En la sesión, «⇄ Cambiar», «✎ Nota» e «i Ficha» van en su propia fila, debajo del nombre del ejercicio. En la cuenta atrás, «Terminar sesión» (con confirmación) termina la sesión y guarda lo hecho; Pausa sigue siendo el botón grande."
+msgstr ""
+
 #, python-brace-format
 msgid "en lugar de {x}"
 msgstr ""
@@ -2418,7 +2439,13 @@ msgstr ""
 msgid "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan."
 msgstr ""
 
+msgid "Este día"
+msgstr ""
+
 msgid "Este día no está en el menú"
+msgstr ""
+
+msgid "Este hueco no tiene plato"
 msgstr ""
 
 msgid "Este navegador no permite vibrar"
@@ -2690,6 +2717,9 @@ msgstr ""
 msgid "Han pasado {n} días desde tu última copia."
 msgstr ""
 
+msgid "Hasta"
+msgstr ""
+
 #, python-brace-format
 msgid "hasta las {h}"
 msgstr ""
@@ -2735,6 +2765,9 @@ msgid "Hombro"
 msgstr ""
 
 msgid "Hombros"
+msgstr ""
+
+msgid "Hora"
 msgstr ""
 
 #, python-brace-format
@@ -2895,6 +2928,9 @@ msgstr ""
 msgid "Informar de un problema"
 msgstr ""
 
+msgid "Ingredientes"
+msgstr ""
+
 msgid "Ingredientes (uno por línea)"
 msgstr ""
 
@@ -2926,6 +2962,10 @@ msgid "Instalar ahora"
 msgstr ""
 
 msgid "Instalar en el móvil"
+msgstr ""
+
+#, python-brace-format
+msgid "Intercambiado con {x}"
 msgstr ""
 
 msgid "Intermedio (2–5 años)"
@@ -2995,6 +3035,9 @@ msgid "L,M,X,J,V,S,D"
 msgstr ""
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
+msgstr ""
+
+msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
 msgstr ""
 
 msgid "La lista está vacía."
@@ -3336,6 +3379,9 @@ msgstr ""
 msgid "Menú guardado"
 msgstr ""
 
+msgid "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."
+msgstr ""
+
 msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
 msgstr ""
 
@@ -3436,6 +3482,16 @@ msgid "Mostrar ovulación y ventana fértil (estimación)"
 msgstr ""
 
 msgid "Motivo (opcional)"
+msgstr ""
+
+msgid "Mover"
+msgstr ""
+
+msgid "Mover a… o duplicar en…"
+msgstr ""
+
+#, python-brace-format
+msgid "Movido a {x}"
 msgstr ""
 
 msgid "Movilidad y calentamiento"
@@ -4501,6 +4557,9 @@ msgstr ""
 msgid "Qué buscas"
 msgstr ""
 
+msgid "Qué comida"
+msgstr ""
+
 msgid "Qué esperabas"
 msgstr ""
 
@@ -5282,6 +5341,9 @@ msgstr ""
 msgid "Sin plan de progresión"
 msgstr ""
 
+msgid "Sin plato"
+msgstr ""
+
 msgid "Sin platos este día"
 msgstr ""
 
@@ -5913,6 +5975,9 @@ msgid "Vegetariana"
 msgstr ""
 
 msgid "Ventana fértil"
+msgstr ""
+
+msgid "ventana para comer"
 msgstr ""
 
 msgid "Ventanas con un mismo diseño: título arriba con ✕ para cerrar siempre en el mismo sitio, pasos con barra de progreso y Atrás/Siguiente abajo. Al cerrar un proceso a medias, Usus avisa de si se pierde o se guarda lo hecho. En Crear plan con IA ya se puede elegir el sexo."
