@@ -109,6 +109,9 @@ msgstr ""
 msgid "¿Qué comiste en su lugar?"
 msgstr ""
 
+msgid "¿Qué comiste en su lugar? (opcional)"
+msgstr ""
+
 msgid "¿Qué como?"
 msgstr ""
 
@@ -122,6 +125,9 @@ msgid "¿Qué puedo cenar para equilibrar el día?"
 msgstr ""
 
 msgid "¿Qué quieres conseguir? Cuanto más concreto, mejor"
+msgstr ""
+
+msgid "¿Qué tal lo que comiste?"
 msgstr ""
 
 #, python-brace-format
@@ -251,6 +257,10 @@ msgstr ""
 
 #, python-brace-format
 msgid "{n} de {n} series"
+msgstr ""
+
+#, python-brace-format
+msgid "{n} de 12, {c}"
 msgstr ""
 
 #, python-brace-format
@@ -694,6 +704,9 @@ msgstr ""
 msgid "Altura (cm)"
 msgstr ""
 
+msgid "amarillo"
+msgstr ""
+
 msgid "analisis"
 msgstr ""
 
@@ -821,6 +834,9 @@ msgid "Añadir fase"
 msgstr ""
 
 msgid "Añadir perfil"
+msgstr ""
+
+msgid "Añadir qué"
 msgstr ""
 
 msgid "Añadir rutina"
@@ -2925,6 +2941,9 @@ msgstr ""
 msgid "Indicaciones copiadas"
 msgstr ""
 
+msgid "Índice saludable"
+msgstr ""
+
 msgid "Informar de un problema"
 msgstr ""
 
@@ -3035,6 +3054,9 @@ msgid "L,M,X,J,V,S,D"
 msgstr ""
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
+msgstr ""
+
+msgid "la del plato"
 msgstr ""
 
 msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
@@ -3391,6 +3413,9 @@ msgstr ""
 msgid "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados."
 msgstr ""
 
+msgid "Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA."
+msgstr ""
+
 msgid "Merienda"
 msgstr ""
 
@@ -3537,6 +3562,9 @@ msgid "Nada marcado = solo suelo."
 msgstr ""
 
 msgid "Nada que añadir"
+msgstr ""
+
+msgid "naranja"
 msgstr ""
 
 msgid "Necesitas una cuenta de GitHub (gratis)."
@@ -4519,6 +4547,9 @@ msgstr ""
 msgid "Protector"
 msgstr ""
 
+msgid "Proteína y verde, arriba; frito, dulce o embutido, abajo."
+msgstr ""
+
 #, python-brace-format
 msgid "Próxima ovulación aprox.: {d}"
 msgstr ""
@@ -4844,6 +4875,9 @@ msgid "RIR también en series por tiempo: cuánto más habrías aguantado (0, 5,
 msgstr ""
 
 msgid "Rodilla"
+msgstr ""
+
+msgid "rojo"
 msgstr ""
 
 msgid "roto"
@@ -5366,6 +5400,18 @@ msgid "Sin suplementos"
 msgstr ""
 
 msgid "Sin tiempo"
+msgstr ""
+
+msgid "Sin valoración: el plato no la trae."
+msgstr ""
+
+msgid "Sin valoración."
+msgstr ""
+
+msgid "Sin valorar"
+msgstr ""
+
+msgid "Sin valorar: mueve la barra o tócala."
 msgstr ""
 
 msgid "Sin variante"
@@ -5924,6 +5970,12 @@ msgstr ""
 msgid "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia."
 msgstr ""
 
+msgid "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo."
+msgstr ""
+
+msgid "Valoración:"
+msgstr ""
+
 msgid "Valores típicos (mediana) de las últimas 4 semanas: un día suelto a otra hora no los desvía."
 msgstr ""
 
@@ -6033,6 +6085,12 @@ msgid "Ver propuesta"
 msgstr ""
 
 msgid "Ver versiones"
+msgstr ""
+
+msgid "verde"
+msgstr ""
+
+msgid "verde claro"
 msgstr ""
 
 msgid "Verla en njump.me"

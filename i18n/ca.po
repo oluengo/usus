@@ -110,6 +110,9 @@ msgstr "Què sopo?"
 msgid "¿Qué comiste en su lugar?"
 msgstr "Què vas menjar en lloc seu?"
 
+msgid "¿Qué comiste en su lugar? (opcional)"
+msgstr "Què vas menjar en lloc seu? (opcional)"
+
 msgid "¿Qué como?"
 msgstr "Què menjo?"
 
@@ -124,6 +127,9 @@ msgstr "Què puc sopar per equilibrar el dia?"
 
 msgid "¿Qué quieres conseguir? Cuanto más concreto, mejor"
 msgstr "Què vols aconseguir? Com més concret, millor"
+
+msgid "¿Qué tal lo que comiste?"
+msgstr "Com era el que vas menjar?"
 
 #, python-brace-format
 msgid "¿Quitar \"{x}\" de la sesión?"
@@ -253,6 +259,10 @@ msgstr "{n} de {m} seleccionades · sense les teves sessions ni registres."
 #, python-brace-format
 msgid "{n} de {n} series"
 msgstr "{n} de {n} sèries"
+
+#, python-brace-format
+msgid "{n} de 12, {c}"
+msgstr "{n} de 12, {c}"
 
 #, python-brace-format
 msgid "{n} ejercicio"
@@ -695,6 +705,9 @@ msgstr "Alternatives"
 msgid "Altura (cm)"
 msgstr "Alçada (cm)"
 
+msgid "amarillo"
+msgstr "groc"
+
 msgid "analisis"
 msgstr "analisi"
 
@@ -823,6 +836,9 @@ msgstr "Afegeix fase"
 
 msgid "Añadir perfil"
 msgstr "Afegir perfil"
+
+msgid "Añadir qué"
+msgstr "Afegir què"
 
 msgid "Añadir rutina"
 msgstr "Afegir rutina"
@@ -2926,6 +2942,9 @@ msgstr "Inclou: {x}."
 msgid "Indicaciones copiadas"
 msgstr "Indicacions copiades"
 
+msgid "Índice saludable"
+msgstr "Índex saludable"
+
 msgid "Informar de un problema"
 msgstr "Informar d'un problema"
 
@@ -3037,6 +3056,9 @@ msgstr "Dl,Dt,Dc,Dj,Dv,Ds,Dg"
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
 msgstr "La còpia, a Nostr i en arxiu, porta ara també els ajustos (material, catàleg, temps, progressió, tema, idioma…) i l'historial de pujades d'exercici."
+
+msgid "la del plato"
+msgstr "la del plat"
 
 msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
 msgstr "La llista de la compra segueix el menú: en canviar plats o ingredients s'hi afegeix el que és nou i es treu el que ja no fa servir cap plat. El que afegeixes a mà i el que ja has comprat no es treu mai."
@@ -3392,6 +3414,9 @@ msgstr "Menú: els menús anteriors es guarden amb el que vas marcar (menjat, no
 msgid "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados."
 msgstr "Menú: pestanyes com a la resta de l'app i botons de compartir i exportar ordenats; textos en català i anglès revisats."
 
+msgid "Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA."
+msgstr "Menú: si menges una altra cosa (⇄), valora-ho amb una barra de 0 a 12, amb el seu color (la mateixa escala que Kiroku): proteïna i verd, amunt; fregit, dolç o embotit, avall. Escriure què vas menjar passa a ser opcional. Si el menú porta l'índex de cada plat, surt a la targeta i ✓ el pren; la valoració va a l'historial, a la còpia i a l'anàlisi amb IA."
+
 msgid "Merienda"
 msgstr "Berenar"
 
@@ -3539,6 +3564,9 @@ msgstr "Res marcat = només terra."
 
 msgid "Nada que añadir"
 msgstr "Res a afegir"
+
+msgid "naranja"
+msgstr "taronja"
 
 msgid "Necesitas una cuenta de GitHub (gratis)."
 msgstr "Necessites un compte de GitHub (gratuït)."
@@ -4520,6 +4548,9 @@ msgstr "Propostes acceptades"
 msgid "Protector"
 msgstr "Protector"
 
+msgid "Proteína y verde, arriba; frito, dulce o embutido, abajo."
+msgstr "Proteïna i verd, amunt; fregit, dolç o embotit, avall."
+
 #, python-brace-format
 msgid "Próxima ovulación aprox.: {d}"
 msgstr "Propera ovulació aprox.: {d}"
@@ -4846,6 +4877,9 @@ msgstr "RIR també en sèries per temps: quant més hauries aguantat (0, 5, 10, 
 
 msgid "Rodilla"
 msgstr "Genoll"
+
+msgid "rojo"
+msgstr "vermell"
 
 msgid "roto"
 msgstr "trencat"
@@ -5368,6 +5402,18 @@ msgstr "Sense suplements"
 
 msgid "Sin tiempo"
 msgstr "Sense temps"
+
+msgid "Sin valoración: el plato no la trae."
+msgstr "Sense valoració: el plat no en porta."
+
+msgid "Sin valoración."
+msgstr "Sense valoració."
+
+msgid "Sin valorar"
+msgstr "Sense valorar"
+
+msgid "Sin valorar: mueve la barra o tócala."
+msgstr "Sense valorar: mou la barra o toca-la."
 
 msgid "Sin variante"
 msgstr "Sense variant"
@@ -5925,6 +5971,12 @@ msgstr "Buit"
 msgid "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia."
 msgstr "Valora si la finestra de dejuni encaixa amb els meus horaris i entrenaments segons el que va passar, i proposa ajustos (moure-la, ampliar-la, diferent els dies d'entrenament). Si el vaig trencar sovint per gana o per no trobar-me bé, proposa una finestra més àmplia."
 
+msgid "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo."
+msgstr "Valoració 0–12 (índex saludable): 10–12 cada dia, 8–9 habitual, 5–7 normal, 3–4 de tant en tant, 0–2 caprici. Proteïna i verd, amunt; fregit, dolç o embotit, avall."
+
+msgid "Valoración:"
+msgstr "Valoració:"
+
 msgid "Valores típicos (mediana) de las últimas 4 semanas: un día suelto a otra hora no los desvía."
 msgstr "Valors típics (mediana) de les últimes 4 setmanes: un dia solt a una altra hora no els desvia."
 
@@ -6035,6 +6087,12 @@ msgstr "Veure la proposta"
 
 msgid "Ver versiones"
 msgstr "Veure versions"
+
+msgid "verde"
+msgstr "verd"
+
+msgid "verde claro"
+msgstr "verd clar"
 
 msgid "Verla en njump.me"
 msgstr "Veure-la a njump.me"

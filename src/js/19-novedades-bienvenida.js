@@ -1,5 +1,8 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.16.0", [
+    N_("Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA.")
+  ]],
   ["3.15.0", [
     N_("Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."),
     N_("La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."),

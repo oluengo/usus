@@ -1007,7 +1007,30 @@ body:has(.sbar) .rest{bottom:calc(152px + env(safe-area-inset-bottom,0px))}
 .mdh{font-weight:700;margin:10px 2px 6px}.mtr{color:var(--accent);font-weight:600}
 .mmeal{margin-top:8px}.mmeal .mlab{font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:600}
 .mnrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
-.mmeal .mname{font-weight:600;font-size:1rem;min-width:0;overflow-wrap:anywhere}
+.mmeal .mname{font-weight:600;font-size:1rem;min-width:0;overflow-wrap:anywhere;display:flex;align-items:center;gap:8px}
+/* USU-013: índice saludable 0–12 (colores de Kiroku) y barra para valorar */
+:root{--h0:#D64545;--h1:#E8873A;--h2:#E3C02A;--h3:#8CC63F;--h4:#2E9E5B}
+.hb{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border-radius:7px;font-size:.78rem;font-weight:700;font-variant-numeric:tabular-nums;flex:none;line-height:1}
+.hb.hc0{background:var(--h0);color:#fff}.hb.hc1{background:var(--h1);color:#fff}.hb.hc2{background:var(--h2);color:#2b2300}.hb.hc3{background:var(--h3);color:#17300a}.hb.hc4{background:var(--h4);color:#fff}
+.hb.hnone{background:var(--bg);color:var(--muted);border:1px solid var(--line)}
+.mval{margin:8px 0 0;font-size:.84rem;color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.hrate{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.hhead{display:flex;align-items:center;gap:8px}.hhead label{font-weight:600;font-size:.9rem;margin-right:auto}
+.hhead .hb{min-width:34px;height:28px;font-size:.95rem}
+.hclear{border:0;background:none;color:var(--accent);font:inherit;font-size:.82rem;cursor:pointer;padding:6px 4px;text-decoration:underline}
+.hrange{position:relative;margin:12px 0 2px}
+.hrange input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;background:transparent;margin:0;padding:0;border:0;cursor:pointer;display:block}
+.hrange input[type=range]:focus{outline:none}.hrange input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.htrack{position:absolute;left:13px;right:13px;top:9px;height:10px;border-radius:5px;pointer-events:none;background:linear-gradient(90deg,var(--h0) 0 20.83%,var(--h1) 20.83% 37.5%,var(--h2) 37.5% 62.5%,var(--h3) 62.5% 79.17%,var(--h4) 79.17% 100%)}
+.hrate.unset .htrack{filter:grayscale(1);opacity:.45}
+.hrange input[type=range]::-webkit-slider-runnable-track{height:28px;background:transparent}
+.hrange input[type=range]::-moz-range-track{height:28px;background:transparent}
+.hrange input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--surface);border:3px solid var(--ink,currentColor);box-shadow:0 1px 3px rgba(0,0,0,.25);margin-top:1px}
+.hrange input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--surface);border:3px solid var(--ink,currentColor)}
+.hrate.unset input[type=range]::-webkit-slider-thumb{opacity:0}.hrate.unset input[type=range]::-moz-range-thumb{opacity:0}
+.hticks{position:relative;height:14px;font-size:.7rem;color:var(--muted);font-variant-numeric:tabular-nums}.hticks span{position:absolute;transform:translateX(-50%);left:calc(13px + (100% - 26px) * var(--v) / 12)}
+.hhelp{font-size:.8rem;color:var(--muted);margin:6px 0 0}.hunset{font-size:.8rem;color:var(--muted);margin:4px 0 0;font-style:italic}
+details.mwhat{margin-top:8px}details.mwhat summary{cursor:pointer;color:var(--accent);font-size:.88rem}details.mwhat input{width:100%;margin-top:6px}
 .medit{flex:none;white-space:nowrap}
 .mempty{padding-top:8px;padding-bottom:8px}.mempty .mnrow{margin-top:0}
 .mrec{margin:2px 0 6px;padding-left:20px;font-size:.86rem}.mrec li{margin:2px 0}
@@ -1254,7 +1277,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.15.0";
+const APP_VERSION = "3.16.0";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -4780,6 +4803,9 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.16.0", [
+    N_("Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA.")
+  ]],
   ["3.15.0", [
     N_("Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."),
     N_("La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."),
@@ -6425,10 +6451,20 @@ function fastSet(p) { FOOD.set({ fast: { ...fastCfg(), ...p } }); render(); }
    Comidas del día. «Analizar la semana» prepara otra pregunta con ese seguimiento; su línea «PARA EL PRÓXIMO MENÚ»
    se guarda (wk.menuNext) y entra en el siguiente menú. Lista de la compra con casillas.
    3.12.0: 1, 2 o 4 semanas (wk.menuCfg.weeks); days tiene 7 × semanas y cada lista de la compra lleva w (0 despensa, 1… semana).
-   wk.menu = { start, people, days: [{ date, train, meals: { b|l|s|d: { name, time, ing[], steps[], st, sw, why } } }],
+   USU-013: cada plato puede traer health (0–12, índice saludable de Kiroku, KIR-070) y su seguimiento guarda rate
+   (0–12): con ✓, el health del plato; con ⇄, lo que se valora en la barra; con ✗, nada.
+   wk.menu = { start, people, days: [{ date, train, meals: { b|l|s|d: { name, time, ing[], steps[], health, st, sw, why, rate } } }],
                shop: [{ g, items: [{ t, done }] }], tips[], an } · wk.menuCfg = { people, time, budget }. Por perfil. */
 const MENU_MEALS = FOOD_MEALS.filter(([k]) => k !== "x");
 const MENU_WHY = [["tiempo", N_("Sin tiempo")], ["apetecia", N_("No me apetecía")], ["faltaba", N_("Faltaba un ingrediente")], ["fuera", N_("Comí fuera")], ["hambre", N_("Sin hambre")], ["otro", N_("Otro motivo")]];
+/* Índice saludable 0–12 (USU-013, como Kiroku): colores 0–2 rojo · 3–4 naranja · 5–7 amarillo · 8–9 verde claro · 10–12 verde */
+const H_BANDS = [N_("rojo"), N_("naranja"), N_("amarillo"), N_("verde claro"), N_("verde")];
+const hBand = n => n >= 10 ? 4 : n >= 8 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
+const hVal = v => { const n = Math.round(+v); return v !== null && v !== "" && v !== undefined && Number.isFinite(n) && n >= 0 && n <= 12 ? n : null; };
+const hText = n => T("{n} de 12, {c}", { n, c: T(H_BANDS[hBand(n)]) });
+const hBadge = (n, cls = "") => n == null ? "" : `<span class="hb hc${hBand(n)}${cls ? " " + cls : ""}" role="img" aria-label="${T("Índice saludable")}: ${hText(n)}" title="${T("Índice saludable")}: ${hText(n)}">${n}</span>`;
+const H_SCALE = () => T("Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo.");
+const hLine = p => p.rate != null && p.st !== "no" ? ` · ${p.rate}/12` : "";
 const MENU_TIME = ["15", "20", "30", "45"], MENU_WEEKS = [1, 2, 4], MENU_BUD = [["ajustado", N_("Ajustado")], ["normal", N_("Normal")], ["libre", N_("Sin límite")]];
 const MENU = {
   get: () => { const m = LS.get("wk.menu", null); return m && Array.isArray(m.days) ? m : null; },
@@ -6452,10 +6488,10 @@ function menuAiLines(inK, X) {
   const st = { ok: "✓", no: "✗", sw: "⇄" }, why = k => k ? foodLab(MENU_WHY, k).toLowerCase() : "", L = [];
   all.forEach(m => m.days.filter(d => inK(d.date)).forEach(d => {
     MENU_MEALS.forEach(([x, n]) => { const p = d.meals?.[x]; if (!p?.name || !p.st) return;
-      L.push(`${d.date} · ${T(n)}: ${p.name} → ${st[p.st]}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); });
+      L.push(`${d.date} · ${T(n)}: ${p.name} → ${st[p.st]}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${hLine(p)}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); });
     if (d.fast && d.fst) L.push(`${d.date} · ${X.fast} ${d.win ? `${d.win.from}–${d.win.to}` : ""}: ${d.fst === "ok" ? "✓" : `✗${d.fat ? ` ${d.fat}` : ""}${d.fwhy ? ` · ${foodLab(FAST_WHY, d.fwhy).toLowerCase()}` : ""}`}`);
   }));
-  return L.length ? [`## ${X.menus}`, ...L.sort(), ""] : [];
+  return L.length ? [`## ${X.menus}`, H_SCALE(), ...L.sort(), ""] : [];
 }
 const menuWeek = () => dayKey(addDays(weekStart(Date.now()), 7 * (state.menuWk || 0)));
 /* 1, 2 o 4 semanas (3.12.0): days tiene 7 × semanas; la compra va por listas (w: 0 despensa, 1… cada semana) */
@@ -6538,7 +6574,7 @@ function menuParse(text) {
     const d = (i < L ? j.days[i] : j.days[i % Pd]) || {}, m = d.meals || {};
     const hm = v => /^\d{1,2}:\d{2}$/.test(String(v || "")) ? String(v).padStart(5, "0") : null, win = d.window && hm(d.window.from) && hm(d.window.to) ? { from: hm(d.window.from), to: hm(d.window.to) } : null;
     return { date: dayKey(addDays(keyTime(start), i)), train: !!d.train, fast: !!d.fast && !!win, win: d.fast ? win : null,
-      meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = m[x] || {}; return [x, { name: str(p.name, 60), at: hm(p.at), time: Math.max(0, Math.min(240, Math.round(+p.time || 0))) || null, ing: arr(p.ingredients || p.ing, 30), steps: arr(p.steps, 8) }]; })) };
+      meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = m[x] || {}; return [x, { name: str(p.name, 60), at: hm(p.at), time: Math.max(0, Math.min(240, Math.round(+p.time || 0))) || null, ing: arr(p.ingredients || p.ing, 30), steps: arr(p.steps, 8), ...(hVal(p.health) != null ? { health: hVal(p.health) } : {}) }]; })) };
   });
   if (!days.some(d => MENU_MEALS.some(([x]) => d.meals[x].name))) return null;
   let shop = (Array.isArray(j.shopping) ? j.shopping : []).map(g => { const w = Number.isInteger(+g?.week) && +g.week >= 0 && +g.week <= W ? +g.week : 1;
@@ -6576,7 +6612,7 @@ function menuEdit(i, x, f) { const m = MENU.get(); if (!m?.days[i]) return null;
    está ocupado, se intercambian), «Duplicar en…» y «Quitar». La hora es del hueco si cambia de comida (desayuno → cena);
    si es la misma comida en otro día, va con el plato. */
 const MENU_EMPTY = () => ({ name: "", at: null, time: null, ing: [], steps: [] });
-const menuDish = p => ({ name: p.name, time: p.time ?? null, ing: [...(p.ing || [])], steps: [...(p.steps || [])] });   // el plato, sin hora ni seguimiento
+const menuDish = p => ({ name: p.name, time: p.time ?? null, ing: [...(p.ing || [])], steps: [...(p.steps || [])], ...(hVal(p.health) != null ? { health: p.health } : {}) });   // el plato, sin hora ni seguimiento
 function menuEdOpen(i, x) {
   const m = MENU.get(), p = m?.days[i]?.meals[x]; if (!p) return;
   const nx = MENU_MEALS.map(([y]) => y).find(y => y !== x) || x;
@@ -6585,7 +6621,8 @@ function menuEdOpen(i, x) {
 const menuEdClean = e => ({ name: String(e.name || "").trim().slice(0, 60), at: /^\d{2}:\d{2}$/.test(e.at) ? e.at : null, time: Math.max(0, Math.min(240, Math.round(+e.time || 0))) || null, ing: unlines(e.ing), steps: unlines(e.steps).slice(0, 8) });
 function menuEdApply(m) {   // el borrador, en su hueco (sin tocar el seguimiento)
   const e = state.menuEd, p = m.days[e.i].meals[e.x], c = menuEdClean(e.p);
-  Object.assign(p, c); if (!c.name) { delete p.st; delete p.sw; delete p.why; }
+  if (lines(p.ing) !== lines(c.ing)) delete p.health;   // USU-013: con otros ingredientes, el índice ya no vale
+  Object.assign(p, c); if (!c.name) { delete p.st; delete p.sw; delete p.why; delete p.rate; delete p.health; }
 }
 function menuEdSave() {
   const m = MENU.get(), e = state.menuEd; if (!m?.days[e.i]) { state.menuEd = null; render(); return; }
@@ -6685,13 +6722,13 @@ function menuAnalysisPrompt(w = menuWkSel()) {
   let ok = 0, no = 0, sw = 0, tot = 0;
   const L = []; m.days.forEach(d => MENU_MEALS.forEach(([x, n]) => { const p = d.meals[x]; if (!p.name) return; tot++;
     if (p.st === "ok") ok++; else if (p.st === "no") no++; else if (p.st === "sw") sw++;
-    L.push(`- ${wdName(d.date)} · ${T(n)}: ${p.name} → ${p.st ? st[p.st] : T("sin marcar")}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); }));
+    L.push(`- ${wdName(d.date)} · ${T(n)}: ${p.name} → ${p.st ? st[p.st] : T("sin marcar")}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${hLine(p)}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); }));
   const trained = [...new Set(state.sessions.filter(s => s.start >= keyTime(m.start) && s.start < addDays(keyTime(m.start), 7)).map(s => wdName(dayKey(s.start))))];
   return [T("Eres un asistente de cocina saludable. Analiza cómo he seguido el menú de esta semana y dime qué cambiar para la siguiente. Responde breve y concreto."), "",
     ...(W > 1 ? [T("Semana {n} de {t} del menú, {r}.", { n: w + 1, t: W, r: menuSpan(m.start, 7) }), ""] : []),
     T("MIS DATOS"), `- ${[P.diet && T("Tipo de alimentación: {x}", { x: foodLower(P.diet) }), T("Intolerancias: {x}", { x: P.al ? P.al.toLowerCase() : T("ninguna") }), P.no && T("No me gusta: {x}", { x: P.no }), P.goals && T("Objetivos: {x}", { x: P.goals.toLowerCase() })].filter(Boolean).join(" · ")}`,
     `- ${T("Días que entrené: {x}", { x: trained.join(", ") || T("ninguno") })}`, "",
-    T("CÓMO FUE (plato planificado → lo que pasó · motivo)"), ...L, "",
+    T("CÓMO FUE (plato planificado → lo que pasó · motivo)"), H_SCALE(), ...L, "",
     T("Resumen: {a} de {t} platos como estaban, {b} cambiados, {c} sin comer.", { a: ok, t: tot, b: sw, c: no }), "",
     ...(m.days.some(d => d.fast) ? [T("AYUNO"), ...m.days.filter(d => d.fast).map(d => `- ${wdName(d.date)} (${d.win.from}–${d.win.to}): ${d.fst === "ok" ? "✓ " + T("cumplido") : d.fst === "no" ? `✗ ${T("roto")}${d.fat ? " " + T("a las {h}", { h: d.fat }) : ""}${d.fwhy ? ` · ${foodLab(FAST_WHY, d.fwhy).toLowerCase()}` : ""}` : T("sin marcar")}`), ""] : []),
     T("POR FAVOR"), `1. ${T("Qué ha ido bien (2–3 puntos).")}`, `2. ${T("Patrones en lo que no se siguió y su causa probable según mis motivos.")}`,
@@ -6716,6 +6753,26 @@ const menuShopName = (m, sw) => sw === null ? "" : sw === 0 ? T("Despensa") : T(
 const menuShopText = (m, sw = menuShopSel(m)) => (sw === null ? "" : `${menuShopName(m, sw)}\n\n`) + menuShopOf(m, sw).map(g => `${g.g}\n${g.items.map(x => `${x.done ? "☑" : "☐"} ${x.t}`).join("\n")}`).join("\n\n");
 
 /* La fila del Diario */
+/* USU-013: barra 0–12 de lo que se comió en lugar del plato. Sin valor hasta moverla (o tocarla, o flechas / Espacio). */
+function menuRateUI(id, v) {
+  const set = v != null, sid = id.replace(":", "_");
+  return `<div class="hrate${set ? "" : " unset"}" data-hrate="${id}">
+    <div class="hhead"><label for="hr_${sid}">${T("¿Qué tal lo que comiste?")}</label>${set ? hBadge(v) : `<span class="hb hnone" aria-hidden="true">—</span>`}${set ? `<button class="hclear" data-mrateclr="${id}">${T("Quitar")}</button>` : ""}</div>
+    <div class="hrange"><div class="htrack"></div><input type="range" id="hr_${sid}" data-mrate="${id}" min="0" max="12" step="1" value="${set ? v : 6}" aria-valuetext="${set ? hText(v) : T("Sin valorar")}" aria-describedby="hh_${sid}"></div>
+    <div class="hticks" aria-hidden="true">${[0, 3, 5, 8, 10, 12].map(n => `<span style="--v:${n}">${n}</span>`).join("")}</div>
+    ${set ? "" : `<p class="hunset">${T("Sin valorar: mueve la barra o tócala.")}</p>`}
+    <p class="hhelp" id="hh_${sid}">${T("Proteína y verde, arriba; frito, dulce o embutido, abajo.")}</p></div>`;
+}
+/* Guarda la valoración y pone al día la barra sin repintar (para no cortar el arrastre) */
+function menuRateSet(inp) {
+  const [i, x] = inp.dataset.mrate.split(":"), n = hVal(inp.value); if (n == null) return;
+  menuEdit(+i, x, p => { p.rate = n; });
+  const box = inp.closest(".hrate"); if (!box) return;
+  box.classList.remove("unset"); box.querySelector(".hunset")?.remove();
+  const head = box.querySelector(".hhead"); head.querySelector(".hb").outerHTML = hBadge(n);
+  if (!head.querySelector(".hclear")) head.insertAdjacentHTML("beforeend", `<button class="hclear" data-mrateclr="${inp.dataset.mrate}">${T("Quitar")}</button>`);
+  inp.setAttribute("aria-valuetext", hText(n));
+}
 function menuRow(k) {
   const m = MENU.get(), i = menuDayOf(k), d = i >= 0 ? m.days[i] : null;
   const sub = d ? MENU_MEALS.filter(([x]) => d.meals[x].name).map(([x]) => `${d.meals[x].st === "ok" ? "✓ " : d.meals[x].st === "no" ? "✗ " : d.meals[x].st === "sw" ? "⇄ " : ""}${esc(d.meals[x].name)}`).join(" · ").slice(0, 90) || T("Sin platos este día")
@@ -6766,9 +6823,10 @@ function menuSheet(k) {
     const why = `<div class="chips fchips mwhy">${MENU_WHY.map(([w, l]) => `<button data-mwhy="${id}:${w}" class="${p.why === w ? "on" : ""}" aria-pressed="${p.why === w}">${T(l)}</button>`).join("")}</div>`;
     return `<div class="panel mmeal${p.st ? " st-" + p.st : ""}">
       <div class="row" style="justify-content:space-between"><span class="mlab">${T(n)}${p.at ? ` · ${p.at}` : ""}</span>${p.time ? `<span class="muted" style="font-size:.8rem">${p.time} min</span>` : ""}</div>
-      <div class="mnrow"><span class="mname">${esc(p.name)}</span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
+      <div class="mnrow"><span class="mname">${hBadge(hVal(p.health))}<span>${esc(p.name)}</span></span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
       <div class="mst" role="group" aria-label="${T("¿Cómo fue?")}">${[["ok", "✓ " + T("Comido")], ["no", "✗ " + T("No")], ["sw", "⇄ " + T("Cambiado")]].map(([s, l]) => `<button data-mst="${id}:${s}" class="${p.st === s ? "on" : ""}" aria-pressed="${p.st === s}">${l}</button>`).join("")}</div>
-      ${p.st === "sw" ? `<input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar?")}" maxlength="80" style="margin-top:8px">` : ""}
+      ${p.st === "ok" ? `<p class="mval">${hVal(p.rate) != null ? `${T("Valoración:")} ${hBadge(p.rate)} <span>${T("la del plato")}</span>` : T("Sin valoración: el plato no la trae.")}</p>` : p.st === "no" ? `<p class="mval">${T("Sin valoración.")}</p>` : ""}
+      ${p.st === "sw" ? menuRateUI(id, hVal(p.rate)) + `<details class="mwhat"${p.sw ? " open" : ""}><summary>${T("Añadir qué")}</summary><input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar? (opcional)")}" aria-label="${T("¿Qué comiste en su lugar?")}" maxlength="80"></details>` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
       ${p.ing.length || p.steps.length ? `<details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
         ${p.ing.length ? `<p class="flab">${T("Ingredientes")}</p><ul class="mrec">${p.ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -6853,7 +6911,7 @@ function menuShopExport(kind) {
    semana ya pasada se trae a esta semana. */
 function menuExportObj(m) {
   return { app: "usus", kind: "menu", version: 1, start: m.start, ...(menuW(m) > 1 ? { weeks: menuW(m) } : {}), people: m.people,
-    days: m.days.map(d => ({ date: d.date, train: d.train, fast: !!d.fast, window: d.fast ? d.win : null, meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = d.meals[x]; return [x, { name: p.name, at: p.at || null, time: p.time, ingredients: p.ing, steps: p.steps }]; })) })),
+    days: m.days.map(d => ({ date: d.date, train: d.train, fast: !!d.fast, window: d.fast ? d.win : null, meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = d.meals[x]; return [x, { name: p.name, at: p.at || null, time: p.time, ingredients: p.ing, steps: p.steps, ...(hVal(p.health) != null ? { health: p.health } : {}) }]; })) })),
     shopping: m.shop.map(g => ({ ...(g.w !== undefined ? { week: g.w } : {}), group: g.g, items: g.items.map(i => i.t) })), tips: m.tips };
 }
 const menuSpan = (start, n) => { const f = d => new Date(d).toLocaleDateString(LOC(), { day: "numeric", month: "long" }); return T("del {a} al {b}", { a: f(keyTime(start)), b: f(addDays(keyTime(start), n - 1)) }); };
@@ -7044,7 +7102,10 @@ document.addEventListener("click", async ev => {
   if (d.mw !== undefined) { const w = +d.mw, t = menuDayOf(dayKey(Date.now())); state.menuDay = t >= 0 && Math.floor(t / 7) === w ? t : w * 7; render(); return; }
   if (d.mshw !== undefined) { state.menuShopW = +d.mshw; render(); return; }
   if (d.mbud) { MENU.setCfg({ budget: d.mbud }); render(); return; }
-  if (d.mst) { const [i, x, s] = d.mst.split(":"); menuEdit(+i, x, p => { p.st = p.st === s ? null : s; if (p.st !== "sw") p.sw = p.sw || ""; if (p.st === "ok") p.why = null; }); menuToDiary(+i, x); render(); return; }
+  if (d.mst) { const [i, x, s] = d.mst.split(":"); menuEdit(+i, x, p => { const was = p.st; p.st = p.st === s ? null : s; if (p.st !== "sw") p.sw = p.sw || ""; if (p.st === "ok") p.why = null;
+      /* USU-013: ✓ toma el índice del plato; ✗ y sin marcar, ninguno; ⇄ empieza sin valor (o conserva el suyo) */
+      if (p.st === "ok" && hVal(p.health) != null) p.rate = hVal(p.health); else if (!(p.st === "sw" && was === "sw")) delete p.rate; }); menuToDiary(+i, x); render(); return; }
+  if (d.mrateclr) { const [i, x] = d.mrateclr.split(":"); menuEdit(+i, x, p => { delete p.rate; }); render(); document.getElementById(`hr_${i}_${x}`)?.focus(); return; }
   if (d.med) { const [i, x] = d.med.split(":"); menuEdOpen(+i, x); return; }
   if (d.mtrain !== undefined) { const m = MENU.get(), i = +d.mtrain; if (m?.days[i]) { m.days[i].train = !m.days[i].train; MENU.set(m); render(); } return; }
   if (d.mfast !== undefined) { const m = MENU.get(), i = +d.mfast; if (m?.days[i]) { const dd = m.days[i]; dd.fast = !dd.fast; if (dd.fast && !dd.win) { const fw = fastWin(); dd.win = fw ? { from: fw.from, to: fw.to } : { from: "12:00", to: "20:00" }; } MENU.set(m); render(); } return; }
@@ -7431,6 +7492,7 @@ document.addEventListener("click", async ev => {
 document.addEventListener("input", ev => {
   if (ev.target.id === "dNote") { DY.set(state.day || dayKey(Date.now()), { note: ev.target.value }); return; }
   if (ev.target.dataset.medf && state.menuEd) { state.menuEd.p[ev.target.dataset.medf] = ev.target.value; return; }
+  if (ev.target.dataset.mrate) { menuRateSet(ev.target); return; }
   if (ev.target.dataset.msw) { const [i, x] = ev.target.dataset.msw.split(":"), prev = MENU.get()?.days[+i]?.meals[x]?.sw; menuEdit(+i, x, p => { p.sw = ev.target.value.slice(0, 80); }); menuToDiary(+i, x, prev); return; }
   if (ev.target.dataset.fmeal) { const k = state.day || dayKey(Date.now()); DY.set(k, { meals: { ...(DY.get(k).meals || {}), [ev.target.dataset.fmeal]: ev.target.value.slice(0, 200) } }); const p = $(".fprompt"); if (p) p.textContent = foodPrompt(k); return; }
   if (ev.target.dataset.fqx) { state.foodX = { ...(state.foodX || {}), [ev.target.dataset.fqx]: ev.target.value }; const p = $(".fprompt"); if (p) p.textContent = foodPrompt(state.day || dayKey(Date.now())); return; }
@@ -7553,6 +7615,15 @@ document.addEventListener("input", ev => {
   g.test[k] = ev.target.value; const b = document.querySelector('[data-act="gp-next"]'); if (b) b.disabled = !gpLevels(g);
   const lv = ev.target.parentElement.querySelector(".gplv"); if (lv) lv.innerHTML = g.test[k] !== "" && +g.test[k] >= 0 ? LV(GP_TEST[k](g.test[k])) : "";
 });
+/* USU-013: la barra sin valor cuenta también con un toque sin arrastrar, o con Espacio / Intro */
+document.addEventListener("pointerdown", ev => {
+  const i = ev.target.closest?.("input[data-mrate]"); if (!i || !i.closest(".hrate.unset")) return;
+  i.addEventListener("pointerup", () => { if (i.closest(".hrate.unset")) menuRateSet(i); }, { once: true });
+});
+document.addEventListener("keydown", ev => {
+  const i = ev.target.closest?.("input[data-mrate]"); if (!i || !i.closest(".hrate.unset") || (ev.key !== " " && ev.key !== "Enter")) return;
+  ev.preventDefault(); menuRateSet(i);
+});
 /* ---------- Traducciones (clave = texto en castellano) ---------- */
 /* I18N:start — generado por scripts/i18n.mjs a partir de i18n/*.po: no editar a mano */
 const I18N = {
@@ -7590,11 +7661,13 @@ const I18N = {
     "¿Qué buscas?": "Què busques?",
     "¿Qué ceno?": "Què sopo?",
     "¿Qué comiste en su lugar?": "Què vas menjar en lloc seu?",
+    "¿Qué comiste en su lugar? (opcional)": "Què vas menjar en lloc seu? (opcional)",
     "¿Qué como?": "Què menjo?",
     "¿Qué material tienes?": "Quin material tens?",
     "¿Qué me recomiendas para desayunar?": "Què em recomanes per esmorzar?",
     "¿Qué puedo cenar para equilibrar el día?": "Què puc sopar per equilibrar el dia?",
     "¿Qué quieres conseguir? Cuanto más concreto, mejor": "Què vols aconseguir? Com més concret, millor",
+    "¿Qué tal lo que comiste?": "Com era el que vas menjar?",
     "¿Quitar \"{x}\" de la sesión?": "Vols treure \"{x}\" de la sessió?",
     "¿Quitar «{p}»? La comida queda vacía.": "Vols treure «{p}»? L'àpat queda buit.",
     "¿Quitar la regla que empieza este día?": "Vols treure la regla que comença aquest dia?",
@@ -7629,6 +7702,7 @@ const I18N = {
     "{n} de {m} seleccionadas": "{n} de {m} seleccionades",
     "{n} de {m} seleccionadas · sin tus sesiones ni registros.": "{n} de {m} seleccionades · sense les teves sessions ni registres.",
     "{n} de {n} series": "{n} de {n} sèries",
+    "{n} de 12, {c}": "{n} de 12, {c}",
     "{n} ejercicio\u0004{n} ejercicios": ["{n} exercici","{n} exercicis"],
     "{n} ejercicio": "{n} exercici",
     "{n} ejercicios · ≈ {m} min": "{n} exercicis · ≈ {m} min",
@@ -7750,6 +7824,7 @@ const I18N = {
     "Alimentación: {x}": "Alimentació: {x}",
     "Alternativas": "Alternatives",
     "Altura (cm)": "Alçada (cm)",
+    "amarillo": "groc",
     "analisis": "analisi",
     "Análisis guardado": "Anàlisi desada",
     "Análisis guardado: se tendrá en cuenta en el próximo menú": "Anàlisi desada: es tindrà en compte al proper menú",
@@ -7792,6 +7867,7 @@ const I18N = {
     "Añadir el plan de progresión": "Afegir el pla de progressió",
     "Añadir fase": "Afegeix fase",
     "Añadir perfil": "Afegir perfil",
+    "Añadir qué": "Afegir què",
     "Añadir rutina": "Afegir rutina",
     "Añadir rutina a la variante {v}": "Afegir rutina a la variant {v}",
     "Añadir rutina para todas las semanas": "Afegir rutina per a totes les setmanes",
@@ -8471,6 +8547,7 @@ const I18N = {
     "Incluye un plan, que sustituirá al actual.": "Inclou un pla, que substituirà l'actual.",
     "Incluye: {x}.": "Inclou: {x}.",
     "Indicaciones copiadas": "Indicacions copiades",
+    "Índice saludable": "Índex saludable",
     "Informar de un problema": "Informar d'un problema",
     "Ingredientes": "Ingredients",
     "Ingredientes (uno por línea)": "Ingredients (un per línia)",
@@ -8507,6 +8584,7 @@ const I18N = {
     "L": "Dl",
     "L,M,X,J,V,S,D": "Dl,Dt,Dc,Dj,Dv,Ds,Dg",
     "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio.": "La còpia, a Nostr i en arxiu, porta ara també els ajustos (material, catàleg, temps, progressió, tema, idioma…) i l'historial de pujades d'exercici.",
+    "la del plato": "la del plat",
     "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca.": "La llista de la compra segueix el menú: en canviar plats o ingredients s'hi afegeix el que és nou i es treu el que ja no fa servir cap plat. El que afegeixes a mà i el que ja has comprat no es treu mai.",
     "La lista está vacía.": "La llista és buida.",
     "La más larga": "La més llarga",
@@ -8623,6 +8701,7 @@ const I18N = {
     "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande.": "Menú: el dejuni es marca en verd o vermell com els plats, i s'obre al dia que tens triat al Diari. A l'editor de rutines, la fletxa que desplega sèries i descansos és més gran.",
     "Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo.": "Menú: els menús anteriors es guarden amb el que vas marcar (menjat, no, canviat i per què, i el dejuni). Van a la còpia de seguretat (fitxer i Nostr) i a «Analitzar amb IA externa», per veure com et va amb el temps.",
     "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados.": "Menú: pestanyes com a la resta de l'app i botons de compartir i exportar ordenats; textos en català i anglès revisats.",
+    "Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA.": "Menú: si menges una altra cosa (⇄), valora-ho amb una barra de 0 a 12, amb el seu color (la mateixa escala que Kiroku): proteïna i verd, amunt; fregit, dolç o embotit, avall. Escriure què vas menjar passa a ser opcional. Si el menú porta l'índex de cada plat, surt a la targeta i ✓ el pren; la valoració va a l'historial, a la còpia i a l'anàlisi amb IA.",
     "Merienda": "Berenar",
     "Mes anterior": "Mes anterior",
     "Mes siguiente": "Mes següent",
@@ -8671,6 +8750,7 @@ const I18N = {
     "nada en especial": "res en especial",
     "Nada marcado = solo suelo.": "Res marcat = només terra.",
     "Nada que añadir": "Res a afegir",
+    "naranja": "taronja",
     "Necesitas una cuenta de GitHub (gratis).": "Necessites un compte de GitHub (gratuït).",
     "Neutro": "Neutre",
     "ninguna": "cap",
@@ -8985,6 +9065,7 @@ const I18N = {
     "Propuesta de la IA": "Proposta de la IA",
     "Propuestas aceptadas": "Propostes acceptades",
     "Protector": "Protector",
+    "Proteína y verde, arriba; frito, dulce o embutido, abajo.": "Proteïna i verd, amunt; fregit, dolç o embotit, avall.",
     "Próxima ovulación aprox.: {d}": "Propera ovulació aprox.: {d}",
     "Próxima regla: {d} (± {n} d) · en {m} días": "Propera regla: {d} (± {n} d) · d'aquí a {m} dies",
     "Próximas fechas": "Properes dates",
@@ -9088,6 +9169,7 @@ const I18N = {
     "RIR sin contestar: si al acabar el descanso no has marcado cuántas te quedaban (o cuánto más habrías aguantado, en las series por tiempo), cuenta como 0. Con «×» la serie se queda sin valor.": "RIR sense respondre: si en acabar el descans no has marcat quantes te'n quedaven (o quant més hauries aguantat, a les sèries per temps), compta com a 0. Amb «×» la sèrie es queda sense valor.",
     "RIR también en series por tiempo: cuánto más habrías aguantado (0, 5, 10, 15+ s).": "RIR també en sèries per temps: quant més hauries aguantat (0, 5, 10, 15+ s).",
     "Rodilla": "Genoll",
+    "rojo": "vermell",
     "roto": "trencat",
     "Roto": "Trencat",
     "Rueda abdominal": "Roda abdominal",
@@ -9253,6 +9335,10 @@ const I18N = {
     "Sin sesiones en las últimas 4 semanas.": "Sense sessions en les últimes 4 setmanes.",
     "Sin suplementos": "Sense suplements",
     "Sin tiempo": "Sense temps",
+    "Sin valoración: el plato no la trae.": "Sense valoració: el plat no en porta.",
+    "Sin valoración.": "Sense valoració.",
+    "Sin valorar": "Sense valorar",
+    "Sin valorar: mueve la barra o tócala.": "Sense valorar: mou la barra o toca-la.",
     "Sin variante": "Sense variant",
     "Sin: {x}": "Sense: {x}",
     "Síntomas": "Símptomes",
@@ -9431,6 +9517,8 @@ const I18N = {
     "Vacía: añade o arrastra aquí ejercicios.": "Buida: afegeix o arrossega aquí exercicis.",
     "Vacío": "Buit",
     "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia.": "Valora si la finestra de dejuni encaixa amb els meus horaris i entrenaments segons el que va passar, i proposa ajustos (moure-la, ampliar-la, diferent els dies d'entrenament). Si el vaig trencar sovint per gana o per no trobar-me bé, proposa una finestra més àmplia.",
+    "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo.": "Valoració 0–12 (índex saludable): 10–12 cada dia, 8–9 habitual, 5–7 normal, 3–4 de tant en tant, 0–2 caprici. Proteïna i verd, amunt; fregit, dolç o embotit, avall.",
+    "Valoración:": "Valoració:",
     "Valores típicos (mediana) de las últimas 4 semanas: un día suelto a otra hora no los desvía.": "Valors típics (mediana) de les últimes 4 setmanes: un dia solt a una altra hora no els desvia.",
     "Variación entre ciclos": "Variació entre cicles",
     "Variante": "Variant",
@@ -9467,6 +9555,8 @@ const I18N = {
     "Ver notas": "Veure notes",
     "Ver propuesta": "Veure la proposta",
     "Ver versiones": "Veure versions",
+    "verde": "verd",
+    "verde claro": "verd clar",
     "Verla en njump.me": "Veure-la a njump.me",
     "versión": "versió",
     "Versión {v}": "Versió {v}",
@@ -9540,11 +9630,13 @@ const I18N = {
     "¿Qué buscas?": "What are you after?",
     "¿Qué ceno?": "What's for dinner?",
     "¿Qué comiste en su lugar?": "What did you eat instead?",
+    "¿Qué comiste en su lugar? (opcional)": "What did you eat instead? (optional)",
     "¿Qué como?": "What should I eat?",
     "¿Qué material tienes?": "What equipment do you have?",
     "¿Qué me recomiendas para desayunar?": "What do you recommend for breakfast?",
     "¿Qué puedo cenar para equilibrar el día?": "What can I have for dinner to balance the day?",
     "¿Qué quieres conseguir? Cuanto más concreto, mejor": "What do you want to achieve? The more specific, the better",
+    "¿Qué tal lo que comiste?": "How was what you ate?",
     "¿Quitar \"{x}\" de la sesión?": "Remove \"{x}\" from the session?",
     "¿Quitar «{p}»? La comida queda vacía.": "Remove “{p}”? The meal is left empty.",
     "¿Quitar la regla que empieza este día?": "Remove the period that starts on this day?",
@@ -9579,6 +9671,7 @@ const I18N = {
     "{n} de {m} seleccionadas": "{n} of {m} selected",
     "{n} de {m} seleccionadas · sin tus sesiones ni registros.": "{n} of {m} selected · without your sessions or logs.",
     "{n} de {n} series": "{n} of {n} sets",
+    "{n} de 12, {c}": "{n} of 12, {c}",
     "{n} ejercicio\u0004{n} ejercicios": ["{n} exercise","{n} exercises"],
     "{n} ejercicio": "{n} exercise",
     "{n} ejercicios · ≈ {m} min": "{n} exercises · ≈ {m} min",
@@ -9700,6 +9793,7 @@ const I18N = {
     "Alimentación: {x}": "Diet: {x}",
     "Alternativas": "Alternatives",
     "Altura (cm)": "Height (cm)",
+    "amarillo": "yellow",
     "analisis": "analysis",
     "Análisis guardado": "Analysis saved",
     "Análisis guardado: se tendrá en cuenta en el próximo menú": "Analysis saved: it will be taken into account in the next menu",
@@ -9742,6 +9836,7 @@ const I18N = {
     "Añadir el plan de progresión": "Add the progression plan",
     "Añadir fase": "Add phase",
     "Añadir perfil": "Add profile",
+    "Añadir qué": "Add what",
     "Añadir rutina": "Add routine",
     "Añadir rutina a la variante {v}": "Add routine to variant {v}",
     "Añadir rutina para todas las semanas": "Add routine for every week",
@@ -10421,6 +10516,7 @@ const I18N = {
     "Incluye un plan, que sustituirá al actual.": "Includes a plan, which will replace the current one.",
     "Incluye: {x}.": "Includes: {x}.",
     "Indicaciones copiadas": "Instructions copied",
+    "Índice saludable": "Health score",
     "Informar de un problema": "Report a problem",
     "Ingredientes": "Ingredients",
     "Ingredientes (uno por línea)": "Ingredients (one per line)",
@@ -10457,6 +10553,7 @@ const I18N = {
     "L": "M",
     "L,M,X,J,V,S,D": "M,T,W,T,F,S,S",
     "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio.": "The backup, on Nostr and as a file, now also carries your settings (equipment, catalogue, timers, progression, theme, language…) and the history of exercise move-ups.",
+    "la del plato": "the dish's",
     "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca.": "The shopping list follows the menu: when you change dishes or ingredients, new items are added and those no dish uses any more are removed. What you add by hand and what you've already bought are never removed.",
     "La lista está vacía.": "The list is empty.",
     "La más larga": "Longest",
@@ -10573,6 +10670,7 @@ const I18N = {
     "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande.": "Menu: fasting is marked green or red like dishes, and the menu opens on the day selected in the Diary. In the routine editor, the arrow that shows sets and rests is bigger.",
     "Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo.": "Menu: previous menus are kept with what you marked (eaten, not eaten, swapped and why, and fasting). They go into backups (file and Nostr) and into “Analyse with external AI”, so you can see how it goes over time.",
     "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados.": "Menu: tabs like the rest of the app and tidier share and export buttons; Catalan and English texts reviewed.",
+    "Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA.": "Menu: when you eat something else (⇄), rate it on a 0–12 slider with its colour (the same scale as Kiroku): protein and greens, up; fried, sweet or cured meats, down. Writing what you ate is now optional. If the menu brings each dish's score, it shows on the card and ✓ takes it; the score goes to the menu history, the backup and the AI analysis.",
     "Merienda": "Snack",
     "Mes anterior": "Previous month",
     "Mes siguiente": "Next month",
@@ -10621,6 +10719,7 @@ const I18N = {
     "nada en especial": "nothing in particular",
     "Nada marcado = solo suelo.": "Nothing ticked = floor only.",
     "Nada que añadir": "Nothing to add",
+    "naranja": "orange",
     "Necesitas una cuenta de GitHub (gratis).": "You need a (free) GitHub account.",
     "Neutro": "Neutral",
     "ninguna": "none",
@@ -10935,6 +11034,7 @@ const I18N = {
     "Propuesta de la IA": "AI proposal",
     "Propuestas aceptadas": "Suggestions accepted",
     "Protector": "Night",
+    "Proteína y verde, arriba; frito, dulce o embutido, abajo.": "Protein and greens, up; fried, sweet or cured meats, down.",
     "Próxima ovulación aprox.: {d}": "Next approx. ovulation: {d}",
     "Próxima regla: {d} (± {n} d) · en {m} días": "Next period: {d} (± {n} d) · in {m} days",
     "Próximas fechas": "Upcoming dates",
@@ -11038,6 +11138,7 @@ const I18N = {
     "RIR sin contestar: si al acabar el descanso no has marcado cuántas te quedaban (o cuánto más habrías aguantado, en las series por tiempo), cuenta como 0. Con «×» la serie se queda sin valor.": "Unanswered RIR: if you haven't marked how many you had left when the rest ends (or how much longer you could have held, in timed sets), it counts as 0. With “×” the set stays without a value.",
     "RIR también en series por tiempo: cuánto más habrías aguantado (0, 5, 10, 15+ s).": "RIR for timed sets too: how much longer you could have held (0, 5, 10, 15+ s).",
     "Rodilla": "Knee",
+    "rojo": "red",
     "roto": "broken",
     "Roto": "Broken",
     "Rueda abdominal": "Ab wheel",
@@ -11203,6 +11304,10 @@ const I18N = {
     "Sin sesiones en las últimas 4 semanas.": "No sessions in the last 4 weeks.",
     "Sin suplementos": "No supplements",
     "Sin tiempo": "No time",
+    "Sin valoración: el plato no la trae.": "No score: the dish doesn't have one.",
+    "Sin valoración.": "No score.",
+    "Sin valorar": "Not scored",
+    "Sin valorar: mueve la barra o tócala.": "Not scored: move or tap the slider.",
     "Sin variante": "No variant",
     "Sin: {x}": "Without: {x}",
     "Síntomas": "Symptoms",
@@ -11381,6 +11486,8 @@ const I18N = {
     "Vacía: añade o arrastra aquí ejercicios.": "Empty: add or drag exercises here.",
     "Vacío": "Empty",
     "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia.": "Assess whether the fasting window fits my schedule and workouts based on what happened, and suggest adjustments (move it, widen it, different on training days). If I often broke it from hunger or feeling unwell, suggest a wider window.",
+    "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo.": "Score 0–12 (health score): 10–12 daily, 8–9 regular, 5–7 normal, 3–4 now and then, 0–2 treat. Protein and greens, up; fried, sweet or cured meats, down.",
+    "Valoración:": "Score:",
     "Valores típicos (mediana) de las últimas 4 semanas: un día suelto a otra hora no los desvía.": "Typical values (median) over the last 4 weeks: a one-off day at another time doesn't skew them.",
     "Variación entre ciclos": "Variation between cycles",
     "Variante": "Variant",
@@ -11417,6 +11524,8 @@ const I18N = {
     "Ver notas": "See notes",
     "Ver propuesta": "See the plan",
     "Ver versiones": "See versions",
+    "verde": "green",
+    "verde claro": "light green",
     "Verla en njump.me": "See it on njump.me",
     "versión": "version",
     "Versión {v}": "Version {v}",

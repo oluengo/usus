@@ -5,10 +5,20 @@
    Comidas del día. «Analizar la semana» prepara otra pregunta con ese seguimiento; su línea «PARA EL PRÓXIMO MENÚ»
    se guarda (wk.menuNext) y entra en el siguiente menú. Lista de la compra con casillas.
    3.12.0: 1, 2 o 4 semanas (wk.menuCfg.weeks); days tiene 7 × semanas y cada lista de la compra lleva w (0 despensa, 1… semana).
-   wk.menu = { start, people, days: [{ date, train, meals: { b|l|s|d: { name, time, ing[], steps[], st, sw, why } } }],
+   USU-013: cada plato puede traer health (0–12, índice saludable de Kiroku, KIR-070) y su seguimiento guarda rate
+   (0–12): con ✓, el health del plato; con ⇄, lo que se valora en la barra; con ✗, nada.
+   wk.menu = { start, people, days: [{ date, train, meals: { b|l|s|d: { name, time, ing[], steps[], health, st, sw, why, rate } } }],
                shop: [{ g, items: [{ t, done }] }], tips[], an } · wk.menuCfg = { people, time, budget }. Por perfil. */
 const MENU_MEALS = FOOD_MEALS.filter(([k]) => k !== "x");
 const MENU_WHY = [["tiempo", N_("Sin tiempo")], ["apetecia", N_("No me apetecía")], ["faltaba", N_("Faltaba un ingrediente")], ["fuera", N_("Comí fuera")], ["hambre", N_("Sin hambre")], ["otro", N_("Otro motivo")]];
+/* Índice saludable 0–12 (USU-013, como Kiroku): colores 0–2 rojo · 3–4 naranja · 5–7 amarillo · 8–9 verde claro · 10–12 verde */
+const H_BANDS = [N_("rojo"), N_("naranja"), N_("amarillo"), N_("verde claro"), N_("verde")];
+const hBand = n => n >= 10 ? 4 : n >= 8 ? 3 : n >= 5 ? 2 : n >= 3 ? 1 : 0;
+const hVal = v => { const n = Math.round(+v); return v !== null && v !== "" && v !== undefined && Number.isFinite(n) && n >= 0 && n <= 12 ? n : null; };
+const hText = n => T("{n} de 12, {c}", { n, c: T(H_BANDS[hBand(n)]) });
+const hBadge = (n, cls = "") => n == null ? "" : `<span class="hb hc${hBand(n)}${cls ? " " + cls : ""}" role="img" aria-label="${T("Índice saludable")}: ${hText(n)}" title="${T("Índice saludable")}: ${hText(n)}">${n}</span>`;
+const H_SCALE = () => T("Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo.");
+const hLine = p => p.rate != null && p.st !== "no" ? ` · ${p.rate}/12` : "";
 const MENU_TIME = ["15", "20", "30", "45"], MENU_WEEKS = [1, 2, 4], MENU_BUD = [["ajustado", N_("Ajustado")], ["normal", N_("Normal")], ["libre", N_("Sin límite")]];
 const MENU = {
   get: () => { const m = LS.get("wk.menu", null); return m && Array.isArray(m.days) ? m : null; },
@@ -32,10 +42,10 @@ function menuAiLines(inK, X) {
   const st = { ok: "✓", no: "✗", sw: "⇄" }, why = k => k ? foodLab(MENU_WHY, k).toLowerCase() : "", L = [];
   all.forEach(m => m.days.filter(d => inK(d.date)).forEach(d => {
     MENU_MEALS.forEach(([x, n]) => { const p = d.meals?.[x]; if (!p?.name || !p.st) return;
-      L.push(`${d.date} · ${T(n)}: ${p.name} → ${st[p.st]}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); });
+      L.push(`${d.date} · ${T(n)}: ${p.name} → ${st[p.st]}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${hLine(p)}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); });
     if (d.fast && d.fst) L.push(`${d.date} · ${X.fast} ${d.win ? `${d.win.from}–${d.win.to}` : ""}: ${d.fst === "ok" ? "✓" : `✗${d.fat ? ` ${d.fat}` : ""}${d.fwhy ? ` · ${foodLab(FAST_WHY, d.fwhy).toLowerCase()}` : ""}`}`);
   }));
-  return L.length ? [`## ${X.menus}`, ...L.sort(), ""] : [];
+  return L.length ? [`## ${X.menus}`, H_SCALE(), ...L.sort(), ""] : [];
 }
 const menuWeek = () => dayKey(addDays(weekStart(Date.now()), 7 * (state.menuWk || 0)));
 /* 1, 2 o 4 semanas (3.12.0): days tiene 7 × semanas; la compra va por listas (w: 0 despensa, 1… cada semana) */
@@ -118,7 +128,7 @@ function menuParse(text) {
     const d = (i < L ? j.days[i] : j.days[i % Pd]) || {}, m = d.meals || {};
     const hm = v => /^\d{1,2}:\d{2}$/.test(String(v || "")) ? String(v).padStart(5, "0") : null, win = d.window && hm(d.window.from) && hm(d.window.to) ? { from: hm(d.window.from), to: hm(d.window.to) } : null;
     return { date: dayKey(addDays(keyTime(start), i)), train: !!d.train, fast: !!d.fast && !!win, win: d.fast ? win : null,
-      meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = m[x] || {}; return [x, { name: str(p.name, 60), at: hm(p.at), time: Math.max(0, Math.min(240, Math.round(+p.time || 0))) || null, ing: arr(p.ingredients || p.ing, 30), steps: arr(p.steps, 8) }]; })) };
+      meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = m[x] || {}; return [x, { name: str(p.name, 60), at: hm(p.at), time: Math.max(0, Math.min(240, Math.round(+p.time || 0))) || null, ing: arr(p.ingredients || p.ing, 30), steps: arr(p.steps, 8), ...(hVal(p.health) != null ? { health: hVal(p.health) } : {}) }]; })) };
   });
   if (!days.some(d => MENU_MEALS.some(([x]) => d.meals[x].name))) return null;
   let shop = (Array.isArray(j.shopping) ? j.shopping : []).map(g => { const w = Number.isInteger(+g?.week) && +g.week >= 0 && +g.week <= W ? +g.week : 1;
@@ -156,7 +166,7 @@ function menuEdit(i, x, f) { const m = MENU.get(); if (!m?.days[i]) return null;
    está ocupado, se intercambian), «Duplicar en…» y «Quitar». La hora es del hueco si cambia de comida (desayuno → cena);
    si es la misma comida en otro día, va con el plato. */
 const MENU_EMPTY = () => ({ name: "", at: null, time: null, ing: [], steps: [] });
-const menuDish = p => ({ name: p.name, time: p.time ?? null, ing: [...(p.ing || [])], steps: [...(p.steps || [])] });   // el plato, sin hora ni seguimiento
+const menuDish = p => ({ name: p.name, time: p.time ?? null, ing: [...(p.ing || [])], steps: [...(p.steps || [])], ...(hVal(p.health) != null ? { health: p.health } : {}) });   // el plato, sin hora ni seguimiento
 function menuEdOpen(i, x) {
   const m = MENU.get(), p = m?.days[i]?.meals[x]; if (!p) return;
   const nx = MENU_MEALS.map(([y]) => y).find(y => y !== x) || x;
@@ -165,7 +175,8 @@ function menuEdOpen(i, x) {
 const menuEdClean = e => ({ name: String(e.name || "").trim().slice(0, 60), at: /^\d{2}:\d{2}$/.test(e.at) ? e.at : null, time: Math.max(0, Math.min(240, Math.round(+e.time || 0))) || null, ing: unlines(e.ing), steps: unlines(e.steps).slice(0, 8) });
 function menuEdApply(m) {   // el borrador, en su hueco (sin tocar el seguimiento)
   const e = state.menuEd, p = m.days[e.i].meals[e.x], c = menuEdClean(e.p);
-  Object.assign(p, c); if (!c.name) { delete p.st; delete p.sw; delete p.why; }
+  if (lines(p.ing) !== lines(c.ing)) delete p.health;   // USU-013: con otros ingredientes, el índice ya no vale
+  Object.assign(p, c); if (!c.name) { delete p.st; delete p.sw; delete p.why; delete p.rate; delete p.health; }
 }
 function menuEdSave() {
   const m = MENU.get(), e = state.menuEd; if (!m?.days[e.i]) { state.menuEd = null; render(); return; }
@@ -265,13 +276,13 @@ function menuAnalysisPrompt(w = menuWkSel()) {
   let ok = 0, no = 0, sw = 0, tot = 0;
   const L = []; m.days.forEach(d => MENU_MEALS.forEach(([x, n]) => { const p = d.meals[x]; if (!p.name) return; tot++;
     if (p.st === "ok") ok++; else if (p.st === "no") no++; else if (p.st === "sw") sw++;
-    L.push(`- ${wdName(d.date)} · ${T(n)}: ${p.name} → ${p.st ? st[p.st] : T("sin marcar")}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); }));
+    L.push(`- ${wdName(d.date)} · ${T(n)}: ${p.name} → ${p.st ? st[p.st] : T("sin marcar")}${p.st === "sw" && p.sw ? ` ${p.sw}` : ""}${hLine(p)}${p.why && p.st !== "ok" ? ` · ${why(p.why)}` : ""}`); }));
   const trained = [...new Set(state.sessions.filter(s => s.start >= keyTime(m.start) && s.start < addDays(keyTime(m.start), 7)).map(s => wdName(dayKey(s.start))))];
   return [T("Eres un asistente de cocina saludable. Analiza cómo he seguido el menú de esta semana y dime qué cambiar para la siguiente. Responde breve y concreto."), "",
     ...(W > 1 ? [T("Semana {n} de {t} del menú, {r}.", { n: w + 1, t: W, r: menuSpan(m.start, 7) }), ""] : []),
     T("MIS DATOS"), `- ${[P.diet && T("Tipo de alimentación: {x}", { x: foodLower(P.diet) }), T("Intolerancias: {x}", { x: P.al ? P.al.toLowerCase() : T("ninguna") }), P.no && T("No me gusta: {x}", { x: P.no }), P.goals && T("Objetivos: {x}", { x: P.goals.toLowerCase() })].filter(Boolean).join(" · ")}`,
     `- ${T("Días que entrené: {x}", { x: trained.join(", ") || T("ninguno") })}`, "",
-    T("CÓMO FUE (plato planificado → lo que pasó · motivo)"), ...L, "",
+    T("CÓMO FUE (plato planificado → lo que pasó · motivo)"), H_SCALE(), ...L, "",
     T("Resumen: {a} de {t} platos como estaban, {b} cambiados, {c} sin comer.", { a: ok, t: tot, b: sw, c: no }), "",
     ...(m.days.some(d => d.fast) ? [T("AYUNO"), ...m.days.filter(d => d.fast).map(d => `- ${wdName(d.date)} (${d.win.from}–${d.win.to}): ${d.fst === "ok" ? "✓ " + T("cumplido") : d.fst === "no" ? `✗ ${T("roto")}${d.fat ? " " + T("a las {h}", { h: d.fat }) : ""}${d.fwhy ? ` · ${foodLab(FAST_WHY, d.fwhy).toLowerCase()}` : ""}` : T("sin marcar")}`), ""] : []),
     T("POR FAVOR"), `1. ${T("Qué ha ido bien (2–3 puntos).")}`, `2. ${T("Patrones en lo que no se siguió y su causa probable según mis motivos.")}`,
@@ -296,6 +307,26 @@ const menuShopName = (m, sw) => sw === null ? "" : sw === 0 ? T("Despensa") : T(
 const menuShopText = (m, sw = menuShopSel(m)) => (sw === null ? "" : `${menuShopName(m, sw)}\n\n`) + menuShopOf(m, sw).map(g => `${g.g}\n${g.items.map(x => `${x.done ? "☑" : "☐"} ${x.t}`).join("\n")}`).join("\n\n");
 
 /* La fila del Diario */
+/* USU-013: barra 0–12 de lo que se comió en lugar del plato. Sin valor hasta moverla (o tocarla, o flechas / Espacio). */
+function menuRateUI(id, v) {
+  const set = v != null, sid = id.replace(":", "_");
+  return `<div class="hrate${set ? "" : " unset"}" data-hrate="${id}">
+    <div class="hhead"><label for="hr_${sid}">${T("¿Qué tal lo que comiste?")}</label>${set ? hBadge(v) : `<span class="hb hnone" aria-hidden="true">—</span>`}${set ? `<button class="hclear" data-mrateclr="${id}">${T("Quitar")}</button>` : ""}</div>
+    <div class="hrange"><div class="htrack"></div><input type="range" id="hr_${sid}" data-mrate="${id}" min="0" max="12" step="1" value="${set ? v : 6}" aria-valuetext="${set ? hText(v) : T("Sin valorar")}" aria-describedby="hh_${sid}"></div>
+    <div class="hticks" aria-hidden="true">${[0, 3, 5, 8, 10, 12].map(n => `<span style="--v:${n}">${n}</span>`).join("")}</div>
+    ${set ? "" : `<p class="hunset">${T("Sin valorar: mueve la barra o tócala.")}</p>`}
+    <p class="hhelp" id="hh_${sid}">${T("Proteína y verde, arriba; frito, dulce o embutido, abajo.")}</p></div>`;
+}
+/* Guarda la valoración y pone al día la barra sin repintar (para no cortar el arrastre) */
+function menuRateSet(inp) {
+  const [i, x] = inp.dataset.mrate.split(":"), n = hVal(inp.value); if (n == null) return;
+  menuEdit(+i, x, p => { p.rate = n; });
+  const box = inp.closest(".hrate"); if (!box) return;
+  box.classList.remove("unset"); box.querySelector(".hunset")?.remove();
+  const head = box.querySelector(".hhead"); head.querySelector(".hb").outerHTML = hBadge(n);
+  if (!head.querySelector(".hclear")) head.insertAdjacentHTML("beforeend", `<button class="hclear" data-mrateclr="${inp.dataset.mrate}">${T("Quitar")}</button>`);
+  inp.setAttribute("aria-valuetext", hText(n));
+}
 function menuRow(k) {
   const m = MENU.get(), i = menuDayOf(k), d = i >= 0 ? m.days[i] : null;
   const sub = d ? MENU_MEALS.filter(([x]) => d.meals[x].name).map(([x]) => `${d.meals[x].st === "ok" ? "✓ " : d.meals[x].st === "no" ? "✗ " : d.meals[x].st === "sw" ? "⇄ " : ""}${esc(d.meals[x].name)}`).join(" · ").slice(0, 90) || T("Sin platos este día")
@@ -346,9 +377,10 @@ function menuSheet(k) {
     const why = `<div class="chips fchips mwhy">${MENU_WHY.map(([w, l]) => `<button data-mwhy="${id}:${w}" class="${p.why === w ? "on" : ""}" aria-pressed="${p.why === w}">${T(l)}</button>`).join("")}</div>`;
     return `<div class="panel mmeal${p.st ? " st-" + p.st : ""}">
       <div class="row" style="justify-content:space-between"><span class="mlab">${T(n)}${p.at ? ` · ${p.at}` : ""}</span>${p.time ? `<span class="muted" style="font-size:.8rem">${p.time} min</span>` : ""}</div>
-      <div class="mnrow"><span class="mname">${esc(p.name)}</span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
+      <div class="mnrow"><span class="mname">${hBadge(hVal(p.health))}<span>${esc(p.name)}</span></span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
       <div class="mst" role="group" aria-label="${T("¿Cómo fue?")}">${[["ok", "✓ " + T("Comido")], ["no", "✗ " + T("No")], ["sw", "⇄ " + T("Cambiado")]].map(([s, l]) => `<button data-mst="${id}:${s}" class="${p.st === s ? "on" : ""}" aria-pressed="${p.st === s}">${l}</button>`).join("")}</div>
-      ${p.st === "sw" ? `<input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar?")}" maxlength="80" style="margin-top:8px">` : ""}
+      ${p.st === "ok" ? `<p class="mval">${hVal(p.rate) != null ? `${T("Valoración:")} ${hBadge(p.rate)} <span>${T("la del plato")}</span>` : T("Sin valoración: el plato no la trae.")}</p>` : p.st === "no" ? `<p class="mval">${T("Sin valoración.")}</p>` : ""}
+      ${p.st === "sw" ? menuRateUI(id, hVal(p.rate)) + `<details class="mwhat"${p.sw ? " open" : ""}><summary>${T("Añadir qué")}</summary><input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar? (opcional)")}" aria-label="${T("¿Qué comiste en su lugar?")}" maxlength="80"></details>` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
       ${p.ing.length || p.steps.length ? `<details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
         ${p.ing.length ? `<p class="flab">${T("Ingredientes")}</p><ul class="mrec">${p.ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -433,7 +465,7 @@ function menuShopExport(kind) {
    semana ya pasada se trae a esta semana. */
 function menuExportObj(m) {
   return { app: "usus", kind: "menu", version: 1, start: m.start, ...(menuW(m) > 1 ? { weeks: menuW(m) } : {}), people: m.people,
-    days: m.days.map(d => ({ date: d.date, train: d.train, fast: !!d.fast, window: d.fast ? d.win : null, meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = d.meals[x]; return [x, { name: p.name, at: p.at || null, time: p.time, ingredients: p.ing, steps: p.steps }]; })) })),
+    days: m.days.map(d => ({ date: d.date, train: d.train, fast: !!d.fast, window: d.fast ? d.win : null, meals: Object.fromEntries(MENU_MEALS.map(([x]) => { const p = d.meals[x]; return [x, { name: p.name, at: p.at || null, time: p.time, ingredients: p.ing, steps: p.steps, ...(hVal(p.health) != null ? { health: p.health } : {}) }]; })) })),
     shopping: m.shop.map(g => ({ ...(g.w !== undefined ? { week: g.w } : {}), group: g.g, items: g.items.map(i => i.t) })), tips: m.tips };
 }
 const menuSpan = (start, n) => { const f = d => new Date(d).toLocaleDateString(LOC(), { day: "numeric", month: "long" }); return T("del {a} al {b}", { a: f(keyTime(start)), b: f(addDays(keyTime(start), n - 1)) }); };

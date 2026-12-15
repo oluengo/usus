@@ -2,6 +2,10 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.16.0] — 2026-12-15
+
+- Menu: when you eat something else (⇄), rate it on a 0–12 slider with its colour (the same scale as Kiroku): protein and greens, up; fried, sweet or cured meats, down. Writing what you ate is now optional. If the menu brings each dish's score, it shows on the card and ✓ takes it; the score goes to the menu history, the backup and the AI analysis.
+
 ## [3.15.0] — 2026-12-07
 
 - Menu, easier to edit: Training and Fasting switch on or off with one tap in each day's header, and the fasting window is changed right there. In each meal, “✎ Edit” opens its card (dish, time, minutes, ingredients and steps) with “Move to…”, “Duplicate to…” and “Remove”.

@@ -13,6 +13,10 @@ async function setDish(page, id, name, ing) {
   if (ing !== undefined) await page.fill("#medIng", ing);
   await page.locator('[data-act="med-save"]').click();
 }
+/* USU-013: lo que se comió en su lugar va plegado en «Añadir qué» */
+async function swText(page, id, t) {
+  await page.locator(`.mmeal:has([data-msw="${id}"]) details.mwhat > summary`).click(); await page.fill(`[data-msw="${id}"]`, t);
+}
 function aiMenu() {
   const m = monday(), days = Array.from({ length: 7 }, (_, i) => { const d = new Date(m); d.setDate(m.getDate() + i);
     return { date: key(d), train: i % 2 === 0, meals: { b: { name: "Avena con fruta " + i, time: 5, ingredients: ["40 g avena", "1 plátano"], steps: ["Mezcla", "Sirve"] },
@@ -36,7 +40,7 @@ test("menú: crear con la IA, seguir la semana, compra y análisis", async ({ pa
   await expect(page.locator(`[data-mday="${today}"]`)).toHaveAttribute("aria-selected", "true");   // abre en hoy
   // ✓ comido → pasa a Comidas del día; ⇄ cambiado con motivo
   await page.locator(`[data-mst="${today}:l:ok"]`).click();
-  await page.locator(`[data-mst="${today}:d:sw"]`).click(); await page.fill(`[data-msw="${today}:d"]`, "Pizza");
+  await page.locator(`[data-mst="${today}:d:sw"]`).click(); await swText(page, `${today}:d`, "Pizza");
   await page.locator(`[data-mwhy="${today}:d:tiempo"]`).click();
   const k = key(new Date()), dy = (await ls(page, "wk.diary"))[k];
   expect(dy.meals).toEqual({ l: `Lentejas ${today}`, d: "Pizza" });
@@ -228,7 +232,7 @@ test("historial de menús: al hacer uno nuevo se guarda el anterior con su segui
   await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click();
   await page.locator('[data-act="menu-hand"]').click();
   await setDish(page, "3:l", "Lentejas");
-  await page.locator('[data-mst="3:l:sw"]').click(); await page.fill('[data-msw="3:l"]', "Pizza"); await page.locator('[data-msw="3:l"]').dispatchEvent("change");
+  await page.locator('[data-mst="3:l:sw"]').click(); await swText(page, "3:l", "Pizza"); await page.locator('[data-msw="3:l"]').dispatchEvent("change");
   await page.locator('[data-mwhy="3:l:tiempo"]').click();
   await page.locator('[data-act="menu-new"]').click();   // confirm aceptado (helpers)
   expect(await ls(page, "wk.menu")).toBeNull();
@@ -312,5 +316,61 @@ test("editar el menú de forma sencilla: entreno y ayuno, ficha, mover, duplicar
   expect(await items()).toEqual(["200 g lentejas", "1 zanahoria", "Pan", "2 huevos"]);
   await page.locator('[data-mday="5"]').click(); await page.locator('[data-med="5:l"]').click(); await page.locator('[data-act="med-del"]').click();
   expect(await items()).toEqual(["Pan", "2 huevos"]);
+  expect(errors).toEqual([]);
+});
+test("valorar lo comido: barra 0–12 con ⇄, índice del plato con ✓, copia y análisis (USU-013)", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.setViewportSize({ width: 320, height: 800 });
+  const errors = await openApp(page, { clock: new Date("2026-11-26T10:00:00") });      // jueves (3)
+  const days = Array.from({ length: 7 }, (_, i) => ({ date: `2026-11-${23 + i}`, meals: {
+    b: { name: "Huevos con champiñones", ingredients: ["3 huevos", "100 g champiñones"], health: 9 },
+    l: { name: "Merluza con ensalada", ingredients: ["180 g merluza", "80 g lechuga"], health: 11 },
+    s: { name: "Yogur", ingredients: ["1 yogur"], health: "x" }, d: { name: "Tortilla", ingredients: ["2 huevos"] } } }));
+  await nav(page, "diary"); await page.locator('[data-dsh="menu"]').click();
+  await page.evaluate(t => navigator.clipboard.writeText(t), JSON.stringify({ app: "usus", kind: "menu", version: 1, start: "2026-11-23", days }));
+  await page.locator('[data-act="menu-clip"]').click();
+  await page.locator('[data-mday="3"]').click();
+  const menu = () => ls(page, "wk.menu"), meal = x => page.locator(`.mmeal:has([data-med="3:${x}"])`);
+  // El menú lee health (0–12); lo que no vale se ignora. En la tarjeta, el número sobre su color
+  let m = await menu(); expect(m.days[3].meals.l.health).toBe(11); expect(m.days[3].meals.s.health).toBeUndefined(); expect(m.days[3].meals.d.health).toBeUndefined();
+  await expect(meal("l").locator(".mname .hb")).toHaveText("11"); await expect(meal("l").locator(".mname .hb")).toHaveClass(/hc4/);
+  await expect(meal("b").locator(".mname .hb")).toHaveClass(/hc3/); await expect(meal("d").locator(".mname .hb")).toHaveCount(0);
+  // ✓ toma el índice del plato; sin él, sin valoración. ✗, sin valoración
+  await page.locator('[data-mst="3:l:ok"]').click(); await expect(meal("l").locator(".mval")).toContainText("la del plato");
+  await page.locator('[data-mst="3:d:ok"]').click(); await expect(meal("d").locator(".mval")).toHaveText("Sin valoración: el plato no la trae.");
+  await page.locator('[data-mst="3:s:no"]').click(); await expect(meal("s").locator(".mval")).toHaveText("Sin valoración.");
+  m = await menu(); expect(m.days[3].meals.l.rate).toBe(11); expect(m.days[3].meals.d.rate).toBeUndefined(); expect(m.days[3].meals.s.rate).toBeUndefined();
+  // ⇄: barra sin valor hasta moverla; con teclado (flechas, Espacio) y lector de pantalla; se puede quitar
+  await page.locator('[data-mst="3:b:sw"]').click();
+  const r = page.locator('[data-mrate="3:b"]');
+  await expect(meal("b").locator(".hrate")).toHaveClass(/unset/); await expect(r).toHaveAttribute("aria-valuetext", "Sin valorar");
+  expect((await menu()).days[3].meals.b.rate).toBeUndefined();
+  await expect(meal("b").locator(".hhelp")).toHaveText("Proteína y verde, arriba; frito, dulce o embutido, abajo.");
+  await expect(meal("b").locator("details.mwhat")).not.toHaveAttribute("open", "");               // «Añadir qué», plegado
+  await r.focus(); await page.keyboard.press("ArrowRight");
+  await expect(r).toHaveAttribute("aria-valuetext", "7 de 12, amarillo"); await expect(meal("b").locator(".hhead .hb")).toHaveText("7");
+  expect((await menu()).days[3].meals.b.rate).toBe(7);
+  await page.keyboard.press("End"); await expect(meal("b").locator(".hhead .hb")).toHaveClass(/hc4/); expect((await menu()).days[3].meals.b.rate).toBe(12);
+  await meal("b").locator('[data-mrateclr="3:b"]').click(); expect((await menu()).days[3].meals.b.rate).toBeUndefined();
+  await expect(r).toBeFocused(); await page.keyboard.press(" "); expect((await menu()).days[3].meals.b.rate).toBe(6);
+  const box = await r.boundingBox(); await page.mouse.click(box.x + 13 + (box.width - 26) * 2 / 12, box.y + box.height / 2);
+  expect((await menu()).days[3].meals.b.rate).toBe(2); await expect(meal("b").locator(".hhead .hb")).toHaveClass(/hc0/);
+  await page.locator('[data-mwhy="3:b:fuera"]').click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  // Análisis y resumen para la IA: con la valoración y la escala explicada
+  await page.locator('[data-act="menu-an-copy"]').click(); const an = await page.evaluate(() => navigator.clipboard.readText());
+  expect(an).toContain("Valoración 0–12 (índice saludable)"); expect(an).toContain("Desayuno: Huevos con champiñones → ⇄ · 2/12 · comí fuera"); expect(an).toContain("Comida: Merluza con ensalada → ✓ · 11/12");
+  // Exportar conserva health; un menú sin él sigue valiendo
+  const dl = page.waitForEvent("download"); await page.locator('[data-act="menu-sh-file"]').click();
+  const ex = JSON.parse(require("node:fs").readFileSync(await (await dl).path(), "utf8"));
+  expect(ex.days[3].meals.l.health).toBe(11); expect(ex.days[3].meals.d.health).toBeUndefined(); expect(ex.days[3].meals.l.rate).toBeUndefined();
+  // Editar los ingredientes quita health; lo ya apuntado no cambia. Solo el nombre, se queda
+  await setDish(page, "3:b", "Huevos rotos"); expect((await menu()).days[3].meals.b.health).toBe(9);
+  await setDish(page, "3:l", "Merluza", "180 g merluza\n200 g patatas fritas");
+  m = await menu(); expect(m.days[3].meals.l.health).toBeUndefined(); expect(m.days[3].meals.l.rate).toBe(11);
+  await expect(meal("l").locator(".mname .hb")).toHaveCount(0);
+  // Va al historial al hacer un menú nuevo (y con él, a la copia)
+  await page.locator('[data-act="menu-new"]').click();
+  const h = await ls(page, "wk.menuHist"); expect(h[0].days[3].meals.b).toMatchObject({ st: "sw", rate: 2, health: 9, why: "fuera" });
   expect(errors).toEqual([]);
 });

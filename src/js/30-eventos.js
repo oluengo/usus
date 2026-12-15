@@ -129,7 +129,10 @@ document.addEventListener("click", async ev => {
   if (d.mw !== undefined) { const w = +d.mw, t = menuDayOf(dayKey(Date.now())); state.menuDay = t >= 0 && Math.floor(t / 7) === w ? t : w * 7; render(); return; }
   if (d.mshw !== undefined) { state.menuShopW = +d.mshw; render(); return; }
   if (d.mbud) { MENU.setCfg({ budget: d.mbud }); render(); return; }
-  if (d.mst) { const [i, x, s] = d.mst.split(":"); menuEdit(+i, x, p => { p.st = p.st === s ? null : s; if (p.st !== "sw") p.sw = p.sw || ""; if (p.st === "ok") p.why = null; }); menuToDiary(+i, x); render(); return; }
+  if (d.mst) { const [i, x, s] = d.mst.split(":"); menuEdit(+i, x, p => { const was = p.st; p.st = p.st === s ? null : s; if (p.st !== "sw") p.sw = p.sw || ""; if (p.st === "ok") p.why = null;
+      /* USU-013: ✓ toma el índice del plato; ✗ y sin marcar, ninguno; ⇄ empieza sin valor (o conserva el suyo) */
+      if (p.st === "ok" && hVal(p.health) != null) p.rate = hVal(p.health); else if (!(p.st === "sw" && was === "sw")) delete p.rate; }); menuToDiary(+i, x); render(); return; }
+  if (d.mrateclr) { const [i, x] = d.mrateclr.split(":"); menuEdit(+i, x, p => { delete p.rate; }); render(); document.getElementById(`hr_${i}_${x}`)?.focus(); return; }
   if (d.med) { const [i, x] = d.med.split(":"); menuEdOpen(+i, x); return; }
   if (d.mtrain !== undefined) { const m = MENU.get(), i = +d.mtrain; if (m?.days[i]) { m.days[i].train = !m.days[i].train; MENU.set(m); render(); } return; }
   if (d.mfast !== undefined) { const m = MENU.get(), i = +d.mfast; if (m?.days[i]) { const dd = m.days[i]; dd.fast = !dd.fast; if (dd.fast && !dd.win) { const fw = fastWin(); dd.win = fw ? { from: fw.from, to: fw.to } : { from: "12:00", to: "20:00" }; } MENU.set(m); render(); } return; }
@@ -516,6 +519,7 @@ document.addEventListener("click", async ev => {
 document.addEventListener("input", ev => {
   if (ev.target.id === "dNote") { DY.set(state.day || dayKey(Date.now()), { note: ev.target.value }); return; }
   if (ev.target.dataset.medf && state.menuEd) { state.menuEd.p[ev.target.dataset.medf] = ev.target.value; return; }
+  if (ev.target.dataset.mrate) { menuRateSet(ev.target); return; }
   if (ev.target.dataset.msw) { const [i, x] = ev.target.dataset.msw.split(":"), prev = MENU.get()?.days[+i]?.meals[x]?.sw; menuEdit(+i, x, p => { p.sw = ev.target.value.slice(0, 80); }); menuToDiary(+i, x, prev); return; }
   if (ev.target.dataset.fmeal) { const k = state.day || dayKey(Date.now()); DY.set(k, { meals: { ...(DY.get(k).meals || {}), [ev.target.dataset.fmeal]: ev.target.value.slice(0, 200) } }); const p = $(".fprompt"); if (p) p.textContent = foodPrompt(k); return; }
   if (ev.target.dataset.fqx) { state.foodX = { ...(state.foodX || {}), [ev.target.dataset.fqx]: ev.target.value }; const p = $(".fprompt"); if (p) p.textContent = foodPrompt(state.day || dayKey(Date.now())); return; }
@@ -637,4 +641,13 @@ document.addEventListener("input", ev => {
   const k = ev.target.dataset?.gptest, g = state.gp; if (!k || !g) return;
   g.test[k] = ev.target.value; const b = document.querySelector('[data-act="gp-next"]'); if (b) b.disabled = !gpLevels(g);
   const lv = ev.target.parentElement.querySelector(".gplv"); if (lv) lv.innerHTML = g.test[k] !== "" && +g.test[k] >= 0 ? LV(GP_TEST[k](g.test[k])) : "";
+});
+/* USU-013: la barra sin valor cuenta también con un toque sin arrastrar, o con Espacio / Intro */
+document.addEventListener("pointerdown", ev => {
+  const i = ev.target.closest?.("input[data-mrate]"); if (!i || !i.closest(".hrate.unset")) return;
+  i.addEventListener("pointerup", () => { if (i.closest(".hrate.unset")) menuRateSet(i); }, { once: true });
+});
+document.addEventListener("keydown", ev => {
+  const i = ev.target.closest?.("input[data-mrate]"); if (!i || !i.closest(".hrate.unset") || (ev.key !== " " && ev.key !== "Enter")) return;
+  ev.preventDefault(); menuRateSet(i);
 });

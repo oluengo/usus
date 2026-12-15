@@ -110,6 +110,9 @@ msgstr "What's for dinner?"
 msgid "¿Qué comiste en su lugar?"
 msgstr "What did you eat instead?"
 
+msgid "¿Qué comiste en su lugar? (opcional)"
+msgstr "What did you eat instead? (optional)"
+
 msgid "¿Qué como?"
 msgstr "What should I eat?"
 
@@ -124,6 +127,9 @@ msgstr "What can I have for dinner to balance the day?"
 
 msgid "¿Qué quieres conseguir? Cuanto más concreto, mejor"
 msgstr "What do you want to achieve? The more specific, the better"
+
+msgid "¿Qué tal lo que comiste?"
+msgstr "How was what you ate?"
 
 #, python-brace-format
 msgid "¿Quitar \"{x}\" de la sesión?"
@@ -253,6 +259,10 @@ msgstr "{n} of {m} selected · without your sessions or logs."
 #, python-brace-format
 msgid "{n} de {n} series"
 msgstr "{n} of {n} sets"
+
+#, python-brace-format
+msgid "{n} de 12, {c}"
+msgstr "{n} of 12, {c}"
 
 #, python-brace-format
 msgid "{n} ejercicio"
@@ -695,6 +705,9 @@ msgstr "Alternatives"
 msgid "Altura (cm)"
 msgstr "Height (cm)"
 
+msgid "amarillo"
+msgstr "yellow"
+
 msgid "analisis"
 msgstr "analysis"
 
@@ -823,6 +836,9 @@ msgstr "Add phase"
 
 msgid "Añadir perfil"
 msgstr "Add profile"
+
+msgid "Añadir qué"
+msgstr "Add what"
 
 msgid "Añadir rutina"
 msgstr "Add routine"
@@ -2926,6 +2942,9 @@ msgstr "Includes: {x}."
 msgid "Indicaciones copiadas"
 msgstr "Instructions copied"
 
+msgid "Índice saludable"
+msgstr "Health score"
+
 msgid "Informar de un problema"
 msgstr "Report a problem"
 
@@ -3037,6 +3056,9 @@ msgstr "M,T,W,T,F,S,S"
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
 msgstr "The backup, on Nostr and as a file, now also carries your settings (equipment, catalogue, timers, progression, theme, language…) and the history of exercise move-ups."
+
+msgid "la del plato"
+msgstr "the dish's"
 
 msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
 msgstr "The shopping list follows the menu: when you change dishes or ingredients, new items are added and those no dish uses any more are removed. What you add by hand and what you've already bought are never removed."
@@ -3392,6 +3414,9 @@ msgstr "Menu: previous menus are kept with what you marked (eaten, not eaten, sw
 msgid "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados."
 msgstr "Menu: tabs like the rest of the app and tidier share and export buttons; Catalan and English texts reviewed."
 
+msgid "Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA."
+msgstr "Menu: when you eat something else (⇄), rate it on a 0–12 slider with its colour (the same scale as Kiroku): protein and greens, up; fried, sweet or cured meats, down. Writing what you ate is now optional. If the menu brings each dish's score, it shows on the card and ✓ takes it; the score goes to the menu history, the backup and the AI analysis."
+
 msgid "Merienda"
 msgstr "Snack"
 
@@ -3539,6 +3564,9 @@ msgstr "Nothing ticked = floor only."
 
 msgid "Nada que añadir"
 msgstr "Nothing to add"
+
+msgid "naranja"
+msgstr "orange"
 
 msgid "Necesitas una cuenta de GitHub (gratis)."
 msgstr "You need a (free) GitHub account."
@@ -4520,6 +4548,9 @@ msgstr "Suggestions accepted"
 msgid "Protector"
 msgstr "Night"
 
+msgid "Proteína y verde, arriba; frito, dulce o embutido, abajo."
+msgstr "Protein and greens, up; fried, sweet or cured meats, down."
+
 #, python-brace-format
 msgid "Próxima ovulación aprox.: {d}"
 msgstr "Next approx. ovulation: {d}"
@@ -4846,6 +4877,9 @@ msgstr "RIR for timed sets too: how much longer you could have held (0, 5, 10, 1
 
 msgid "Rodilla"
 msgstr "Knee"
+
+msgid "rojo"
+msgstr "red"
 
 msgid "roto"
 msgstr "broken"
@@ -5368,6 +5402,18 @@ msgstr "No supplements"
 
 msgid "Sin tiempo"
 msgstr "No time"
+
+msgid "Sin valoración: el plato no la trae."
+msgstr "No score: the dish doesn't have one."
+
+msgid "Sin valoración."
+msgstr "No score."
+
+msgid "Sin valorar"
+msgstr "Not scored"
+
+msgid "Sin valorar: mueve la barra o tócala."
+msgstr "Not scored: move or tap the slider."
 
 msgid "Sin variante"
 msgstr "No variant"
@@ -5925,6 +5971,12 @@ msgstr "Empty"
 msgid "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia."
 msgstr "Assess whether the fasting window fits my schedule and workouts based on what happened, and suggest adjustments (move it, widen it, different on training days). If I often broke it from hunger or feeling unwell, suggest a wider window."
 
+msgid "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo."
+msgstr "Score 0–12 (health score): 10–12 daily, 8–9 regular, 5–7 normal, 3–4 now and then, 0–2 treat. Protein and greens, up; fried, sweet or cured meats, down."
+
+msgid "Valoración:"
+msgstr "Score:"
+
 msgid "Valores típicos (mediana) de las últimas 4 semanas: un día suelto a otra hora no los desvía."
 msgstr "Typical values (median) over the last 4 weeks: a one-off day at another time doesn't skew them."
 
@@ -6035,6 +6087,12 @@ msgstr "See the plan"
 
 msgid "Ver versiones"
 msgstr "See versions"
+
+msgid "verde"
+msgstr "green"
+
+msgid "verde claro"
+msgstr "light green"
 
 msgid "Verla en njump.me"
 msgstr "See it on njump.me"
