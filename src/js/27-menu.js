@@ -61,7 +61,10 @@ function menuTrain(start, n = 7) {
   const pn = planNow();
   return Array.from({ length: n }, (_, i) => {
     const k = dayKey(addDays(keyTime(start), i)), wd = new Date(keyTime(k)).getDay();
-    const rs = pn?.status === "on" ? plannedFor(pn.w, wd) : state.routines.filter(r => (r.days || []).includes(wd));
+    /* USU-014: con el plan sin empezar, cada día según el plan de ese día (desde el inicio, la semana 1); antes del inicio
+       o con el plan terminado, solo las sin variante */
+    const pk = pn && pn.status !== "on" ? planNow(undefined, keyTime(k) + 12 * 3600e3) : null;
+    const rs = pn?.status === "on" ? plannedFor(pn.w, wd) : pk?.status === "on" ? plannedFor(pk.w, wd) : offPlanFor(wd, pn);
     return { k, rs };
   });
 }

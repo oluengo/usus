@@ -1436,6 +1436,9 @@ function suggestedFor(w, day) {
    sin días cuenta para cualquier día, como antes (USU-001). Menú y Comidas: «hoy entreno» = hay rutina de ese día. */
 const onDay = (r, day) => !(r.days || []).length || r.days.includes(day);
 const dailyFor = day => state.routines.filter(r => !normVar(r.variant) && (r.days || []).includes(day));
+/* USU-014: fuera del plan. Con un plan activo que aún no ha empezado o ya ha terminado, solo las rutinas sin variante
+   de ese día (como en descarga); sin plan (o desactivado), las rutinas con ese día, como siempre. */
+const offPlanFor = (day, pn = planNow()) => pn ? dailyFor(day) : state.routines.filter(r => (r.days || []).includes(day));
 function plannedFor(w, day) {
   if (!(w.seq || w.base)) return suggestedFor(w, day);
   return [...(!w.deload && w.seq ? w.seq.filter(r => onDay(r, day)) : []), ...dailyFor(day)];
@@ -1453,13 +1456,14 @@ function todayPlan(w, day, now = Date.now()) {
   return { today: [...today, ...daily], pend: w.seq.filter(r => !w.done.has(r.name) && !today.includes(r) && passed(r)) };
 }
 /* Lo que el plan tenía para un día pasado (USU-009, Diario): la semana del plan de ese día, misma regla por días.
-   Antes del plan o sin plan: las rutinas con ese día. */
+   Antes del plan o después de su última semana: solo las de sin variante (USU-014). Sin plan: las rutinas con ese día. */
 function plannedOnDay(k) {
   const day = new Date(keyTime(k)).getDay(), pn = planNow(), now = Date.now();
   if (pn?.status === "on" && k === dayKey(now)) return plannedFor(pn.w, day);
   const w = pn && pn.status !== "pre" ? [...pn.ws].reverse().find(x => x.t && dayKey(x.t) <= k) : null;
-  if (w) return w.deload ? dailyFor(day) : [...(w.seq || planSeq(w.variant)).filter(r => (r.days || []).includes(day)), ...dailyFor(day)];
-  return state.routines.filter(r => (r.days || []).includes(day));
+  const after = w && pn.status === "done" && w === pn.ws[pn.ws.length - 1] && keyTime(k) >= dayStart(addDays(w.t, 7));
+  if (w && !after) return w.deload ? dailyFor(day) : [...(w.seq || planSeq(w.variant)).filter(r => (r.days || []).includes(day)), ...dailyFor(day)];
+  return offPlanFor(day, pn);
 }
 function plannedDays(w) {
   if (w.deload) return 0;
@@ -1506,11 +1510,11 @@ function todayCard() {
       ${next ? `<p class="muted" style="font-size:.8rem;margin:10px 0 0">${next.t ? T("Siguiente: {x} desde el {d}", { x: weekLabel(next), d: new Date(next.t).toLocaleDateString(LOC(), { day: "numeric", month: "short" }) }) : T("Después: {x}", { x: weekLabel(next) })}</p>` : ""}
     </div>`;
   }
-  const rs = state.routines.filter(r => (r.days || []).includes(today));
+  const rs = offPlanFor(today, pn);   // USU-014: con el plan sin empezar o terminado, solo las sin variante
   const msg = pn?.status === "pre" ? T("El plan empieza el {d}.", { d: new Date(pn.ws[0].t).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }) })
     : pn?.status === "done" ? T("Plan terminado") + ". " + T("Toca revisar el progreso y decidir el siguiente plan.") : "";
   return `<div class="panel plan-b today"><b>${T("Toca hoy")}</b>${msg ? `<p class="muted" style="margin:4px 0 0">${msg}</p>` : ""}${pn?.status === "done" ? `<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="plan-restart">${T("Reiniciar el plan")}</button><button class="btn ghost small" data-act="plan-open">${T("Ver mis planes")}</button></div>` : ""}${list(rs)}
-    ${rs.length ? "" : `<p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Marca los días de cada rutina al editarla.")}</p>`}</div>`;
+    ${rs.length || pn ? "" : `<p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Marca los días de cada rutina al editarla.")}</p>`}</div>`;
 }
 /* Acciones del plan en Hoy: aplazar lo de hoy, deshacer, descarga esta semana */
 function planTodayActs(pn, today) {
@@ -6341,7 +6345,7 @@ function foodTrain(k) {
   const ss = state.sessions.filter(s => dayKey(s.start) === k);
   if (ss.length) return T("He entrenado: {x}.", { x: ss.map(s => `«${s.routine || T("Sesión libre")}» (${Math.round((s.end - s.start) / 60000)} min)`).join(", ") });
   if (k !== dayKey(Date.now())) return T("Ese día no entrené.");
-  const today = new Date().getDay(), pn = planNow(), rs = pn?.status === "on" ? plannedFor(pn.w, today) : state.routines.filter(r => (r.days || []).includes(today));
+  const today = new Date().getDay(), pn = planNow(), rs = pn?.status === "on" ? plannedFor(pn.w, today) : offPlanFor(today, pn);
   return rs.length ? T("Hoy me toca entrenar: {x}.", { x: rs.map(r => `«${r.name}»`).join(", ") }) : T("Hoy no entreno.");
 }
 function foodPrompt(k) {
@@ -6418,7 +6422,7 @@ function fastOn(k) {
   const w = fastWin(); if (!w) return false;
   const wd = new Date(keyTime(k)).getDay();
   if (Array.isArray(w.days)) return w.days.includes(wd);
-  if (w.days === "rest") { const pn = planNow(); return !(pn?.status === "on" ? plannedFor(pn.w, wd) : state.routines.filter(r => (r.days || []).includes(wd))).length; }
+  if (w.days === "rest") { const pn = planNow(); return !(pn?.status === "on" ? plannedFor(pn.w, wd) : offPlanFor(wd, pn)).length; }
   return true;
 }
 function fastDaysTxt() {
@@ -6507,7 +6511,10 @@ function menuTrain(start, n = 7) {
   const pn = planNow();
   return Array.from({ length: n }, (_, i) => {
     const k = dayKey(addDays(keyTime(start), i)), wd = new Date(keyTime(k)).getDay();
-    const rs = pn?.status === "on" ? plannedFor(pn.w, wd) : state.routines.filter(r => (r.days || []).includes(wd));
+    /* USU-014: con el plan sin empezar, cada día según el plan de ese día (desde el inicio, la semana 1); antes del inicio
+       o con el plan terminado, solo las sin variante */
+    const pk = pn && pn.status !== "on" ? planNow(undefined, keyTime(k) + 12 * 3600e3) : null;
+    const rs = pn?.status === "on" ? plannedFor(pn.w, wd) : pk?.status === "on" ? plannedFor(pk.w, wd) : offPlanFor(wd, pn);
     return { k, rs };
   });
 }

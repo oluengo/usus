@@ -153,3 +153,53 @@ test("Hoy por días: la del día, pendientes de la semana y Diario con lo previs
   await expect(p2.locator('.modal [data-day]')).toHaveAttribute("data-day", "2026-12-02");
   expect(e2).toEqual([]);
 });
+test("antes de empezar o con el plan terminado, Hoy solo enseña las rutinas sin variante (USU-014)", async ({ page }) => {
+  const ex = [{ name: "Flexión", sets: 3, reps: 10, type: "reps" }];
+  const R = [["a1", "A · Martes", "A", [2]], ["a2", "A · Miércoles", "A", [3]], ["b1", "Empuje", "B", [2, 3]], ["c1", "Pierna", "C", [2, 3]], ["dd", "Diària", "", [0, 1, 2, 3, 4, 5, 6]]]
+    .map(([id, name, variant, days]) => ({ id, name, block: "full", variant, days, exercises: ex }));
+  const plan = start => ({ enabled: true, order: true, name: "Fase A", start, review: "", phases: [{ id: "x1", variant: "A", weeks: 1 }], deload: { weeks: 0, every: 0 }, up: false });
+  const pri = p => p.locator(".today .sugr.pri .sn");
+  // Plan con inicio mañana (miércoles 23): hoy, solo la de sin variante y el aviso
+  const errors = await openApp(page, { clock: new Date("2026-12-22T09:00:00"), data: { "wk.routines": R, "wk.plan": plan("2026-12-23") } });
+  await expect(page.locator(".today")).toContainText("El plan empieza el");
+  await expect(pri(page)).toHaveCount(1); await expect(pri(page)).toContainText("Diària");
+  for (const n of ["A · Martes", "Empuje", "Pierna"]) await expect(page.locator(".today")).not.toContainText(n);
+  await expect(page.locator(".today")).not.toContainText("Marca los días");
+  // Diario de hoy: «Previsto: Diària · no hecho» (ni las B/C ni las A)
+  await nav(page, "diary"); await expect(page.locator('.dlist [data-dsh="ses"]')).toContainText("Previsto: Diària · no hecho");
+  await expect(page.locator('.dlist [data-dsh="ses"]')).not.toContainText("Empuje");
+  // Comidas: «hoy entreno» por la Diària; sin ella, nada (antes salían B y C)
+  const p0 = await page.context().newPage();
+  const e0 = await openApp(p0, { clock: new Date("2026-12-22T09:00:00"), data: { "wk.routines": R.slice(0, 4), "wk.plan": plan("2026-12-23") } });
+  await expect(pri(p0)).toHaveCount(0); await expect(p0.locator(".today")).toContainText("Hoy no hay ninguna rutina prevista.");
+  await nav(p0, "diary"); await expect(p0.locator('.dlist [data-dsh="ses"]')).toContainText("Descanso");
+  // Menú (días de entreno para la IA): antes del inicio, nada; desde el inicio, la semana 1 del plan; nunca B ni C
+  await p0.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await p0.locator('[data-dsh="menu"]').click(); await p0.locator('[data-act="menu-copy"]').click();
+  const q = await p0.evaluate(() => navigator.clipboard.readText());
+  expect(q).toContain("A · Miércoles"); expect(q).not.toContain("Empuje"); expect(q).not.toContain("Pierna");
+  expect(e0).toEqual([]);
+  // El día de inicio: las A del día + las de sin variante
+  const p1 = await page.context().newPage();
+  const e1 = await openApp(p1, { clock: new Date("2026-12-23T09:00:00"), data: { "wk.routines": R, "wk.plan": plan("2026-12-23") } });
+  await expect(pri(p1)).toHaveCount(2); await expect(pri(p1).nth(0)).toContainText("A · Miércoles"); await expect(pri(p1).nth(1)).toContainText("Diària");
+  for (const n of ["Empuje", "Pierna"]) await expect(p1.locator(".today")).not.toContainText(n);
+  expect(e1).toEqual([]);
+  // Plan terminado (una semana desde el 2 de noviembre, sus dos rutinas hechas): solo las de sin variante, hoy y en el Diario
+  const ses = (id, r, d) => ({ id, start: Date.parse(`${d}T08:00:00`), end: Date.parse(`${d}T08:30:00`), routine: r, exercises: [] });
+  const p3 = await page.context().newPage();
+  const e3 = await openApp(p3, { clock: new Date("2026-12-22T09:00:00"), data: { "wk.routines": R, "wk.plan": { ...plan("2026-11-02"), review: "2026-11-08" },
+    "wk.sessions": [ses("s1", "A · Martes", "2026-11-03"), ses("s2", "A · Miércoles", "2026-11-04")] } });
+  await expect(p3.locator(".today")).toContainText("Plan terminado");
+  await expect(pri(p3)).toHaveCount(1); await expect(pri(p3)).toContainText("Diària");
+  await nav(p3, "diary");                                                                   // hoy, martes: no «A · Martes»
+  await expect(p3.locator('.dlist [data-dsh="ses"]')).toContainText("Previsto: Diària · no hecho");
+  await expect(p3.locator('.dlist [data-dsh="ses"]')).not.toContainText("A · Martes");
+  expect(e3).toEqual([]);
+  // Sin plan: como antes, todas las del día
+  const p2 = await page.context().newPage();
+  const e2 = await openApp(p2, { clock: new Date("2026-12-22T09:00:00"), data: { "wk.routines": R, "wk.plan": null } });
+  await expect(pri(p2)).toHaveCount(4);
+  expect(e2).toEqual([]);
+  expect(errors).toEqual([]);
+});
