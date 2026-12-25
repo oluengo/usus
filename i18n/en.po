@@ -647,6 +647,9 @@ msgstr "Settings grouped in blocks like in Wavestr, with a new “Nostr account�
 msgid "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."
 msgstr "Settings, in blocks and in the same order as the other apps: Usus's own first (Training, Training alerts, Menu and meals, AI analysis, Profile, Data and backups), then General (language and theme), Nostr (account, relays and backups), Updates, Privacy and About."
 
+msgid "Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes."
+msgstr "Settings: the Usus block starts folded, with a line saying what's inside; tap to open it and it stays as you leave it."
+
 msgid "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan."
 msgstr "Updating changes the exercises; the name, days, variant and your sessions aren't touched."
 
@@ -3878,6 +3881,9 @@ msgstr "Nostr on the web: sign in with your browser extension (Alby, nos2x…), 
 
 msgid "Nostr: copia automática al terminar cada sesión y, al abrir Usus, aviso si hay en Nostr una copia más nueva (de otro móvil o de la web). Se desactiva en Ajustes → Datos y copias."
 msgstr "Nostr: automatic backup after every session and, when you open Usus, a notice if there's a newer backup on Nostr (from another phone or the web). Turn it off in Settings → Data and backups."
+
+msgid "Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app."
+msgstr "Nostr: Usus uses your relays, the ones in your Nostr relay list, and your image servers (Blossom) if you have a list. Settings › Nostr says where they come from and has “Read again from Nostr” in case you change them in another app."
 
 msgid "Nota"
 msgstr "Note"

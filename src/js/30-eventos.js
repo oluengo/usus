@@ -315,6 +315,7 @@ document.addEventListener("click", async ev => {
     case "news-all": state.newsOpen = "all"; render(); break;
     case "news-close": LS.set("wk.seenVersion", APP_VERSION); state.newsOpen = null; render(); break;
     case "news-open": state.newsOpen = "all"; render(); break;
+    case "set-fold": LS.set("wk.setFold", !setFoldOpen()); render(); break;
     case "upd-on": updSet(true); break;
     case "upd-off": updSet(false); break;
     case "upd-check": updCheckNow(); break;

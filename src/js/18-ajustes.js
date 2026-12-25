@@ -126,7 +126,7 @@ function viewData() {
   };
   const G = SET_GROUPS.find(g => g[0] === cur);
   return `<div class="ssplit${sel ? " hasdet" : ""}"><div class="slist"><div class="phead"><h1>${T("Ajustes")}</h1></div>
-    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
+    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${i ? "" : setFoldBtn(b)}${!i && !setFoldOpen() ? "" : b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
     <p class="sub" style="margin:12px 4px 0">${TN(state.routines.length, "{n} rutina", "{n} rutinas")} · ${TN(state.sessions.length, "{n} sesión", "{n} sesiones")}</p></div>
     <section class="sdet" aria-labelledby="sdT"><button class="back" data-back="set">‹ ${T("Ajustes")}</button><h2 class="sdh" id="sdT">${T(G[1])}</h2>${P[cur]}</section></div>`;
 }
@@ -151,6 +151,9 @@ const SICO = {
   upd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3v5.5h-5.5M12 8v5l3 2"/></svg>',
   shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
+/* El bloque propio de la app, plegable: sale plegado, con una línea que dice qué hay dentro; se recuerda abierto o no */
+const setFoldOpen = () => LS.get("wk.setFold", false) === true;
+const setFoldBtn = b => `<button class="sfold" data-act="set-fold" aria-expanded="${setFoldOpen()}"><span class="sfar" aria-hidden="true">▸</span><span>Usus · ${b.map(k => T(SET_GROUPS.find(g => g[0] === k)[1])).join(" · ")}</span></button>`;
 const SET_BLOCKS = [["entreno", "avisos", "menu", "ia", "perfil", "datos"], ["general"], ["nostr"], ["updates"], ["privacidad"], ["acerca"]];
 function setSub(k, lastBk) {
   if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles, datos personales y ciclo");

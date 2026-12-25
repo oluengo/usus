@@ -386,3 +386,6 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .ppromise{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-weight:600}
 .pstat{flex:none;font-size:.8rem;font-weight:700;color:var(--muted)}.pstat.on{color:var(--accent)}
 .nsrel{margin:0;padding-left:18px;font-size:.85rem;line-height:1.7}.nsrel code{word-break:break-all}
+.sfold{display:flex;gap:8px;align-items:flex-start;width:100%;padding:12px 14px;background:none;border:0;color:var(--text);font:inherit;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
+.sfold .sfar{flex:none;display:inline-block;transition:transform .15s;color:var(--accent)}.sfold[aria-expanded="true"] .sfar{transform:rotate(90deg)}
+.sfold[aria-expanded="true"]{border-bottom:1px solid var(--line)}

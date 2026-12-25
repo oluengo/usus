@@ -2,6 +2,11 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.17.1] — 2026-12-25
+
+- Settings: the Usus block starts folded, with a line saying what's inside; tap to open it and it stays as you leave it.
+- Nostr: Usus uses your relays, the ones in your Nostr relay list, and your image servers (Blossom) if you have a list. Settings › Nostr says where they come from and has “Read again from Nostr” in case you change them in another app.
+
 ## [3.17.0] — 2026-12-25
 
 - Settings, in blocks and in the same order as the other apps: Usus's own first (Training, Training alerts, Menu and meals, AI analysis, Profile, Data and backups), then General (language and theme), Nostr (account, relays and backups), Updates, Privacy and About.

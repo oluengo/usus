@@ -67,6 +67,26 @@ test("Ajustes: índice por bloques en el orden común, a 320 px; la web sin avis
   expect(errors).toEqual([]);
 });
 
+test("Ajustes: el bloque de Usus sale plegado con lo que hay dentro, se abre al tocarlo y se recuerda (3.17.1)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  const errors = await openApp(page, { data: { "wk.setFold": null } });
+  await nav(page, "data");
+  const f = page.locator(".sblk.hl .sfold");
+  await expect(f).toHaveAttribute("aria-expanded", "false");
+  await expect(f).toHaveText("▸Usus · Entreno · Avisos del entreno · Menú y comidas · Análisis con IA · Perfil · Datos y copias");
+  expect(await page.locator("[data-stab]").evaluateAll(b => b.map(x => x.dataset.stab))).toEqual(["general", "nostr", "updates", "privacidad", "acerca"]);
+  expect(await noHScroll(page)).toBe(true);
+  await f.click();
+  await expect(f).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator(".sblk.hl [data-stab]")).toHaveCount(6);
+  expect(await ls(page, "wk.setFold")).toBe(true);
+  await page.reload(); await nav(page, "data");
+  await expect(page.locator(".sblk.hl .sfold")).toHaveAttribute("aria-expanded", "true");   // la app recuerda que lo dejaste abierto
+  await page.locator(".sblk.hl .sfold").click(); await expect(page.locator(".sblk.hl [data-stab]")).toHaveCount(0);
+  await page.reload(); await nav(page, "data"); await expect(page.locator(".sblk.hl .sfold")).toHaveAttribute("aria-expanded", "false");
+  expect(errors).toEqual([]);
+});
+
 test("APK: pregunta de la primera vez, selector y «Buscar ahora» con sus tres resultados (USU-015)", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.addInitScript(APK, true);

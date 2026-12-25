@@ -1,5 +1,9 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.17.1", [
+    N_("Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes."),
+    N_("Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app.")
+  ]],
   ["3.17.0", [
     N_("Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."),
     N_("App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."),

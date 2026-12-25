@@ -29,11 +29,11 @@
 <td width="25%"><img src="screenshots/06-progress.jpg" alt="Progress"></td>
 </tr></table>
 
-## Latest version: 3.17.0
+## Latest version: 3.17.1
 
-- Settings in blocks, in the same order as the other apps (Usus's own first, then General, Nostr, Updates, Privacy and About).
-- Android: optional new-version notice (off by default), once a day when you open the app. It only asks GitHub and sends none of your data.
-- Before the plan starts or after it ends, Today only shows routines without a variant.
+- Settings: the Usus block starts folded, with a line saying what's inside; it remembers whether you left it open.
+- Nostr: Usus uses your own relays (your Nostr relay list) and your Blossom servers; Settings › Nostr shows where they come from and can read them again.
+- Also new in 3.17: Settings in blocks, in the same order as the other apps; on Android, an optional new-version notice (off by default) that only asks GitHub and sends none of your data.
 
 All versions: [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/oluengo/usus/releases)
 

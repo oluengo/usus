@@ -1068,6 +1068,9 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .ppromise{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-weight:600}
 .pstat{flex:none;font-size:.8rem;font-weight:700;color:var(--muted)}.pstat.on{color:var(--accent)}
 .nsrel{margin:0;padding-left:18px;font-size:.85rem;line-height:1.7}.nsrel code{word-break:break-all}
+.sfold{display:flex;gap:8px;align-items:flex-start;width:100%;padding:12px 14px;background:none;border:0;color:var(--text);font:inherit;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
+.sfold .sfar{flex:none;display:inline-block;transition:transform .15s;color:var(--accent)}.sfold[aria-expanded="true"] .sfar{transform:rotate(90deg)}
+.sfold[aria-expanded="true"]{border-bottom:1px solid var(--line)}
 /* Pantalla ancha: barra de secciones lateral */
 @media (min-width:1000px){
   body{padding-left:216px}
@@ -1240,7 +1243,7 @@ const REL_URL = BETA ? "https://github.com/oluengo/usus/releases/tag/usus-beta" 
 const lsKeys = () => { try { const k = Object.keys(localStorage); return window.USUS_WEB_BETA ? k.filter(x => x.startsWith("beta:")).map(x => x.slice(5)) : k.filter(x => !x.startsWith("beta:")); } catch { return []; } };
 if (BETA) { document.documentElement.classList.add("beta"); document.title = "Usus Beta"; const bt = document.getElementById("betaTag"); if (bt) bt.hidden = false; }
 /* Perfiles: el primero ("main") usa las claves de siempre (wk.*); los demás, wk.<id>.*. No renombrar nunca las claves. */
-const GLOBAL_KEYS = new Set(["wk.profiles", "wk.profile", "wk.welcomed", "wk.seenVersion", "wk.apkTip", "wk.updOn", "wk.updAsked", "wk.updDay", "wk.updFound", "wk.updNotified"]);
+const GLOBAL_KEYS = new Set(["wk.profiles", "wk.profile", "wk.welcomed", "wk.seenVersion", "wk.apkTip", "wk.updOn", "wk.updAsked", "wk.updDay", "wk.updFound", "wk.updNotified", "wk.setFold"]);
 const rawGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const PROFS = () => { const l = rawGet("wk.profiles", null); return Array.isArray(l) && l.length ? l : [{ id: "main" }]; };
 const PROF = (() => { const id = rawGet("wk.profile", "main"), l = PROFS(); return l.some(p => p.id === id) ? id : l[0].id; })();
@@ -1286,7 +1289,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.17.0";
+const APP_VERSION = "3.17.1";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -4737,7 +4740,7 @@ function viewData() {
   };
   const G = SET_GROUPS.find(g => g[0] === cur);
   return `<div class="ssplit${sel ? " hasdet" : ""}"><div class="slist"><div class="phead"><h1>${T("Ajustes")}</h1></div>
-    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
+    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${i ? "" : setFoldBtn(b)}${!i && !setFoldOpen() ? "" : b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
     <p class="sub" style="margin:12px 4px 0">${TN(state.routines.length, "{n} rutina", "{n} rutinas")} · ${TN(state.sessions.length, "{n} sesión", "{n} sesiones")}</p></div>
     <section class="sdet" aria-labelledby="sdT"><button class="back" data-back="set">‹ ${T("Ajustes")}</button><h2 class="sdh" id="sdT">${T(G[1])}</h2>${P[cur]}</section></div>`;
 }
@@ -4762,6 +4765,9 @@ const SICO = {
   upd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3v5.5h-5.5M12 8v5l3 2"/></svg>',
   shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
+/* El bloque propio de la app, plegable: sale plegado, con una línea que dice qué hay dentro; se recuerda abierto o no */
+const setFoldOpen = () => LS.get("wk.setFold", false) === true;
+const setFoldBtn = b => `<button class="sfold" data-act="set-fold" aria-expanded="${setFoldOpen()}"><span class="sfar" aria-hidden="true">▸</span><span>Usus · ${b.map(k => T(SET_GROUPS.find(g => g[0] === k)[1])).join(" · ")}</span></button>`;
 const SET_BLOCKS = [["entreno", "avisos", "menu", "ia", "perfil", "datos"], ["general"], ["nostr"], ["updates"], ["privacidad"], ["acerca"]];
 function setSub(k, lastBk) {
   if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles, datos personales y ciclo");
@@ -4816,6 +4822,10 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.17.1", [
+    N_("Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes."),
+    N_("Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app.")
+  ]],
   ["3.17.0", [
     N_("Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."),
     N_("App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."),
@@ -7465,6 +7475,7 @@ document.addEventListener("click", async ev => {
     case "news-all": state.newsOpen = "all"; render(); break;
     case "news-close": LS.set("wk.seenVersion", APP_VERSION); state.newsOpen = null; render(); break;
     case "news-open": state.newsOpen = "all"; render(); break;
+    case "set-fold": LS.set("wk.setFold", !setFoldOpen()); render(); break;
     case "upd-on": updSet(true); break;
     case "upd-off": updSet(false); break;
     case "upd-check": updCheckNow(); break;
@@ -7990,6 +8001,7 @@ const I18N = {
     "Ajustes reorganizado en pestañas: Entreno, Cuerpo, App y Datos. El perfil queda arriba; para cambiar o añadir perfiles, botón «Perfiles».": "Ajustos reorganitzat en pestanyes: Entrenament, Cos, App i Dades. El perfil queda a dalt; per canviar o afegir perfils, botó «Perfils».",
     "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar.": "Ajustos, ordenats en blocs com a Wavestr, amb un apartat nou «Compte de Nostr»: la teva foto, nom i verificació, i la clau pública i Lightning per copiar.",
     "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de.": "Ajustos, per blocs i en el mateix ordre que les altres apps: el d'Usus a dalt (Entrenament, Avisos de l'entrenament, Menú i àpats, Anàlisi amb IA, Perfil, Dades i còpies), i després General (idioma i tema), Nostr (compte, relés i còpies), Actualitzacions, Privadesa i Quant a.",
+    "Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes.": "Ajustos: el bloc d'Usus surt plegat, amb una línia que diu què hi ha a dins; s'obre en tocar-lo i es queda com el deixis.",
     "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan.": "En actualitzar canvien els exercicis; el nom, els dies, la variant i les teves sessions no es toquen.",
     "Al actualizar, en lugar de la ventana de novedades sale un aviso breve que se oculta solo. Las novedades siguen en Ajustes → Acerca de (tocando la versión).": "En actualitzar, en lloc de la finestra de novetats surt un avís breu que s'amaga sol. Les novetats continuen a Ajustos → Quant a (tocant la versió).",
     "Al añadir un plan recibido o de la IA, si sus letras de variante ya las usan tus rutinas, se cambian por otras libres para no mezclar planes.": "En afegir un pla rebut o de la IA, si les seves lletres de variant ja les fan servir les teves rutines, es canvien per altres de lliures per no barrejar plans.",
@@ -9035,6 +9047,7 @@ const I18N = {
     "Nostr en el APK: entra con Amber, el firmante de Nostr para Android, como en Wavestr; con la web o sin Amber, con un bunker.": "Nostr a l'APK: entra amb Amber, el signant de Nostr per a Android, com a Wavestr; amb el web o sense Amber, amb un bunker.",
     "Nostr en la web: entra con la extensión del navegador (Alby, nos2x…), además de con un bunker.": "Nostr al web: entra amb l'extensió del navegador (Alby, nos2x…), a més d'amb un bunker.",
     "Nostr: copia automática al terminar cada sesión y, al abrir Usus, aviso si hay en Nostr una copia más nueva (de otro móvil o de la web). Se desactiva en Ajustes → Datos y copias.": "Nostr: còpia automàtica en acabar cada sessió i, en obrir Usus, avís si hi ha a Nostr una còpia més nova (d'un altre mòbil o del web). Es desactiva a Ajustos → Dades i còpies.",
+    "Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app.": "Nostr: Usus fa servir els teus relés, els de la teva llista de relés de Nostr, i els teus servidors d'imatges (Blossom) si en tens llista. Ajustos › Nostr diu d'on surten i té «Torna a llegir de Nostr» per si els canvies en una altra app.",
     "Nota": "Nota",
     "Nota (opcional)": "Nota (opcional)",
     "Nota de la sesión": "Nota de la sessió",
@@ -10013,6 +10026,7 @@ const I18N = {
     "Ajustes reorganizado en pestañas: Entreno, Cuerpo, App y Datos. El perfil queda arriba; para cambiar o añadir perfiles, botón «Perfiles».": "Settings reorganised into tabs: Workout, Body, App and Data. Your profile stays on top; to switch or add profiles, use the “Profiles” button.",
     "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar.": "Settings grouped in blocks like in Wavestr, with a new “Nostr account” section: your picture, name and verification, plus the public key and Lightning to copy.",
     "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de.": "Settings, in blocks and in the same order as the other apps: Usus's own first (Training, Training alerts, Menu and meals, AI analysis, Profile, Data and backups), then General (language and theme), Nostr (account, relays and backups), Updates, Privacy and About.",
+    "Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes.": "Settings: the Usus block starts folded, with a line saying what's inside; tap to open it and it stays as you leave it.",
     "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan.": "Updating changes the exercises; the name, days, variant and your sessions aren't touched.",
     "Al actualizar, en lugar de la ventana de novedades sale un aviso breve que se oculta solo. Las novedades siguen en Ajustes → Acerca de (tocando la versión).": "After an update, instead of the what's new window there's a short notice that hides by itself. What's new is still in Settings → About (tap the version).",
     "Al añadir un plan recibido o de la IA, si sus letras de variante ya las usan tus rutinas, se cambian por otras libres para no mezclar planes.": "When adding a received or AI plan, if its variant letters are already used by your routines, they're changed to free ones so plans don't get mixed.",
@@ -11058,6 +11072,7 @@ const I18N = {
     "Nostr en el APK: entra con Amber, el firmante de Nostr para Android, como en Wavestr; con la web o sin Amber, con un bunker.": "Nostr in the APK: sign in with Amber, the Nostr signer for Android, like in Wavestr; on the web or without Amber, with a bunker.",
     "Nostr en la web: entra con la extensión del navegador (Alby, nos2x…), además de con un bunker.": "Nostr on the web: sign in with your browser extension (Alby, nos2x…), as well as with a bunker.",
     "Nostr: copia automática al terminar cada sesión y, al abrir Usus, aviso si hay en Nostr una copia más nueva (de otro móvil o de la web). Se desactiva en Ajustes → Datos y copias.": "Nostr: automatic backup after every session and, when you open Usus, a notice if there's a newer backup on Nostr (from another phone or the web). Turn it off in Settings → Data and backups.",
+    "Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app.": "Nostr: Usus uses your relays, the ones in your Nostr relay list, and your image servers (Blossom) if you have a list. Settings › Nostr says where they come from and has “Read again from Nostr” in case you change them in another app.",
     "Nota": "Note",
     "Nota (opcional)": "Note (optional)",
     "Nota de la sesión": "Session note",

@@ -1,0 +1,2 @@
+• Settings: the Usus block starts folded, with a line saying what's inside; tap to open it and it stays as you leave it.
+• Nostr: Usus uses your relays, the ones in your Nostr relay list, and your image servers (Blossom) if you have a list. Settings › Nostr says where they come from and has “Read again from Nostr” in case you change them in another app.

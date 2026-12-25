@@ -647,6 +647,9 @@ msgstr "Ajustos, ordenats en blocs com a Wavestr, amb un apartat nou «Compte de
 msgid "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."
 msgstr "Ajustos, per blocs i en el mateix ordre que les altres apps: el d'Usus a dalt (Entrenament, Avisos de l'entrenament, Menú i àpats, Anàlisi amb IA, Perfil, Dades i còpies), i després General (idioma i tema), Nostr (compte, relés i còpies), Actualitzacions, Privadesa i Quant a."
 
+msgid "Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes."
+msgstr "Ajustos: el bloc d'Usus surt plegat, amb una línia que diu què hi ha a dins; s'obre en tocar-lo i es queda com el deixis."
+
 msgid "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan."
 msgstr "En actualitzar canvien els exercicis; el nom, els dies, la variant i les teves sessions no es toquen."
 
@@ -3878,6 +3881,9 @@ msgstr "Nostr al web: entra amb l'extensió del navegador (Alby, nos2x…), a m�
 
 msgid "Nostr: copia automática al terminar cada sesión y, al abrir Usus, aviso si hay en Nostr una copia más nueva (de otro móvil o de la web). Se desactiva en Ajustes → Datos y copias."
 msgstr "Nostr: còpia automàtica en acabar cada sessió i, en obrir Usus, avís si hi ha a Nostr una còpia més nova (d'un altre mòbil o del web). Es desactiva a Ajustos → Dades i còpies."
+
+msgid "Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app."
+msgstr "Nostr: Usus fa servir els teus relés, els de la teva llista de relés de Nostr, i els teus servidors d'imatges (Blossom) si en tens llista. Ajustos › Nostr diu d'on surten i té «Torna a llegir de Nostr» per si els canvies en una altra app."
 
 msgid "Nota"
 msgstr "Nota"
