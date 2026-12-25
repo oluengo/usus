@@ -1,5 +1,10 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.17.0", [
+    N_("Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."),
+    N_("App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."),
+    N_("Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas.")
+  ]],
   ["3.16.0", [
     N_("Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA.")
   ]],

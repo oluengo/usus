@@ -29,6 +29,14 @@
 <td width="25%"><img src="screenshots/06-progress.jpg" alt="Progress"></td>
 </tr></table>
 
+## Latest version: 3.17.0
+
+- Settings in blocks, in the same order as the other apps (Usus's own first, then General, Nostr, Updates, Privacy and About).
+- Android: optional new-version notice (off by default), once a day when you open the app. It only asks GitHub and sends none of your data.
+- Before the plan starts or after it ends, Today only shows routines without a variant.
+
+All versions: [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/oluengo/usus/releases)
+
 ## Install
 
 | | How |
@@ -44,7 +52,7 @@ The web app and the APK keep separate data: move it with a backup (Settings → 
 ## Privacy
 
 - Everything is stored **only on your device**. No accounts, servers, analytics, ads or trackers.
-- Only what you export or share leaves. Without Nostr, Usus connects to nothing.
+- Only what you export or share leaves. Without Nostr or update notices, Usus connects to nothing.
 - With Nostr, the backup is encrypted so only you can read it, and Usus never sees your private key.
 
 Details: [PRIVACY.md](PRIVACY.md).

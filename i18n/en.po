@@ -166,6 +166,9 @@ msgstr "Leave without creating the profile?"
 msgid "¿Salir sin guardar tus respuestas?"
 msgstr "Leave without saving your answers?"
 
+msgid "¿Te aviso de versiones nuevas?"
+msgstr "Shall I tell you about new versions?"
+
 msgid "¿Terminar la sesión? Se guarda lo que has hecho."
 msgstr "End the session? What you've done is saved."
 
@@ -503,6 +506,9 @@ msgstr "to"
 msgid "a las {h}"
 msgstr "at {h}"
 
+msgid "A qué se conecta"
+msgstr "What it connects to"
+
 msgid "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta."
 msgstr "A, B… = order. A1, A2 = superset or circuit: done back to back, then the round repeats."
 
@@ -635,6 +641,9 @@ msgstr "Settings reorganised into tabs: Workout, Body, App and Data. Your profil
 msgid "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar."
 msgstr "Settings grouped in blocks like in Wavestr, with a new “Nostr account” section: your picture, name and verification, plus the public key and Lightning to copy."
 
+msgid "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."
+msgstr "Settings, in blocks and in the same order as the other apps: Usus's own first (Training, Training alerts, Menu and meals, AI analysis, Profile, Data and backups), then General (language and theme), Nostr (account, relays and backups), Updates, Privacy and About."
+
 msgid "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan."
 msgstr "Updating changes the exercises; the name, days, variant and your sessions aren't touched."
 
@@ -652,6 +661,9 @@ msgstr "When you create it, you choose which routines go in each variant and on 
 
 msgid "Al final, una línea que empiece por «PARA EL PRÓXIMO MENÚ:» con los cambios resumidos en una frase."
 msgstr "At the end, one line starting with “FOR THE NEXT MENU:” with the changes summed up in one sentence."
+
+msgid "Al instalar una versión nueva encima, tus datos se mantienen."
+msgstr "Installing a new version on top keeps your data."
 
 msgid "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla"
 msgstr "When you tick a set, asks how many reps (or seconds) you were short of completing it"
@@ -692,6 +704,9 @@ msgstr "Something isn't working as it should"
 msgid "Alimentación"
 msgstr "Diet"
 
+msgid "Alimentación, ayuno y preguntas para la IA"
+msgstr "Food, fasting and questions for the AI"
+
 msgid "Alimentación, en Ajustes → Perfil: intolerancias y alergias, tipo de alimentación, objetivos y lo que no te gusta, con selectores plegables. También las usa el plan con IA."
 msgstr "Food, in Settings → Profile: intolerances and allergies, diet type, goals and what you don't like, with collapsible pickers. The AI plan uses them too."
 
@@ -710,6 +725,9 @@ msgstr "yellow"
 
 msgid "analisis"
 msgstr "analysis"
+
+msgid "Análisis con IA"
+msgstr "AI analysis"
 
 msgid "Análisis guardado"
 msgstr "Analysis saved"
@@ -784,8 +802,8 @@ msgstr "Add at least one phase with a variant"
 msgid "Añade al menos una fase con variante y semanas."
 msgstr "Add at least one phase with a variant and weeks."
 
-msgid "Añade intolerancias y preferencias en tu perfil"
-msgstr "Add intolerances and preferences in your profile"
+msgid "Añade intolerancias y preferencias en Ajustes › Menú y comidas"
+msgstr "Add intolerances and preferences in Settings › Menu and meals"
 
 msgid "Añade tus suplementos en Diario → Gestionar."
 msgstr "Add your supplements in Diary → Manage."
@@ -856,11 +874,8 @@ msgstr "Add set"
 msgid "Añadir suplemento"
 msgstr "Add supplement"
 
-msgid "Apariencia"
-msgstr "Appearance"
-
-msgid "Apariencia e idioma"
-msgstr "Appearance and language"
+msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
+msgstr "api.github.com, only with update notices on (once a day) or when you tap “Check now”. It sends none of your data."
 
 msgid "Aplazado a mañana"
 msgstr "Moved to tomorrow"
@@ -868,14 +883,17 @@ msgstr "Moved to tomorrow"
 msgid "Aplazar a mañana"
 msgstr "Move to tomorrow"
 
+msgid "Apoyar al creador"
+msgstr "Support the creator"
+
 msgid "Apoyar el proyecto"
 msgstr "Support the project"
 
-msgid "App Android"
-msgstr "Android app"
-
 msgid "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium."
 msgstr "Android app: Settings → App → Updates, with the installed version, a link to releases and how to get alerts with Obtainium."
+
+msgid "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
+msgstr "Android app: optional new-version notice (off by default) in Settings › Updates. When on, Usus checks GitHub once a day when you open it and tells you with a notification; “Check now” always works. It sends none of your data and downloads nothing. Without Nostr or update notices, Usus connects to nothing."
 
 msgid "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional."
 msgstr "A free app that watches GitHub and notifies you or installs each new version. Optional."
@@ -940,6 +958,9 @@ msgstr "Automatic"
 msgid "Avanzado (más de 5 años o competición)"
 msgstr "Advanced (over 5 years or competing)"
 
+msgid "Avisar de versiones nuevas"
+msgstr "Notify about new versions"
+
 msgid "Aviso"
 msgstr "Notice"
 
@@ -960,8 +981,8 @@ msgstr "Final warning (s)"
 msgid "Aviso final: {n} s"
 msgstr "Final warning: {n} s"
 
-msgid "Avisos"
-msgstr "Alerts"
+msgid "Avisos activados"
+msgstr "Notices on"
 
 msgid "Avisos automáticos con Obtainium"
 msgstr "Automatic alerts with Obtainium"
@@ -971,6 +992,9 @@ msgstr "Clear warnings: an AI isn't a coach or a health professional, and you'll
 
 msgid "Avisos de sonido más suaves."
 msgstr "Softer sound alerts."
+
+msgid "Avisos del entreno"
+msgstr "Training alerts"
 
 msgid "Avisos desactivados"
 msgstr "Alerts are off"
@@ -1063,8 +1087,14 @@ msgstr "Arms"
 msgid "Buscando tu copia en Nostr…"
 msgstr "Looking for your backup on Nostr…"
 
+msgid "Buscando…"
+msgstr "Checking…"
+
 msgid "Buscar (también en inglés o por alias)"
 msgstr "Search (also in Spanish or by alias)"
+
+msgid "Buscar ahora"
+msgstr "Check now"
 
 msgid "Buscar ejercicio"
 msgstr "Search exercise"
@@ -1080,6 +1110,9 @@ msgstr "Every (training weeks)"
 
 msgid "Cada ficha indica su rol (principal, accesorio, movilidad, calentamiento o cardio), el rango recomendado por serie y las articulaciones que más carga. Al añadir un ejercicio del catálogo, las repeticiones o segundos salen en mitad de ese rango."
 msgstr "Each card shows its role (main, accessory, mobility, warm-up or cardio), the recommended range per set and the joints it loads most. When you add an exercise from the catalogue, reps or seconds start in the middle of that range."
+
+msgid "Cada perfil decide. Se puede cambiar en Ajustes › Entreno."
+msgstr "Each profile decides. You can change it in Settings › Training."
 
 msgid "Cada perfil decide. Se puede cambiar en Ajustes → App."
 msgstr "Each profile decides. You can change it in Settings → App."
@@ -1180,6 +1213,12 @@ msgstr "Changes undone. Your routines are as before."
 #, python-brace-format
 msgid "Cambios pedidos tras la semana anterior: {x}"
 msgstr "Changes asked for after last week: {x}"
+
+msgid "canal beta"
+msgstr "beta channel"
+
+msgid "canal estable"
+msgstr "stable channel"
 
 msgid "Cancelar"
 msgstr "Cancel"
@@ -1391,6 +1430,9 @@ msgstr "Check that the APK is genuine"
 msgid "Con dos reglas registradas verás aquí la duración de cada ciclo."
 msgstr "Once two periods are logged you'll see each cycle's length here."
 
+msgid "Con el aviso activado, Usus se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo."
+msgstr "With the notice on, Usus connects to GitHub (api.github.com) to see if there's a new version. It sends none of your data."
+
 msgid "Con embarazo, lactancia, anticonceptivos hormonales o en la perimenopausia el ciclo cambia o desaparece, y una previsión basada en ciclos anteriores no sería fiable. En pausa puedes seguir anotando sangrado y síntomas."
 msgstr "With pregnancy, breastfeeding, hormonal contraception or perimenopause the cycle changes or stops, so a forecast based on previous cycles wouldn't be reliable. While paused you can still log bleeding and symptoms."
 
@@ -1412,8 +1454,8 @@ msgstr "With a note"
 msgid "Con solo la npub no se puede publicar: entra con un firmante."
 msgstr "With just the npub you can't post: sign in with a signer."
 
-msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr."
-msgstr "With just the npub you can't save or restore backups: sign in with a signer in Settings → Nostr account."
+msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."
+msgstr "With only your npub you can't save or restore backups: sign in with a signer in Settings › Nostr."
 
 msgid "con tu IA"
 msgstr "with your AI"
@@ -1437,8 +1479,8 @@ msgstr "With a window of 8 hours or less, split into 2 meals and 1 snack: the fi
 msgid "Condiciones de salud relevantes"
 msgstr "Relevant health conditions"
 
-msgid "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
-msgstr "First connect your account in Settings → Nostr account."
+msgid "Conecta antes tu cuenta, arriba en esta pantalla."
+msgstr "Connect your account first, at the top of this screen."
 
 msgid "Conectando…"
 msgstr "Connecting…"
@@ -1475,6 +1517,9 @@ msgstr "Previous backup (single piece)"
 
 msgid "Copia automática"
 msgstr "Automatic backup"
+
+msgid "Copia cifrada en Nostr: en Ajustes › Nostr."
+msgstr "Encrypted backup on Nostr: in Settings › Nostr."
 
 msgid "Copia completa"
 msgstr "Full backup"
@@ -1592,14 +1637,14 @@ msgstr "Countdown with the same rows always in the same place: exercise (with �
 msgid "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera."
 msgstr "Countdown rebuilt from scratch with five stages and one rule each: get-ready, set, side switch (now adjustable), rest between sets and between exercises. When a rest ends, if a timed set with auto start follows, it starts right away with no extra countdown; otherwise it waits."
 
-msgid "Cuenta de Nostr"
-msgstr "Nostr account"
-
 msgid "Cuenta de Nostr conectada"
 msgstr "Nostr account connected"
 
 msgid "Cuenta de Nostr desconectada"
 msgstr "Nostr account disconnected"
+
+msgid "Cuenta, relés y copias"
+msgstr "Account, relays and backups"
 
 msgid "Cuesta, pero lo controlas bien."
 msgstr "It's tough, but well under control."
@@ -1675,6 +1720,9 @@ msgstr "From {d}, saved from another device or the web."
 
 msgid "del diario"
 msgstr "from diary"
+
+msgid "Del dispositivo"
+msgstr "Device language"
 
 msgid "del registro"
 msgstr "from log"
@@ -2324,8 +2372,8 @@ msgstr "Got it, turn on"
 msgid "Entendido, empezar"
 msgstr "Got it, let's start"
 
-msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr."
-msgstr "Sign in with your Nostr account to save encrypted backups and post your workouts and routines. Usus never sees your private key and only connects when you use Nostr."
+msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
+msgstr "Sign in with your Nostr account to save encrypted backups and post your workouts and routines. Usus never sees your private key. Without Nostr or update notices, Usus connects to nothing."
 
 msgid "Entrar con Amber"
 msgstr "Sign in with Amber"
@@ -2432,9 +2480,6 @@ msgstr "Back"
 msgid "Esta app es una herramienta de registro, no un consejo médico ni un plan de entrenamiento. Consulta con un profesional antes de empezar o cambiar tu actividad física."
 msgstr "This app is a logging tool, not medical advice or a training plan. Talk to a professional before starting or changing your physical activity."
 
-msgid "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen."
-msgstr "This app doesn't look for new versions by itself (it only goes online if you use Nostr). They're published on GitHub and Zapstore; installing a new one on top keeps your data."
-
 msgid "Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?"
 msgstr "This backup is from a newer version of Usus. Update the app to import it fully. Import what's possible anyway?"
 
@@ -2455,6 +2500,10 @@ msgstr "Skip this week"
 
 msgid "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan."
 msgstr "This variant has no routines. Add them under “Routines and days” when editing the plan."
+
+#, python-brace-format
+msgid "Estás al día ({v})."
+msgstr "You're up to date ({v})."
 
 msgid "Este día"
 msgstr "This day"
@@ -2559,8 +2608,8 @@ msgstr "Cards from anywhere: tap the name of a catalogue exercise in a routine, 
 msgid "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio."
 msgstr "Cards from suggestions: in “Ready to step up” (or down) and in the ⇄ Swap exercise suggestions, tap the name or ⓘ to see what the exercise is about."
 
-msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App."
-msgstr "Cards, progressions and Guided plan. You can change it in Settings → App."
+msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno."
+msgstr "Cards, progressions and Guided plan. You can change it in Settings › Training."
 
 #, python-brace-format
 msgid "Fin de la regla · {d}"
@@ -2649,6 +2698,9 @@ msgstr "Get stronger"
 
 msgid "Ganar músculo"
 msgstr "Build muscle"
+
+msgid "General"
+msgstr "General"
 
 msgid "Generar texto"
 msgstr "Generate text"
@@ -2748,6 +2800,10 @@ msgid "Hay una sesión en curso. Termínala o descártala para cambiar de perfil
 msgstr "There's a session in progress. Finish or discard it to switch profile."
 
 #, python-brace-format
+msgid "Hay una versión nueva: {v}"
+msgstr "There's a new version: {v}"
+
+#, python-brace-format
 msgid "He entrenado: {x}."
 msgstr "I trained: {x}."
 
@@ -2834,6 +2890,9 @@ msgstr "Your period could start today"
 msgid "Hoy toca pesarte"
 msgstr "Weigh-in day"
 
+msgid "Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas."
+msgstr "Today, before the plan starts or once it's finished: only routines without a variant (Daily…) show, also in the Diary and in Menu and Meals."
+
 msgid "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan."
 msgstr "Cleaner Today: what's on, the plan week in one line (tap to see it) and a ⋯ menu to deload this week or pause the plan for 1 to 4 weeks. “Routines and days” are chosen inside the plan itself."
 
@@ -2851,6 +2910,9 @@ msgstr "SHA-256 fingerprint of the signing certificate:"
 
 msgid "Huevo"
 msgstr "Egg"
+
+msgid "IA"
+msgstr "AI"
 
 msgid "Icono nuevo."
 msgstr "New icon."
@@ -3107,6 +3169,12 @@ msgstr "The Nostr app store: install Usus from it and it lets you know about eve
 #, python-brace-format
 msgid "La última vez lo cambiaste por {x}"
 msgstr "Last time you swapped it for {x}"
+
+msgid "La web se actualiza sola."
+msgstr "The web app updates itself."
+
+msgid "La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión."
+msgstr "The web app is downloaded and updated from oluengo.github.io (GitHub Pages). After that it works offline."
 
 msgid "Lactancia"
 msgstr "Breastfeeding"
@@ -3404,6 +3472,9 @@ msgstr "Menu saved"
 
 msgid "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."
 msgstr "Menu, easier to edit: Training and Fasting switch on or off with one tap in each day's header, and the fasting window is changed right there. In each meal, “✎ Edit” opens its card (dish, time, minutes, ingredients and steps) with “Move to…”, “Duplicate to…” and “Remove”."
+
+msgid "Menú y comidas"
+msgstr "Menu and meals"
 
 msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
 msgstr "Menu: fasting is marked green or red like dishes, and the menu opens on the day selected in the Diary. In the routine editor, the arrow that shows sets and rests is bigger."
@@ -4032,6 +4103,10 @@ msgstr "To pick exercises when building routines and know how to progress."
 msgid "Para la IA"
 msgstr "For the AI"
 
+#, python-brace-format
+msgid "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b})."
+msgstr "For encrypted backups and what you post. Images you post go to Blossom ({b})."
+
 msgid "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo."
 msgstr "For the meal questions in the Diary and the AI plan. Only on this device."
 
@@ -4041,8 +4116,8 @@ msgstr "To read or print"
 msgid "Para pasarlo a otro Usus"
 msgstr "To pass it to another Usus"
 
-msgid "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
-msgstr "To post, first connect your account in Settings → Nostr account."
+msgid "Para publicar, conecta antes tu cuenta en Ajustes › Nostr."
+msgstr "To post, connect your account first in Settings › Nostr."
 
 msgid "Para que la respuesta no sea demasiado larga, escribe solo 2 semanas distintas (14 días) y pon «repeat»: true: Usus repite la semana 1 en la 3 y la 2 en la 4. La despensa («week»: 0), para las 4 semanas; lo fresco, solo para las semanas 1 y 2 (se repite igual)."
 msgstr "So the reply isn't too long, write only 2 different weeks (14 days) and set “repeat”: true: Usus repeats week 1 as week 3 and week 2 as week 4. The pantry (“week”: 0) covers all 4 weeks; fresh food only weeks 1 and 2 (it repeats the same)."
@@ -4220,8 +4295,8 @@ msgstr "Profile saved"
 msgid "Perfiles"
 msgstr "Profiles"
 
-msgid "Perfiles y datos personales"
-msgstr "Profiles and personal data"
+msgid "Perfiles, datos personales y ciclo"
+msgstr "Profiles, personal data and cycle"
 
 msgid "Perfiles: varias personas en el mismo móvil, cada una con sus datos, ajustes y copia de seguridad. Se cambia desde Hoy o Ajustes. Se pueden copiar rutinas de un perfil a otro."
 msgstr "Profiles: several people on the same phone, each with their own data, settings and backup. Switch from Today or Settings. Routines can be copied between profiles."
@@ -4370,6 +4445,9 @@ msgstr "Dish"
 msgid "Podrías hablar sin esfuerzo; casi un calentamiento."
 msgstr "You could chat easily; almost a warm-up."
 
+msgid "Política de privacidad"
+msgstr "Privacy policy"
+
 msgid "Pon la distancia o el tiempo"
 msgstr "Enter distance or time"
 
@@ -4496,6 +4574,9 @@ msgstr "First time with this exercise"
 
 msgid "Principal"
 msgstr "Main"
+
+msgid "Privacidad"
+msgstr "Privacy"
 
 msgid "Probar"
 msgstr "Test"
@@ -4773,6 +4854,13 @@ msgstr "Restart the plan"
 msgid "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece."
 msgstr "Restart the plan: from the plan's ⋯ menu in Today or in Library → Plan, it goes back to week 1 from today, with no chosen week or pauses. Your routines, sessions and history are not touched. When a plan ends, Today offers it."
 
+msgid "Relés"
+msgstr "Relays"
+
+#, python-brace-format
+msgid "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen."
+msgstr "Nostr relays ({r}) for encrypted backups and what you post; Blossom, if you post an image."
+
 msgid "Rellenarlo a mano"
 msgstr "Fill it in by hand"
 
@@ -4957,11 +5045,17 @@ msgstr "Skip the intro"
 msgid "Salud y experiencia (para la IA)"
 msgstr "Health and experience (for the AI)"
 
+msgid "Salud y experiencia, para el análisis"
+msgstr "Health and experience, for the analysis"
+
 msgid "Salud y movilidad"
 msgstr "Health and mobility"
 
 msgid "Se abrirá GitHub con el formulario preparado."
 msgstr "GitHub will open with the form ready."
+
+msgid "se actualiza sola"
+msgstr "updates itself"
 
 msgid "Se añaden a las suyas. No se borra nada ni se copia ningún registro."
 msgstr "They're added to theirs. Nothing is deleted and no logs are copied."
@@ -5237,6 +5331,9 @@ msgstr "Sex"
 msgid "Sexo: {x} (del perfil)."
 msgstr "Sex: {x} (from the profile)."
 
+msgid "Sí"
+msgstr "Yes"
+
 msgid "Si el entreno cae fuera de la ventana, pon una comida con proteína lo antes posible al abrirla; si cae dentro, una comida o tentempié 1–2 h antes o después."
 msgstr "If training falls outside the window, put a protein meal as soon as it opens; if it falls inside, a meal or snack 1–2 h before or after."
 
@@ -5263,6 +5360,9 @@ msgstr "If you already know what you're doing. Everything works the same, with l
 
 msgid "Si ya tienes una rutina con el mismo nombre, se añade como «(2)»."
 msgstr "If you already have a routine with the same name, it's added as “(2)”."
+
+msgid "Sí, avísame"
+msgstr "Yes, tell me"
 
 msgid "Sí, dame toda la info"
 msgstr "Yes, give me all the info"
@@ -5297,6 +5397,9 @@ msgstr "None"
 msgid "Sin actividad este día."
 msgstr "No activity this day."
 
+msgid "Sin avisos"
+msgstr "No notices"
+
 msgid "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan."
 msgstr "Without a bar or rings, your back is trained with a band or shoulder-blade exercises. A doorway bar or a set of rings changes the plan a lot."
 
@@ -5312,11 +5415,11 @@ msgstr "No calories, weights or diets; respect my intolerances."
 msgid "Sin cerdo"
 msgstr "No pork"
 
-msgid "Sin conectar · copia cifrada y publicar"
-msgstr "Not connected · encrypted backup and posting"
-
 msgid "sin conexión"
 msgstr "offline"
+
+msgid "Sin conexión. Prueba más tarde."
+msgstr "No connection. Try again later."
 
 msgid "sin copias todavía"
 msgstr "no backups yet"
@@ -5362,6 +5465,9 @@ msgstr "No limit"
 
 msgid "sin marcar"
 msgstr "not marked"
+
+msgid "Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
+msgstr "Without Nostr or update notices, Usus connects to nothing."
 
 msgid "Sin notas en este periodo."
 msgstr "No notes in this period."
@@ -5502,6 +5608,9 @@ msgstr "Only exercises you can do are suggested. There's always a wall."
 
 msgid "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil."
 msgstr "Only used when preparing an analysis with an external AI (Progress → Summary). Included in the profile backup."
+
+msgid "Solo si conectas tu cuenta en Ajustes › Nostr."
+msgstr "Only if you connect your account in Settings › Nostr."
 
 msgid "Solo si influye en el entreno o la recuperación"
 msgstr "Only if it affects training or recovery"
@@ -5666,6 +5775,10 @@ msgstr "Timing"
 msgid "Tiempos, esfuerzo, objetivos y catálogo"
 msgstr "Timers, effort, goals and catalogue"
 
+#, python-brace-format
+msgid "Tienes la {v}. Toca para ver las novedades y descargarla."
+msgstr "You have {v}. Tap to see what's new and download it."
+
 msgid "Tipo"
 msgstr "Type"
 
@@ -5828,6 +5941,9 @@ msgstr "Your week"
 msgid "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden."
 msgstr "Your data is stored only on this device. Make backups from Settings: clearing the browser or uninstalling the app deletes it."
 
+msgid "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador."
+msgstr "Your data is stored only on this device. Only what you export or share leaves. Links (GitHub, Zapstore…) are opened by you in the browser."
+
 msgid "Tus datos solo están en este móvil."
 msgstr "Your data only lives on this phone."
 
@@ -5927,6 +6043,10 @@ msgstr "One after another; rest between rounds: {n} s"
 msgid "Usar el catálogo"
 msgstr "Use the catalogue"
 
+#, python-brace-format
+msgid "Usus {v} disponible"
+msgstr "Usus {v} available"
+
 msgid "Usus en Zapstore"
 msgstr "Usus on Zapstore"
 
@@ -5937,8 +6057,14 @@ msgstr "Usus is a web app (PWA): you install it from the browser, no app store, 
 msgid "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión."
 msgstr "Usus includes an optional catalogue of {n} calisthenics exercises, each with its own card: what it's for, how to do it, common mistakes, equipment and progression."
 
+msgid "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones."
+msgstr "Usus would check GitHub once a day, when you open it. You can change it in Settings › Updates."
+
 msgid "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo."
 msgstr "Usus sends nothing: you copy or share it yourself. What happens next depends on the AI you choose; check its privacy policy. The plan is made by an AI, not a coach or a health professional: review it and listen to your body."
+
+msgid "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."
+msgstr "Usus doesn't connect to any AI: you copy or share the text for the AI yourself."
 
 msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
 msgstr "Usus prepares a text with your data and instructions for an AI (ChatGPT, Claude, Gemini…) to analyse it. Usus sends nothing: you copy or share it yourself."
@@ -6088,6 +6214,9 @@ msgstr "See the plan"
 msgid "Ver versiones"
 msgstr "See versions"
 
+msgid "Ver y descargar"
+msgstr "View and download"
+
 msgid "verde"
 msgstr "green"
 
@@ -6103,6 +6232,16 @@ msgstr "version"
 #, python-brace-format
 msgid "Versión {v}"
 msgstr "Version {v}"
+
+#, python-brace-format
+msgid "Versión instalada: {v} · {c}"
+msgstr "Installed version: {v} · {c}"
+
+msgid "Versión, código, licencia y apoyar al creador"
+msgstr "Version, code, licence and support the creator"
+
+msgid "Versiones nuevas"
+msgstr "New versions"
 
 msgid "Vincula los ejercicios que ya usas con el catálogo para ver su ficha y unir su historial. Tu nombre se conserva y nada cambia sin tu confirmación."
 msgstr "Link the exercises you already use to the catalogue to see their card and merge their history. Your name is kept and nothing changes without your confirmation."
@@ -6216,6 +6355,48 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#~ msgid "Añade intolerancias y preferencias en tu perfil"
+#~ msgstr "Add intolerances and preferences in your profile"
+
+#~ msgid "Apariencia"
+#~ msgstr "Appearance"
+
+#~ msgid "Apariencia e idioma"
+#~ msgstr "Appearance and language"
+
+#~ msgid "App Android"
+#~ msgstr "Android app"
+
+#~ msgid "Avisos"
+#~ msgstr "Alerts"
+
+#~ msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr."
+#~ msgstr "With just the npub you can't save or restore backups: sign in with a signer in Settings → Nostr account."
+
+#~ msgid "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
+#~ msgstr "First connect your account in Settings → Nostr account."
+
+#~ msgid "Cuenta de Nostr"
+#~ msgstr "Nostr account"
+
+#~ msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr."
+#~ msgstr "Sign in with your Nostr account to save encrypted backups and post your workouts and routines. Usus never sees your private key and only connects when you use Nostr."
+
+#~ msgid "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen."
+#~ msgstr "This app doesn't look for new versions by itself (it only goes online if you use Nostr). They're published on GitHub and Zapstore; installing a new one on top keeps your data."
+
+#~ msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App."
+#~ msgstr "Cards, progressions and Guided plan. You can change it in Settings → App."
+
+#~ msgid "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
+#~ msgstr "To post, first connect your account in Settings → Nostr account."
+
+#~ msgid "Perfiles y datos personales"
+#~ msgstr "Profiles and personal data"
+
+#~ msgid "Sin conectar · copia cifrada y publicar"
+#~ msgstr "Not connected · encrypted backup and posting"
 
 #~ msgid "comes de"
 #~ msgstr "eat from"

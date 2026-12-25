@@ -2,6 +2,12 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.17.0] — 2026-12-25
+
+- Settings, in blocks and in the same order as the other apps: Usus's own first (Training, Training alerts, Menu and meals, AI analysis, Profile, Data and backups), then General (language and theme), Nostr (account, relays and backups), Updates, Privacy and About.
+- Android app: optional new-version notice (off by default) in Settings › Updates. When on, Usus checks GitHub once a day when you open it and tells you with a notification; “Check now” always works. It sends none of your data and downloads nothing. Without Nostr or update notices, Usus connects to nothing.
+- Today, before the plan starts or once it's finished: only routines without a variant (Daily…) show, also in the Diary and in Menu and Meals.
+
 ## [3.16.0] — 2026-12-15
 
 - Menu: when you eat something else (⇄), rate it on a 0–12 slider with its colour (the same scale as Kiroku): protein and greens, up; fried, sweet or cured meats, down. Writing what you ate is now optional. If the menu brings each dish's score, it shows on the card and ✓ takes it; the score goes to the menu history, the backup and the AI analysis.

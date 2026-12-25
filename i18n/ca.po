@@ -166,6 +166,9 @@ msgstr "Vols sortir sense crear el perfil?"
 msgid "¿Salir sin guardar tus respuestas?"
 msgstr "Vols sortir sense desar les teves respostes?"
 
+msgid "¿Te aviso de versiones nuevas?"
+msgstr "T'aviso de versions noves?"
+
 msgid "¿Terminar la sesión? Se guarda lo que has hecho."
 msgstr "Vols acabar la sessió? Es desa el que has fet."
 
@@ -503,6 +506,9 @@ msgstr "a"
 msgid "a las {h}"
 msgstr "a les {h}"
 
+msgid "A qué se conecta"
+msgstr "A què es connecta"
+
 msgid "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta."
 msgstr "A, B… = ordre. A1, A2 = supersèrie o circuit: es fan seguits i es repeteix la volta."
 
@@ -635,6 +641,9 @@ msgstr "Ajustos reorganitzat en pestanyes: Entrenament, Cos, App i Dades. El per
 msgid "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar."
 msgstr "Ajustos, ordenats en blocs com a Wavestr, amb un apartat nou «Compte de Nostr»: la teva foto, nom i verificació, i la clau pública i Lightning per copiar."
 
+msgid "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."
+msgstr "Ajustos, per blocs i en el mateix ordre que les altres apps: el d'Usus a dalt (Entrenament, Avisos de l'entrenament, Menú i àpats, Anàlisi amb IA, Perfil, Dades i còpies), i després General (idioma i tema), Nostr (compte, relés i còpies), Actualitzacions, Privadesa i Quant a."
+
 msgid "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan."
 msgstr "En actualitzar canvien els exercicis; el nom, els dies, la variant i les teves sessions no es toquen."
 
@@ -652,6 +661,9 @@ msgstr "En crear-lo tries quines rutines van a cada variant i quins dies toquen.
 
 msgid "Al final, una línea que empiece por «PARA EL PRÓXIMO MENÚ:» con los cambios resumidos en una frase."
 msgstr "Al final, una línia que comenci per «PER AL PROPER MENÚ:» amb els canvis resumits en una frase."
+
+msgid "Al instalar una versión nueva encima, tus datos se mantienen."
+msgstr "En instal·lar una versió nova a sobre, les teves dades es mantenen."
 
 msgid "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla"
 msgstr "En marcar una sèrie, pregunta quantes repeticions (o segons) te'n van faltar per completar-la"
@@ -692,6 +704,9 @@ msgstr "Alguna cosa no funciona com hauria"
 msgid "Alimentación"
 msgstr "Alimentació"
 
+msgid "Alimentación, ayuno y preguntas para la IA"
+msgstr "Alimentació, dejuni i preguntes per a la IA"
+
 msgid "Alimentación, en Ajustes → Perfil: intolerancias y alergias, tipo de alimentación, objetivos y lo que no te gusta, con selectores plegables. También las usa el plan con IA."
 msgstr "Alimentació, a Ajustos → Perfil: intoleràncies i al·lèrgies, tipus d'alimentació, objectius i el que no t'agrada, amb selectors plegables. També les fa servir el pla amb IA."
 
@@ -710,6 +725,9 @@ msgstr "groc"
 
 msgid "analisis"
 msgstr "analisi"
+
+msgid "Análisis con IA"
+msgstr "Anàlisi amb IA"
 
 msgid "Análisis guardado"
 msgstr "Anàlisi desada"
@@ -784,8 +802,8 @@ msgstr "Afegeix almenys una fase amb variant"
 msgid "Añade al menos una fase con variante y semanas."
 msgstr "Afegeix almenys una fase amb variant i setmanes."
 
-msgid "Añade intolerancias y preferencias en tu perfil"
-msgstr "Afegeix intoleràncies i preferències al teu perfil"
+msgid "Añade intolerancias y preferencias en Ajustes › Menú y comidas"
+msgstr "Afegeix intoleràncies i preferències a Ajustos › Menú i àpats"
 
 msgid "Añade tus suplementos en Diario → Gestionar."
 msgstr "Afegeix els suplements a Diari → Gestiona."
@@ -856,11 +874,8 @@ msgstr "Afegeix sèrie"
 msgid "Añadir suplemento"
 msgstr "Afegeix suplement"
 
-msgid "Apariencia"
-msgstr "Aparença"
-
-msgid "Apariencia e idioma"
-msgstr "Aparença i idioma"
+msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
+msgstr "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara». No envia cap dada teva."
 
 msgid "Aplazado a mañana"
 msgstr "Ajornat a demà"
@@ -868,14 +883,17 @@ msgstr "Ajornat a demà"
 msgid "Aplazar a mañana"
 msgstr "Ajornar a demà"
 
+msgid "Apoyar al creador"
+msgstr "Donar suport al creador"
+
 msgid "Apoyar el proyecto"
 msgstr "Dona suport al projecte"
 
-msgid "App Android"
-msgstr "App Android"
-
 msgid "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium."
 msgstr "App Android: Ajustos → App → Actualitzacions, amb la versió instal·lada, l'enllaç a les versions i com rebre avisos amb Obtainium."
+
+msgid "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
+msgstr "App Android: avís de versions noves, opcional (de sèrie, No), a Ajustos › Actualitzacions. Amb Sí, Usus mira GitHub un cop al dia en obrir-la i t'avisa amb una notificació; «Cerca ara» funciona sempre. No envia cap dada teva ni descarrega res. Sense Nostr ni avisos d'actualització, Usus no es connecta a res."
 
 msgid "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional."
 msgstr "App gratuïta que vigila GitHub i t'avisa o instal·la cada versió nova. És opcional."
@@ -940,6 +958,9 @@ msgstr "Automàtic"
 msgid "Avanzado (más de 5 años o competición)"
 msgstr "Avançat (més de 5 anys o competició)"
 
+msgid "Avisar de versiones nuevas"
+msgstr "Avisar de versions noves"
+
 msgid "Aviso"
 msgstr "Avís"
 
@@ -960,8 +981,8 @@ msgstr "Avís final (s)"
 msgid "Aviso final: {n} s"
 msgstr "Avís final: {n} s"
 
-msgid "Avisos"
-msgstr "Avisos"
+msgid "Avisos activados"
+msgstr "Avisos activats"
 
 msgid "Avisos automáticos con Obtainium"
 msgstr "Avisos automàtics amb Obtainium"
@@ -971,6 +992,9 @@ msgstr "Avisos clars: una IA no és un entrenador ni un professional sanitari, i
 
 msgid "Avisos de sonido más suaves."
 msgstr "Avisos de so més suaus."
+
+msgid "Avisos del entreno"
+msgstr "Avisos de l'entrenament"
 
 msgid "Avisos desactivados"
 msgstr "Avisos desactivats"
@@ -1063,8 +1087,14 @@ msgstr "Braços"
 msgid "Buscando tu copia en Nostr…"
 msgstr "Cercant la teva còpia a Nostr…"
 
+msgid "Buscando…"
+msgstr "Cercant…"
+
 msgid "Buscar (también en inglés o por alias)"
 msgstr "Cerca (també en anglès o per àlies)"
+
+msgid "Buscar ahora"
+msgstr "Cerca ara"
 
 msgid "Buscar ejercicio"
 msgstr "Cerca exercici"
@@ -1080,6 +1110,9 @@ msgstr "Cada (setmanes d'entrenament)"
 
 msgid "Cada ficha indica su rol (principal, accesorio, movilidad, calentamiento o cardio), el rango recomendado por serie y las articulaciones que más carga. Al añadir un ejercicio del catálogo, las repeticiones o segundos salen en mitad de ese rango."
 msgstr "Cada fitxa indica el seu rol (principal, accessori, mobilitat, escalfament o cardio), el rang recomanat per sèrie i les articulacions que més carrega. En afegir un exercici del catàleg, les repeticions o segons surten a la meitat d'aquest rang."
+
+msgid "Cada perfil decide. Se puede cambiar en Ajustes › Entreno."
+msgstr "Cada perfil decideix. Es pot canviar a Ajustos › Entrenament."
 
 msgid "Cada perfil decide. Se puede cambiar en Ajustes → App."
 msgstr "Cada perfil decideix. Es pot canviar a Ajustos → App."
@@ -1180,6 +1213,12 @@ msgstr "Canvis desfets. Les teves rutines estan com abans."
 #, python-brace-format
 msgid "Cambios pedidos tras la semana anterior: {x}"
 msgstr "Canvis demanats després de la setmana anterior: {x}"
+
+msgid "canal beta"
+msgstr "canal beta"
+
+msgid "canal estable"
+msgstr "canal estable"
 
 msgid "Cancelar"
 msgstr "Cancel·la"
@@ -1391,6 +1430,9 @@ msgstr "Comprovar que l'APK és original"
 msgid "Con dos reglas registradas verás aquí la duración de cada ciclo."
 msgstr "Amb dues regles registrades veuràs aquí la durada de cada cicle."
 
+msgid "Con el aviso activado, Usus se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo."
+msgstr "Amb l'avís activat, Usus es connecta a GitHub (api.github.com) per veure si hi ha versió nova. No envia cap dada teva."
+
 msgid "Con embarazo, lactancia, anticonceptivos hormonales o en la perimenopausia el ciclo cambia o desaparece, y una previsión basada en ciclos anteriores no sería fiable. En pausa puedes seguir anotando sangrado y síntomas."
 msgstr "Amb embaràs, lactància, anticonceptius hormonals o a la perimenopausa el cicle canvia o desapareix, i una previsió basada en cicles anteriors no seria fiable. En pausa pots continuar anotant sagnat i símptomes."
 
@@ -1412,8 +1454,8 @@ msgstr "Amb nota"
 msgid "Con solo la npub no se puede publicar: entra con un firmante."
 msgstr "Només amb la npub no es pot publicar: entra amb un signant."
 
-msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr."
-msgstr "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos → Compte de Nostr."
+msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."
+msgstr "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos › Nostr."
 
 msgid "con tu IA"
 msgstr "amb la teva IA"
@@ -1437,8 +1479,8 @@ msgstr "Amb finestra de 8 hores o menys, reparteix en 2 àpats i 1 piscolabis: e
 msgid "Condiciones de salud relevantes"
 msgstr "Condicions de salut rellevants"
 
-msgid "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
-msgstr "Connecta abans el teu compte a Ajustos → Compte de Nostr."
+msgid "Conecta antes tu cuenta, arriba en esta pantalla."
+msgstr "Connecta abans el teu compte, a dalt en aquesta pantalla."
 
 msgid "Conectando…"
 msgstr "Connectant…"
@@ -1475,6 +1517,9 @@ msgstr "Còpia anterior (una sola peça)"
 
 msgid "Copia automática"
 msgstr "Còpia automàtica"
+
+msgid "Copia cifrada en Nostr: en Ajustes › Nostr."
+msgstr "Còpia xifrada a Nostr: a Ajustos › Nostr."
 
 msgid "Copia completa"
 msgstr "Còpia completa"
@@ -1592,14 +1637,14 @@ msgstr "Compte enrere amb les mateixes files sempre al seu lloc: exercici (amb �
 msgid "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera."
 msgstr "Compte enrere refet des de zero amb cinc trams i una regla per a cadascun: preparació, sèrie, canvi de costat (ara ajustable), descans entre sèries i entre exercicis. En acabar un descans, si segueix una sèrie per temps amb inici automàtic, comença sola sense un altre compte enrere; si no, espera."
 
-msgid "Cuenta de Nostr"
-msgstr "Compte de Nostr"
-
 msgid "Cuenta de Nostr conectada"
 msgstr "Compte de Nostr connectat"
 
 msgid "Cuenta de Nostr desconectada"
 msgstr "Compte de Nostr desconnectat"
+
+msgid "Cuenta, relés y copias"
+msgstr "Compte, relés i còpies"
 
 msgid "Cuesta, pero lo controlas bien."
 msgstr "Costa, però ho controles bé."
@@ -1675,6 +1720,9 @@ msgstr "Del {d}, desada des d'un altre dispositiu o el web."
 
 msgid "del diario"
 msgstr "del diari"
+
+msgid "Del dispositivo"
+msgstr "Del dispositiu"
 
 msgid "del registro"
 msgstr "del registre"
@@ -2324,8 +2372,8 @@ msgstr "Entesos, activa"
 msgid "Entendido, empezar"
 msgstr "Entesos, començar"
 
-msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr."
-msgstr "Entra amb el teu compte de Nostr per desar còpies xifrades i publicar els teus entrenaments i rutines. Usus no veu la teva clau privada i només es connecta quan fas servir Nostr."
+msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
+msgstr "Entra amb el teu compte de Nostr per desar còpies xifrades i publicar els teus entrenaments i rutines. Usus no veu la teva clau privada. Sense Nostr ni avisos d'actualització, Usus no es connecta a res."
 
 msgid "Entrar con Amber"
 msgstr "Entra amb Amber"
@@ -2432,9 +2480,6 @@ msgstr "Esquena"
 msgid "Esta app es una herramienta de registro, no un consejo médico ni un plan de entrenamiento. Consulta con un profesional antes de empezar o cambiar tu actividad física."
 msgstr "Aquesta app és una eina de registre, no un consell mèdic ni un pla d'entrenament. Consulta un professional abans de començar o canviar la teva activitat física."
 
-msgid "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen."
-msgstr "Aquesta app no busca versions noves pel seu compte (només es connecta a Internet si fas servir Nostr). Es publiquen a GitHub i a Zapstore; en instal·lar-ne una de nova a sobre, les teves dades es mantenen."
-
 msgid "Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?"
 msgstr "Aquesta còpia és d'una versió més nova d'Usus. Actualitza l'app per importar-la completa. Vols importar igualment el que es pugui?"
 
@@ -2455,6 +2500,10 @@ msgstr "Aquesta setmana no"
 
 msgid "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan."
 msgstr "Aquesta variant no té rutines. Afegeix-les a «Rutines i dies» en editar el pla."
+
+#, python-brace-format
+msgid "Estás al día ({v})."
+msgstr "Estàs al dia ({v})."
 
 msgid "Este día"
 msgstr "Aquest dia"
@@ -2559,8 +2608,8 @@ msgstr "Fitxes des de qualsevol lloc: toca el nom d'un exercici del catàleg a l
 msgid "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio."
 msgstr "Fitxes des de les propostes: a «A punt per pujar» (o baixar) i als suggeriments de ⇄ Canviar l'exercici, toca el nom o ⓘ per veure en què consisteix l'exercici."
 
-msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App."
-msgstr "Fitxes, progressions i Pla guiat. Es pot canviar a Ajustos → App."
+msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno."
+msgstr "Fitxes, progressions i Pla guiat. Es pot canviar a Ajustos › Entrenament."
 
 #, python-brace-format
 msgid "Fin de la regla · {d}"
@@ -2649,6 +2698,9 @@ msgstr "Guanyar força"
 
 msgid "Ganar músculo"
 msgstr "Guanyar múscul"
+
+msgid "General"
+msgstr "General"
 
 msgid "Generar texto"
 msgstr "Generar el text"
@@ -2748,6 +2800,10 @@ msgid "Hay una sesión en curso. Termínala o descártala para cambiar de perfil
 msgstr "Hi ha una sessió en curs. Acaba-la o descarta-la per canviar de perfil."
 
 #, python-brace-format
+msgid "Hay una versión nueva: {v}"
+msgstr "Hi ha una versió nova: {v}"
+
+#, python-brace-format
 msgid "He entrenado: {x}."
 msgstr "He entrenat: {x}."
 
@@ -2834,6 +2890,9 @@ msgstr "Avui et podria baixar la regla"
 msgid "Hoy toca pesarte"
 msgstr "Avui toca pesar-te"
 
+msgid "Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas."
+msgstr "Avui, abans que comenci el pla o amb el pla acabat: només surten les rutines sense variant (Diària…), també al Diari i a Menú i Àpats."
+
 msgid "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan."
 msgstr "Avui, més net: el que toca, la setmana del pla en una línia (toca-la per veure-la) i un menú ⋯ amb descàrrega aquesta setmana o pausar el pla d'1 a 4 setmanes. «Rutines i dies» es trien dins del mateix pla."
 
@@ -2851,6 +2910,9 @@ msgstr "Empremta SHA-256 del certificat de signatura:"
 
 msgid "Huevo"
 msgstr "Ou"
+
+msgid "IA"
+msgstr "IA"
 
 msgid "Icono nuevo."
 msgstr "Icona nova."
@@ -3107,6 +3169,12 @@ msgstr "La botiga d'apps de Nostr: instal·la Usus des d'allà i t'avisa de cada
 #, python-brace-format
 msgid "La última vez lo cambiaste por {x}"
 msgstr "L'última vegada el vas canviar per {x}"
+
+msgid "La web se actualiza sola."
+msgstr "La web s'actualitza sola."
+
+msgid "La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión."
+msgstr "La web es descarrega i s'actualitza des d'oluengo.github.io (GitHub Pages). Després funciona sense connexió."
 
 msgid "Lactancia"
 msgstr "Lactància"
@@ -3404,6 +3472,9 @@ msgstr "Menú desat"
 
 msgid "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."
 msgstr "Menú més fàcil d'editar: Entrenament i Dejuni s'activen amb un toc a la capçalera de cada dia, i la finestra del dejuni es canvia allà mateix. A cada àpat, «✎ Edita» obre la seva fitxa (plat, hora, minuts, ingredients i passos) amb «Moure a…», «Duplicar a…» i «Treure»."
+
+msgid "Menú y comidas"
+msgstr "Menú i àpats"
 
 msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
 msgstr "Menú: el dejuni es marca en verd o vermell com els plats, i s'obre al dia que tens triat al Diari. A l'editor de rutines, la fletxa que desplega sèries i descansos és més gran."
@@ -4032,6 +4103,10 @@ msgstr "Per triar exercicis en crear rutines i saber com avançar."
 msgid "Para la IA"
 msgstr "Per a la IA"
 
+#, python-brace-format
+msgid "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b})."
+msgstr "Per a les còpies xifrades i el que publiques. Les imatges que publiques van a Blossom ({b})."
+
 msgid "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo."
 msgstr "Per a les preguntes d'àpats del Diari i el pla amb IA. Només en aquest dispositiu."
 
@@ -4041,8 +4116,8 @@ msgstr "Per llegir o imprimir"
 msgid "Para pasarlo a otro Usus"
 msgstr "Per passar-lo a un altre Usus"
 
-msgid "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
-msgstr "Per publicar, connecta abans el teu compte a Ajustos → Compte de Nostr."
+msgid "Para publicar, conecta antes tu cuenta en Ajustes › Nostr."
+msgstr "Per publicar, connecta abans el teu compte a Ajustos › Nostr."
 
 msgid "Para que la respuesta no sea demasiado larga, escribe solo 2 semanas distintas (14 días) y pon «repeat»: true: Usus repite la semana 1 en la 3 y la 2 en la 4. La despensa («week»: 0), para las 4 semanas; lo fresco, solo para las semanas 1 y 2 (se repite igual)."
 msgstr "Perquè la resposta no sigui massa llarga, escriu només 2 setmanes diferents (14 dies) i posa «repeat»: true: Usus repeteix la setmana 1 a la 3 i la 2 a la 4. El rebost («week»: 0), per a les 4 setmanes; el que és fresc, només per a les setmanes 1 i 2 (es repeteix igual)."
@@ -4220,8 +4295,8 @@ msgstr "Perfil desat"
 msgid "Perfiles"
 msgstr "Perfils"
 
-msgid "Perfiles y datos personales"
-msgstr "Perfils i dades personals"
+msgid "Perfiles, datos personales y ciclo"
+msgstr "Perfils, dades personals i cicle"
 
 msgid "Perfiles: varias personas en el mismo móvil, cada una con sus datos, ajustes y copia de seguridad. Se cambia desde Hoy o Ajustes. Se pueden copiar rutinas de un perfil a otro."
 msgstr "Perfils: diverses persones al mateix mòbil, cadascuna amb les seves dades, ajustos i còpia de seguretat. Es canvia des d'Avui o Ajustos. Es poden copiar rutines d'un perfil a un altre."
@@ -4370,6 +4445,9 @@ msgstr "Plat"
 msgid "Podrías hablar sin esfuerzo; casi un calentamiento."
 msgstr "Podries parlar sense esforç; gairebé un escalfament."
 
+msgid "Política de privacidad"
+msgstr "Política de privadesa"
+
 msgid "Pon la distancia o el tiempo"
 msgstr "Posa la distància o el temps"
 
@@ -4496,6 +4574,9 @@ msgstr "Primera vegada amb aquest exercici"
 
 msgid "Principal"
 msgstr "Principal"
+
+msgid "Privacidad"
+msgstr "Privadesa"
 
 msgid "Probar"
 msgstr "Prova"
@@ -4773,6 +4854,13 @@ msgstr "Reiniciar el pla"
 msgid "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece."
 msgstr "Reiniciar el pla: al menú ⋯ del pla a Avui o a Biblioteca → Pla, torna a la setmana 1 des d'avui, sense setmana triada ni pauses. Les teves rutines, sessions i historial no es toquen. En acabar un pla, Avui ho ofereix."
 
+msgid "Relés"
+msgstr "Relés"
+
+#, python-brace-format
+msgid "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen."
+msgstr "Relés de Nostr ({r}) per a les còpies xifrades i el que publiques; Blossom, si publiques una imatge."
+
 msgid "Rellenarlo a mano"
 msgstr "Omplir-lo a mà"
 
@@ -4957,11 +5045,17 @@ msgstr "Saltar la introducció"
 msgid "Salud y experiencia (para la IA)"
 msgstr "Salut i experiència (per a la IA)"
 
+msgid "Salud y experiencia, para el análisis"
+msgstr "Salut i experiència, per a l'anàlisi"
+
 msgid "Salud y movilidad"
 msgstr "Salut i mobilitat"
 
 msgid "Se abrirá GitHub con el formulario preparado."
 msgstr "S'obrirà GitHub amb el formulari preparat."
+
+msgid "se actualiza sola"
+msgstr "s'actualitza sola"
 
 msgid "Se añaden a las suyas. No se borra nada ni se copia ningún registro."
 msgstr "S'afegeixen a les seves. No s'esborra res ni es copia cap registre."
@@ -5237,6 +5331,9 @@ msgstr "Sexe"
 msgid "Sexo: {x} (del perfil)."
 msgstr "Sexe: {x} (del perfil)."
 
+msgid "Sí"
+msgstr "Sí"
+
 msgid "Si el entreno cae fuera de la ventana, pon una comida con proteína lo antes posible al abrirla; si cae dentro, una comida o tentempié 1–2 h antes o después."
 msgstr "Si l'entrenament cau fora de la finestra, posa un àpat amb proteïna com més aviat millor en obrir-la; si cau dins, un àpat o piscolabis 1–2 h abans o després."
 
@@ -5263,6 +5360,9 @@ msgstr "Si ja saps el que fas. Tot funciona igual, amb menys informació."
 
 msgid "Si ya tienes una rutina con el mismo nombre, se añade como «(2)»."
 msgstr "Si ja tens una rutina amb el mateix nom, s'afegeix com a «(2)»."
+
+msgid "Sí, avísame"
+msgstr "Sí, avisa'm"
 
 msgid "Sí, dame toda la info"
 msgstr "Sí, dona'm tota la info"
@@ -5297,6 +5397,9 @@ msgstr "Sense"
 msgid "Sin actividad este día."
 msgstr "Sense activitat aquest dia."
 
+msgid "Sin avisos"
+msgstr "Sense avisos"
+
 msgid "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan."
 msgstr "Sense barra ni anelles, l'esquena es treballa amb banda o exercicis escapulars. Una barra de porta o unes anelles canvien molt el pla."
 
@@ -5312,11 +5415,11 @@ msgstr "Sense calories, pesos ni dietes; respecta les meves intoleràncies."
 msgid "Sin cerdo"
 msgstr "Sense porc"
 
-msgid "Sin conectar · copia cifrada y publicar"
-msgstr "Sense connectar · còpia xifrada i publicar"
-
 msgid "sin conexión"
 msgstr "sense connexió"
+
+msgid "Sin conexión. Prueba más tarde."
+msgstr "Sense connexió. Prova-ho més tard."
 
 msgid "sin copias todavía"
 msgstr "encara sense còpies"
@@ -5362,6 +5465,9 @@ msgstr "Sense límit"
 
 msgid "sin marcar"
 msgstr "sense marcar"
+
+msgid "Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
+msgstr "Sense Nostr ni avisos d'actualització, Usus no es connecta a res."
 
 msgid "Sin notas en este periodo."
 msgstr "Sense notes en aquest període."
@@ -5502,6 +5608,9 @@ msgstr "Només es proposen exercicis que puguis fer. Paret sempre n'hi ha."
 
 msgid "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil."
 msgstr "Només es fan servir en preparar una anàlisi amb IA externa (Progrés → Resum). Van a la còpia de seguretat del perfil."
+
+msgid "Solo si conectas tu cuenta en Ajustes › Nostr."
+msgstr "Només si connectes el teu compte a Ajustos › Nostr."
 
 msgid "Solo si influye en el entreno o la recuperación"
 msgstr "Només si influeix en l'entrenament o la recuperació"
@@ -5666,6 +5775,10 @@ msgstr "Temps"
 msgid "Tiempos, esfuerzo, objetivos y catálogo"
 msgstr "Temps, esforç, objectius i catàleg"
 
+#, python-brace-format
+msgid "Tienes la {v}. Toca para ver las novedades y descargarla."
+msgstr "Tens la {v}. Toca per veure les novetats i descarregar-la."
+
 msgid "Tipo"
 msgstr "Tipus"
 
@@ -5828,6 +5941,9 @@ msgstr "La teva setmana"
 msgid "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden."
 msgstr "Les teves dades es desen només en aquest dispositiu. Fes còpies des d'Ajustos: si esborres el navegador o desinstal·les l'app, es perden."
 
+msgid "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador."
+msgstr "Les teves dades es desen només en aquest dispositiu. Només surt el que exportes o comparteixes tu. Els enllaços (GitHub, Zapstore…) els obres tu al navegador."
+
 msgid "Tus datos solo están en este móvil."
 msgstr "Les teves dades només són en aquest mòbil."
 
@@ -5927,6 +6043,10 @@ msgstr "Un darrere l'altre; descans entre voltes: {n} s"
 msgid "Usar el catálogo"
 msgstr "Fes servir el catàleg"
 
+#, python-brace-format
+msgid "Usus {v} disponible"
+msgstr "Usus {v} disponible"
+
 msgid "Usus en Zapstore"
 msgstr "Usus a Zapstore"
 
@@ -5937,8 +6057,14 @@ msgstr "Usus és una app web (PWA): s'instal·la des del navegador, sense botiga
 msgid "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión."
 msgstr "Usus inclou un catàleg opcional de {n} exercicis de calistènia, cadascun amb la seva fitxa: per a què serveix, com es fa, errors típics, material i progressió."
 
+msgid "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones."
+msgstr "Usus miraria GitHub un cop al dia, en obrir-la. Es pot canviar a Ajustos › Actualitzacions."
+
 msgid "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo."
 msgstr "Usus no envia res: ho copies o comparteixes tu. El que passi després depèn de la IA que triïs; revisa'n la política de privacitat. El pla el fa una IA, no un entrenador ni un professional sanitari: revisa'l i escolta el teu cos."
+
+msgid "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."
+msgstr "Usus no es connecta a cap IA: el text per a la IA el copies o comparteixes tu."
 
 msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
 msgstr "Usus prepara un text amb les teves dades i les instruccions perquè una IA (ChatGPT, Claude, Gemini…) les analitzi. Usus no envia res: el copies o el comparteixes tu."
@@ -6088,6 +6214,9 @@ msgstr "Veure la proposta"
 msgid "Ver versiones"
 msgstr "Veure versions"
 
+msgid "Ver y descargar"
+msgstr "Veure i descarregar"
+
 msgid "verde"
 msgstr "verd"
 
@@ -6103,6 +6232,16 @@ msgstr "versió"
 #, python-brace-format
 msgid "Versión {v}"
 msgstr "Versió {v}"
+
+#, python-brace-format
+msgid "Versión instalada: {v} · {c}"
+msgstr "Versió instal·lada: {v} · {c}"
+
+msgid "Versión, código, licencia y apoyar al creador"
+msgstr "Versió, codi, llicència i donar suport al creador"
+
+msgid "Versiones nuevas"
+msgstr "Versions noves"
 
 msgid "Vincula los ejercicios que ya usas con el catálogo para ver su ficha y unir su historial. Tu nombre se conserva y nada cambia sin tu confirmación."
 msgstr "Vincula els exercicis que ja fas servir amb el catàleg per veure'n la fitxa i unir-ne l'historial. El teu nom es conserva i res no canvia sense la teva confirmació."
@@ -6216,6 +6355,48 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "Añade intolerancias y preferencias en tu perfil"
+#~ msgstr "Afegeix intoleràncies i preferències al teu perfil"
+
+#~ msgid "Apariencia"
+#~ msgstr "Aparença"
+
+#~ msgid "Apariencia e idioma"
+#~ msgstr "Aparença i idioma"
+
+#~ msgid "App Android"
+#~ msgstr "App Android"
+
+#~ msgid "Avisos"
+#~ msgstr "Avisos"
+
+#~ msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr."
+#~ msgstr "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos → Compte de Nostr."
+
+#~ msgid "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
+#~ msgstr "Connecta abans el teu compte a Ajustos → Compte de Nostr."
+
+#~ msgid "Cuenta de Nostr"
+#~ msgstr "Compte de Nostr"
+
+#~ msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr."
+#~ msgstr "Entra amb el teu compte de Nostr per desar còpies xifrades i publicar els teus entrenaments i rutines. Usus no veu la teva clau privada i només es connecta quan fas servir Nostr."
+
+#~ msgid "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen."
+#~ msgstr "Aquesta app no busca versions noves pel seu compte (només es connecta a Internet si fas servir Nostr). Es publiquen a GitHub i a Zapstore; en instal·lar-ne una de nova a sobre, les teves dades es mantenen."
+
+#~ msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App."
+#~ msgstr "Fitxes, progressions i Pla guiat. Es pot canviar a Ajustos → App."
+
+#~ msgid "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
+#~ msgstr "Per publicar, connecta abans el teu compte a Ajustos → Compte de Nostr."
+
+#~ msgid "Perfiles y datos personales"
+#~ msgstr "Perfils i dades personals"
+
+#~ msgid "Sin conectar · copia cifrada y publicar"
+#~ msgstr "Sense connectar · còpia xifrada i publicar"
 
 #~ msgid "comes de"
 #~ msgstr "menges de"

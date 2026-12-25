@@ -1,5 +1,5 @@
 // Cambia la versión al actualizar index.html para forzar la recarga de la caché
-const CACHE = "usus-3.16.0";
+const CACHE = "usus-3.17.0";
 const CORE = ["./", "index.html", "ejercicios.json", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon-48.png",
   "fonts/instrument-sans-400.woff2", "fonts/instrument-sans-500.woff2", "fonts/instrument-sans-600.woff2", "fonts/instrument-sans-700.woff2"];
 
@@ -15,6 +15,7 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
+  if (new URL(req.url).hostname === "api.github.com") return;   // aviso de versiones nuevas (APK): siempre a la red, nunca de la caché
   if (FAM === "usus-" && new URL(req.url).pathname.startsWith(new URL("beta/", self.registration.scope).pathname)) return;
   // Red primero para la página (coge actualizaciones), caché si no hay conexión
   // Algo compartido con Usus (?share&text=…): la página guardada, sin pasar por el servidor (el texto puede ser largo)

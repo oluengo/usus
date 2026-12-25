@@ -32,14 +32,14 @@ test("conectar con el bunker y guardar la copia cifrada por apartados; recuperar
   const LOG = [{ t: 1700000000000, rid: "r1", from: "flexion", to: "flexion-diamante", dir: "up" }];
   const errors = await openApp(page, { data: { "wk.routines": ROUTINES, "wk.equip": ["barra", "anillas"], "wk.restDefault": 75, "wk.progLog": LOG,
     "wk.sessions": [{ id: "s1", start: Date.now() - 864e5, end: Date.now() - 864e5 + 3e6, rid: "r1", routine: "A", exercises: [] }] } });
-  await nav(page, "data"); await page.locator('[data-stab="datos"]').click();
-  await page.locator('[data-act="ns-go-set"]').click();                         // la cuenta va en su propio apartado
+  await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
+  await page.locator('[data-act="ns-go-set"]').click();                         // la cuenta va arriba, en la misma pantalla (USU-015)
   await page.fill("#nsBunker", "hola"); await page.locator('[data-act="ns-connect"]').click();
   await expect(page.locator("#toast")).toContainText("bunker://");               // dirección no válida
   await page.fill("#nsBunker", BUNKER); await page.locator('[data-act="ns-connect"]').click();
   await expect(page.locator(".nsprof")).toContainText("npub1prueba");
   expect((await ls(page, "wk.nostr")).pubkey).toBe(PK);
-  await nav(page, "data"); await page.locator('[data-stab="datos"]').click();
+  await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
   await page.locator('[data-act="ns-bk-save"]').click();
   await expect(page.locator("#nbT")).toHaveText("Guardar copia en Nostr");
   await expect(page.locator("[data-nsbks]:checked")).toHaveCount(4);            // los cuatro apartados, por defecto
@@ -56,7 +56,7 @@ test("conectar con el bunker y guardar la copia cifrada por apartados; recuperar
   // Otro móvil: sin rutinas, misma cuenta → recupera la copia
   const p2 = await context.newPage(); await mockNostr(p2, evs);
   const e2 = await openApp(p2, { data: { "wk.nostr": CFG } });
-  await nav(p2, "data"); await p2.locator('[data-stab="datos"]').click();
+  await nav(p2, "data"); await p2.locator('[data-stab="nostr"]').click();
  
   await p2.locator('[data-act="ns-bk-load"]').click();
   await expect(p2.locator("#nbT")).toHaveText("Recuperar de Nostr");
@@ -71,7 +71,7 @@ test("conectar con el bunker y guardar la copia cifrada por apartados; recuperar
   // Solo un apartado: los ajustes, sin traer rutinas
   const p3 = await context.newPage(); await mockNostr(p3, evs);
   await openApp(p3, { data: { "wk.nostr": CFG, "wk.routines": [] } });
-  await nav(p3, "data"); await p3.locator('[data-stab="datos"]').click();
+  await nav(p3, "data"); await p3.locator('[data-stab="nostr"]').click();
   await p3.locator('[data-act="ns-bk-load"]').click();
   for (const k of ["rut", "ent", "dia"]) await p3.locator(`[data-nsbks="${k}"]`).uncheck();
   await p3.locator('[data-act="ns-bk-go"]').click();
@@ -212,7 +212,7 @@ test("solo npub: se ve la cuenta, pero sin copias ni publicar", async ({ page })
   await page.fill("#nsNpub", npubEncode(pk)); await page.locator('[data-act="ns-npub"]').click();
   await expect(page.locator(".nsprof")).toContainText("Solo lectura", { timeout: 20000 });
   expect((await ls(page, "wk.nostr")).method).toBe("npub");
-  await nav(page, "data"); await page.locator('[data-stab="datos"]').click();
+  await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
   await expect(page.getByText("Con solo la npub no se pueden guardar")).toBeVisible();
   await expect(page.locator('[data-act="ns-bk-save"]')).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -226,7 +226,7 @@ test("Nostr: la copia anterior (una pieza) se sigue pudiendo recuperar", async (
     { kind: 30078, created_at: 1762000000, tags: [["d", "usus/backup"]], content: enc(JSON.stringify({ v: 1, parts: 1, len: z.length, t: 1762000000000, profile: "Alex" })) }];
   await mockNostr(page, evs);
   const errors = await openApp(page, { data: { "wk.nostr": CFG } });
-  await nav(page, "data"); await page.locator('[data-stab="datos"]').click();
+  await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
   await page.locator('[data-act="ns-bk-load"]').click();
   await expect(page.locator(".modal:has(#nbT)")).toContainText("de antes de los apartados");
   await page.locator('[data-act="ns-bk-go"]').click();

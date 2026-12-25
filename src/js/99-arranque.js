@@ -15,6 +15,7 @@
   render();
   await readShareHash(); await readMenuHash();
   readShareTarget(); tmrListen();
-  if (NS.cfg()) setTimeout(nsCheckNewer, 1500);   // con cuenta de Nostr: ¿hay una copia más nueva?
+  if (NS.cfg()) setTimeout(nsCheckNewer, 1500);
+  setTimeout(updAuto, 2000);   // APK con el aviso activado: ¿hay versión nueva? (como mucho una vez al día)   // con cuenta de Nostr: ¿hay una copia más nueva?
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

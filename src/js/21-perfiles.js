@@ -79,7 +79,7 @@ function profFormModal() {
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Color")}</span>
     <div class="pcols">${PCOLORS.map(c => `<button data-pfcol="${c}" style="background:${c}" aria-pressed="${f.color === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
     ${f.sex === "f" ? `<div class="pcyc"><label class="pcyh"><b>${T("Registro de la regla")}</b><input type="checkbox" role="switch" id="pfCyc" ${f.cyc ? "checked" : ""}></label>${CYC_INFO()}</div>` : ""}
-    ${f.forMain ? "" : `<label class="pcat pcyh"><span><b>${T("Catálogo de ejercicios")}</b><small class="muted" style="display:block;font-size:.8rem">${T("Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App.")}</small></span><input type="checkbox" role="switch" id="pfCat" ${f.cat ? "checked" : ""}></label>
+    ${f.forMain ? "" : `<label class="pcat pcyh"><span><b>${T("Catálogo de ejercicios")}</b><small class="muted" style="display:block;font-size:.8rem">${T("Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.")}</small></span><input type="checkbox" role="switch" id="pfCat" ${f.cat ? "checked" : ""}></label>
       <h3 class="wh">${T("Empezar con")}</h3>
       <button class="popt${f.from === "empty" ? " on" : ""}" data-pffrom="empty"><i></i><span><b>${T("Vacío")}</b><small>${T("Sin rutinas.")}</small></span></button>
       <button class="popt${f.from === "copy" ? " on" : ""}" data-pffrom="copy"><i></i><span><b>${PROFS().length > 1 ? T("Rutinas de otro perfil") : T("Copiar rutinas de {x}", { x: esc(profName(curProf())) })}</b><small>${T("Solo las rutinas. Ningún registro.")}</small></span></button>

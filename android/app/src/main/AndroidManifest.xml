@@ -55,14 +55,16 @@
         </provider>
     </application>
 
-    <!-- Permisos: vibración (avisos del descanso) e Internet, que solo se usa con Nostr (opcional: copia cifrada y publicar).
-         Sin conectar Nostr, la app no se conecta a nada. Importar y exportar usan el selector de archivos y el menú de compartir
+    <!-- Permisos: vibración (avisos del descanso) e Internet, que solo se usa con Nostr (opcional: copia cifrada y publicar)
+         y con el aviso de versiones nuevas (opcional, de serie en No: api.github.com una vez al día, al abrir la app).
+         Sin Nostr ni avisos de actualización, la app no se conecta a nada. Importar y exportar usan el selector de archivos y el menú de compartir
          de Android, sin permiso de almacenamiento. -->
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Temporizador del entreno: notificación fija con la cuenta atrás mientras hay una sesión en marcha (servicio en
-         primer plano) y aviso al acabar aunque Usus esté en segundo plano. Android 13+ pregunta por las notificaciones. -->
+         primer plano) y aviso al acabar aunque Usus esté en segundo plano; también el aviso de versión nueva, si se activa.
+         Android 13+ pregunta por las notificaciones. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />

@@ -377,3 +377,12 @@ details.mwhat{margin-top:8px}details.mwhat summary{cursor:pointer;color:var(--ac
 
 /* Textos que se ajustan a su contenido (todo visible, sin tirador) */
 textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:calc(2lh + 18px);max-height:none}
+/* Ajustes por bloques (USU-015): lo propio de Usus, arriba y destacado */
+.sblk.hl{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:inset 3px 0 0 var(--accent)}
+.seg.mini{display:inline-grid;grid-template-columns:auto auto;gap:4px;flex:none}
+.seg.mini button{padding:6px 14px;text-align:center;min-width:52px;font-weight:600}.seg.mini button.on{padding:5px 13px}
+.updres{margin:10px 0 0;font-size:.9rem;font-weight:600}.updres.ok{color:var(--ok,var(--accent))}.updres.off{color:var(--warn)}
+.updres.new{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--accent)}
+.ppromise{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-weight:600}
+.pstat{flex:none;font-size:.8rem;font-weight:700;color:var(--muted)}.pstat.on{color:var(--accent)}
+.nsrel{margin:0;padding-left:18px;font-size:.85rem;line-height:1.7}.nsrel code{word-break:break-all}

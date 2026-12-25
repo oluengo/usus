@@ -1,6 +1,6 @@
 /* ---------- Comidas (3.9.0): lo que comes cada día y preguntas para tu IA («¿qué ceno?») ----------
    Como el plan con IA: Usus solo prepara la pregunta, con lo comido, el entreno del día y tus preferencias, y la
-   copias o compartes tú. Sin calorías, pesos ni dietas. Las intolerancias y preferencias van en Ajustes → Perfil
+   copias o compartes tú. Sin calorías, pesos ni dietas. Las intolerancias y preferencias van en Ajustes → Menú y comidas
    (wk.food, por perfil y en la copia, apartado Ajustes); lo comido, en el diario (e.meals, apartado Diario).
    3.10.0: es ante todo un registro (también «entre horas» y agua en vasos, e.water); la pregunta para la IA va plegada
    debajo y se puede quitar en Perfil → Alimentación (wk.food.ai). Lo comido sale en el CSV y en el resumen para la IA. */
@@ -93,7 +93,7 @@ function foodSheet(k, e) {
       <div class="chips fchips" role="group" aria-label="${T("Pregunta")}" style="margin-top:0">${FOOD_Q.map(([x, n]) => `<button data-fq="${x}" class="${q === x ? "on" : ""}" aria-pressed="${q === x}">${T(n)}</button>`).join("")}</div>
       ${q === "antes" ? `<input type="text" id="fqAntes" data-fqx="antes" value="${esc(state.foodX?.antes || "")}" placeholder="${T("Ej. pizza para cenar")}" aria-label="${T("Qué vas a comer y cuándo")}" style="margin-top:10px">` : ""}
       ${q === "libre" ? `<input type="text" id="fqLibre" data-fqx="libre" value="${esc(state.foodX?.libre || "")}" placeholder="${T("Ej. ¿qué llevo al trabajo para picar?")}" aria-label="${T("Tu pregunta")}" style="margin-top:10px">` : ""}
-      <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Incluye: {x}.", { x: inc.join(" · ") })}${has ? "" : ` <button class="verb" data-act="go-perfil">${T("Añade intolerancias y preferencias en tu perfil")}</button>`}</p>
+      <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Incluye: {x}.", { x: inc.join(" · ") })}${has ? "" : ` <button class="verb" data-act="go-menu">${T("Añade intolerancias y preferencias en Ajustes › Menú y comidas")}</button>`}</p>
       <div class="row" style="margin-top:10px"><button class="btn primary" style="flex:1" data-act="food-copy">${T("Copiar")}</button><button class="btn shbtn" style="flex:1" data-act="food-share">${SHARE_ICO}${T("Compartir")}</button></div>
       <p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Pégala en tu IA (ChatGPT, Claude, Gemini…). Usus no envía nada; nunca lleva tu peso ni el ciclo.")}</p>
       <details class="aimanual"><summary>${T("Ver la pregunta")}</summary><pre class="fprompt">${esc(foodPrompt(k))}</pre></details>

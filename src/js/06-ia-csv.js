@@ -78,9 +78,9 @@ function persPanel() {
     ${on ? `<div class="srow"><label class="t" for="wDay">${T("Día de pesaje")}</label><select id="wDay">${[1, 2, 3, 4, 5, 6, 0].map(i => `<option value="${i}" ${W.day() === i ? "selected" : ""}>${DIAS[i]}</option>`).join("")}</select></div>` : ""}
   </div><p class="note">${T("Solo en este dispositivo. La fecha de nacimiento y la altura se usan en el análisis y en el plan con IA.")}</p>`;
 }
-function aiProfPanel() {
+function aiProfPanel(open) {
   const f = aiProf() || {};
-  return `<details class="panel" style="margin-top:16px"${aiHasData({ ...f, birth: "", height: "" }) ? "" : ""}><summary style="cursor:pointer;font-weight:600">${T("Salud y experiencia (para la IA)")}</summary><div class="aiform" style="margin-top:8px">${aiFields(f, "ap_", true)}
+  return `<details class="panel" style="margin-top:${open ? 0 : 16}px"${open ? " open" : ""}><summary style="cursor:pointer;font-weight:600">${T("Salud y experiencia (para la IA)")}</summary><div class="aiform" style="margin-top:8px">${aiFields(f, "ap_", true)}
     <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil.")}</p>
     <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="ap-save">${T("Guardar")}</button><button class="btn small danger" data-act="ap-del">${T("Borrar estos datos")}</button></div></div></details>`;
 }

@@ -1059,6 +1059,15 @@ details.mwhat{margin-top:8px}details.mwhat summary{cursor:pointer;color:var(--ac
 
 /* Textos que se ajustan a su contenido (todo visible, sin tirador) */
 textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:calc(2lh + 18px);max-height:none}
+/* Ajustes por bloques (USU-015): lo propio de Usus, arriba y destacado */
+.sblk.hl{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));box-shadow:inset 3px 0 0 var(--accent)}
+.seg.mini{display:inline-grid;grid-template-columns:auto auto;gap:4px;flex:none}
+.seg.mini button{padding:6px 14px;text-align:center;min-width:52px;font-weight:600}.seg.mini button.on{padding:5px 13px}
+.updres{margin:10px 0 0;font-size:.9rem;font-weight:600}.updres.ok{color:var(--ok,var(--accent))}.updres.off{color:var(--warn)}
+.updres.new{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--accent)}
+.ppromise{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-weight:600}
+.pstat{flex:none;font-size:.8rem;font-weight:700;color:var(--muted)}.pstat.on{color:var(--accent)}
+.nsrel{margin:0;padding-left:18px;font-size:.85rem;line-height:1.7}.nsrel code{word-break:break-all}
 /* Pantalla ancha: barra de secciones lateral */
 @media (min-width:1000px){
   body{padding-left:216px}
@@ -1231,7 +1240,7 @@ const REL_URL = BETA ? "https://github.com/oluengo/usus/releases/tag/usus-beta" 
 const lsKeys = () => { try { const k = Object.keys(localStorage); return window.USUS_WEB_BETA ? k.filter(x => x.startsWith("beta:")).map(x => x.slice(5)) : k.filter(x => !x.startsWith("beta:")); } catch { return []; } };
 if (BETA) { document.documentElement.classList.add("beta"); document.title = "Usus Beta"; const bt = document.getElementById("betaTag"); if (bt) bt.hidden = false; }
 /* Perfiles: el primero ("main") usa las claves de siempre (wk.*); los demás, wk.<id>.*. No renombrar nunca las claves. */
-const GLOBAL_KEYS = new Set(["wk.profiles", "wk.profile", "wk.welcomed", "wk.seenVersion", "wk.apkTip"]);
+const GLOBAL_KEYS = new Set(["wk.profiles", "wk.profile", "wk.welcomed", "wk.seenVersion", "wk.apkTip", "wk.updOn", "wk.updAsked", "wk.updDay", "wk.updFound", "wk.updNotified"]);
 const rawGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } };
 const PROFS = () => { const l = rawGet("wk.profiles", null); return Array.isArray(l) && l.length ? l : [{ id: "main" }]; };
 const PROF = (() => { const id = rawGet("wk.profile", "main"), l = PROFS(); return l.some(p => p.id === id) ? id : l[0].id; })();
@@ -1277,7 +1286,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.16.0";
+const APP_VERSION = "3.17.0";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -1879,7 +1888,7 @@ function catAskModal() {
       <button data-act="cat-yes"><b>${T("Sí, dame toda la info")}</b><small>${T("Para elegir ejercicios al crear rutinas y saber cómo avanzar.")}</small></button>
       <button data-act="cat-no"><b>${T("No, solo mis ejercicios")}</b><small>${T("Si ya sabes lo que haces. Todo funciona igual, con menos información.")}</small></button>
     </div>
-    <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Cada perfil decide. Se puede cambiar en Ajustes → App.")}</p>
+    <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Cada perfil decide. Se puede cambiar en Ajustes › Entreno.")}</p>
   </div></div>`;
 }
 
@@ -2429,9 +2438,9 @@ function persPanel() {
     ${on ? `<div class="srow"><label class="t" for="wDay">${T("Día de pesaje")}</label><select id="wDay">${[1, 2, 3, 4, 5, 6, 0].map(i => `<option value="${i}" ${W.day() === i ? "selected" : ""}>${DIAS[i]}</option>`).join("")}</select></div>` : ""}
   </div><p class="note">${T("Solo en este dispositivo. La fecha de nacimiento y la altura se usan en el análisis y en el plan con IA.")}</p>`;
 }
-function aiProfPanel() {
+function aiProfPanel(open) {
   const f = aiProf() || {};
-  return `<details class="panel" style="margin-top:16px"${aiHasData({ ...f, birth: "", height: "" }) ? "" : ""}><summary style="cursor:pointer;font-weight:600">${T("Salud y experiencia (para la IA)")}</summary><div class="aiform" style="margin-top:8px">${aiFields(f, "ap_", true)}
+  return `<details class="panel" style="margin-top:${open ? 0 : 16}px"${open ? " open" : ""}><summary style="cursor:pointer;font-weight:600">${T("Salud y experiencia (para la IA)")}</summary><div class="aiform" style="margin-top:8px">${aiFields(f, "ap_", true)}
     <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil.")}</p>
     <div class="row" style="margin-top:10px"><button class="btn small primary" data-act="ap-save">${T("Guardar")}</button><button class="btn small danger" data-act="ap-del">${T("Borrar estos datos")}</button></div></div></details>`;
 }
@@ -2896,7 +2905,7 @@ function render() {
   if (state.tab === "history") state.tab = "diary";
   const v = state.actForm ? viewActForm : state.tab === "data" && state.link ? viewLink : { train: viewTrain, routines: viewRoutines, diary: viewDiary, stats: viewStats, data: viewData }[state.tab];
   const mb = document.querySelector(".mbox.dsh"), mbTop = mb ? mb.scrollTop : 0;
-  $("#app").innerHTML = v() + focusView() + welcomeModal() + noticeModal() + planWeekModal() + planMenuModal() + newsModal() + nsBkModal() + pesoModal() + cycAckModal() + savedModal() + shareSessModal() + shareRoutModal() + incomingModal() + profPickModal() + profFormModal() + profEditModal() + profCopyModal() + issueModal() + gpModal() + xpickModal() + ownMatModal() + catAskModal() + progChangeModal() + aiModal() + aipModal() + csvModal() + swapModal() + dayNoteModal() + nsPostModal() + exInfoModal();
+  $("#app").innerHTML = v() + focusView() + welcomeModal() + noticeModal() + planWeekModal() + planMenuModal() + newsModal() + nsBkModal() + pesoModal() + cycAckModal() + savedModal() + shareSessModal() + shareRoutModal() + incomingModal() + profPickModal() + profFormModal() + profEditModal() + profCopyModal() + issueModal() + gpModal() + xpickModal() + ownMatModal() + catAskModal() + updAskModal() + progChangeModal() + aiModal() + aipModal() + csvModal() + swapModal() + dayNoteModal() + nsPostModal() + exInfoModal();
   if (mb) { const nb = document.querySelector(".mbox.dsh"); if (nb) nb.scrollTop = mbTop; }
   if (state.tab === "train" && state.active && !state.actForm) tick();
   if (state.shareSess && SHOPT().img) sessPreview();
@@ -2962,7 +2971,7 @@ function backupBanner() {
     `<button class="btn small" data-act="exp-all">${T("Exportar ahora")}</button><button class="btn ghost small" data-act="bk-later">${T("Más tarde")}</button>`);
 }
 function pendingCard() {
-  const rows = nsNewerBanner() + backupBanner() + weightBanner() + cycBanner() + apkTip();
+  const rows = updBanner() + nsNewerBanner() + backupBanner() + weightBanner() + cycBanner() + apkTip();
   return rows ? `<h2>${T("Pendiente")}</h2><div class="plist2" role="status">${rows}</div>` : "";
 }
 function viewTrain() {
@@ -4624,7 +4633,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
 const item = (t, d, act, label, primary) => `<div class="data-item"><div style="flex:1"><div class="t">${t}</div><div class="d">${d}</div></div><button class="btn small${primary ? " primary" : ""}" data-act="${act}">${label}</button></div>`;
 function viewData() {
-  const lastBk = LS.get("wk.lastBackup", 0), sel = SET_GROUPS.some(g => g[0] === state.setTab) ? state.setTab : null, cur = sel || "perfil";
+  const lastBk = LS.get("wk.lastBackup", 0), sel = SET_GROUPS.some(g => g[0] === state.setTab) ? state.setTab : null, cur = sel || "entreno";
   const P = {
     entreno: `
     <h2>${T("Tiempos")}</h2>
@@ -4664,20 +4673,24 @@ function viewData() {
       ${catReady() ? `<div class="srow"><span class="t">${T("Vincular ejercicios")}<small>${T("Une tus nombres con las fichas del catálogo")}</small></span><button class="btn small" data-act="link-open">${T("Abrir")}${(() => { const own = new Set(LS.get("wk.linkOwn", []) || []), c = linkCandidates().filter(x => !own.has(x.k)).length; return c ? ` · ${c}` : ""; })()}</button></div>` : ""}
     </div>
 `,
-    nostr: nostrAccount(),
+    nostr: `${nostrAccount()}
+    ${nostrRelays()}
+    ${nostrBackup(item)}`,
     perfil: `
     ${profSettings()}
     ${persPanel()}
-    ${foodPanel()}
     ${curProf().sex === "m" ? "" : `<h2>${T("Ciclo")}</h2>
     ${cycSettings()}`}
-    ${aiProfPanel()}
     ${profDataTools()}
 `,
-    apariencia: `
+    menu: foodPanel(),
+    ia: aiProfPanel(true),
+    updates: updatesView(),
+    privacidad: privacyView(),
+    general: `
     <h2>${T("Idioma")}</h2>
-    <div class="lgroup"><div class="srow"><label class="t" for="langSel">${T("Idioma de la app")}</label><select id="langSel">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${LANG === k ? "selected" : ""}>${v.name}</option>`).join("")}</select></div></div>
-    <h2>${T("Apariencia")}</h2>
+    <div class="lgroup"><div class="srow"><label class="t" for="langSel">${T("Idioma de la app")}</label><select id="langSel"><option value="auto" ${LS.get("wk.lang", null) ? "" : "selected"}>${T("Del dispositivo")}</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${LS.get("wk.lang", null) === k ? "selected" : ""}>${v.name}</option>`).join("")}</select></div></div>
+    <h2>${T("Tema")}</h2>
     <div class="seg" role="group" aria-label="${T("Tema")}">${THEMES.map(([k, n, d]) => `<button data-theme-set="${k}" class="${curTheme() === k ? "on" : ""}" aria-pressed="${curTheme() === k}">${T(n)}<small>${T(d)}</small></button>`).join("")}</div>
 `,
     avisos: `
@@ -4697,11 +4710,11 @@ function viewData() {
       <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn small" data-act="notice-open">${T("Ver el aviso")}</button><button class="btn small" data-act="welcome-show">${T("Repetir la configuración inicial")}</button></div>
     </div>
     ${aboutLinks()}
-    ${isNative() ? updatesBlock() : `<h2>${T("Instalar en el móvil")}</h2>
+    ${isNative() ? "" : `<h2>${T("Instalar en el móvil")}</h2>
     <div class="panel">${installBlock()}</div>`}
     <h2>${T("Compartir Usus")}</h2>
     <div class="panel">${shareAppBlock()}</div>
-    <h2>${T("Apoyar el proyecto")}</h2>
+    <h2>${T("Apoyar al creador")} ⚡</h2>
     <div class="panel">${donateBlock()}</div>`,
     datos: `
     <h2>${T("Exportar")}</h2>
@@ -4715,7 +4728,7 @@ function viewData() {
     <h2>${T("Importar")}</h2>
     <div class="panel">${item(T("Importar JSON"), T("Copia completa, rutinas o un menú de la semana. Se combina con lo existente; los duplicados se actualizan."), "imp", T("Elegir archivo"))}</div>
     <input type="file" id="impFile" accept="application/json,.json,text/plain,.txt" hidden>
-    ${nostrBackup(item)}
+    <p class="note">${T("Copia cifrada en Nostr: en Ajustes › Nostr.")}</p>
     <h2>${T("Zona peligrosa")}</h2>
     <div class="dzone" role="note"><b>⚠ ${T("Borrar todos los datos")}</b>
       <p>${multiProf() ? T("Se borra todo lo de este perfil en este dispositivo: rutinas, sesiones, plan, peso, diario y ciclo. No se puede deshacer.") : T("Se borra todo lo de este dispositivo: rutinas, sesiones, plan, peso, diario y ciclo. No se puede deshacer.")} ${T("Exporta antes una copia.")}</p>
@@ -4724,16 +4737,18 @@ function viewData() {
   };
   const G = SET_GROUPS.find(g => g[0] === cur);
   return `<div class="ssplit${sel ? " hasdet" : ""}"><div class="slist"><div class="phead"><h1>${T("Ajustes")}</h1></div>
-    ${SET_BLOCKS.map(b => `<div class="lgroup sblk">${b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
+    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
     <p class="sub" style="margin:12px 4px 0">${TN(state.routines.length, "{n} rutina", "{n} rutinas")} · ${TN(state.sessions.length, "{n} sesión", "{n} sesiones")}</p></div>
     <section class="sdet" aria-labelledby="sdT"><button class="back" data-back="set">‹ ${T("Ajustes")}</button><h2 class="sdh" id="sdT">${T(G[1])}</h2>${P[cur]}</section></div>`;
 }
 /* Filas de ajustes: número o interruptor a la derecha */
 const srowN = (id, l, v, attrs, sub) => `<div class="srow"><label class="t" for="${id}">${l}${sub ? `<small>${sub}</small>` : ""}</label><input id="${id}" type="number" inputmode="numeric" ${attrs} value="${esc(v)}"></div>`;
 const srowS = (id, l, on, sub) => `<label class="srow"><span class="t">${l}${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" role="switch" id="${id}" ${on ? "checked" : ""}></label>`;
-/* Ajustes: grupos, cada uno con su pantalla */
-/* En bloques, como en Wavestr: quién eres · cómo entrenas · tus datos · la app */
-const SET_GROUPS = [["perfil", N_("Perfil"), "user"], ["nostr", N_("Cuenta de Nostr"), "key"], ["entreno", N_("Entreno"), "train"], ["avisos", N_("Avisos"), "bell"], ["apariencia", N_("Apariencia e idioma"), "paint"], ["datos", N_("Datos y copias"), "db"], ["acerca", N_("Acerca de"), "info"]];
+/* Ajustes: índice por bloques (USU-015), en el mismo orden en Usus, Wavestr, Tansu y Mimamori:
+   1) lo propio de Usus, arriba y destacado · 2) General · 3) Nostr · 4) Actualizaciones · 5) Privacidad · 6) Acerca de.
+   Cada fila (título y una línea de resumen) abre su pantalla. */
+const SET_GROUPS = [["entreno", N_("Entreno"), "train"], ["avisos", N_("Avisos del entreno"), "bell"], ["menu", N_("Menú y comidas"), "food"], ["ia", N_("Análisis con IA"), "spark"], ["perfil", N_("Perfil"), "user"], ["datos", N_("Datos y copias"), "db"],
+  ["general", N_("General"), "paint"], ["nostr", "Nostr", "key"], ["updates", N_("Actualizaciones"), "upd"], ["privacidad", N_("Privacidad"), "shield"], ["acerca", N_("Acerca de"), "info"]];
 const SICO = {
   user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   train: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
@@ -4741,17 +4756,25 @@ const SICO = {
   paint: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg>',
   db: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
   info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
-  key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>'
+  key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>',
+  food: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2.5-3 6s1 4 3 4v8"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
+  upd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3v5.5h-5.5M12 8v5l3 2"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
-const SET_BLOCKS = [["perfil", "nostr"], ["entreno", "avisos", "apariencia"], ["datos"], ["acerca"]];
+const SET_BLOCKS = [["entreno", "avisos", "menu", "ia", "perfil", "datos"], ["general"], ["nostr"], ["updates"], ["privacidad"], ["acerca"]];
 function setSub(k, lastBk) {
-  if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles y datos personales");
-  if (k === "nostr") { const c = NS.cfg(); return c ? esc(c.name || nsShort(c)) + " · " + nsMethod(c) : T("Sin conectar · copia cifrada y publicar"); }
+  if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles, datos personales y ciclo");
+  if (k === "nostr") { const c = NS.cfg(); return c ? esc(c.name || nsShort(c)) + " · " + nsMethod(c) : T("Cuenta, relés y copias"); }
   if (k === "entreno") return T("Tiempos, esfuerzo, objetivos y catálogo");
   if (k === "avisos") return T((FX.find(x => x[0] === fxMode()) || FX[0])[1]);
-  if (k === "apariencia") return `${T((THEMES.find(x => x[0] === curTheme()) || THEMES[3])[1])} · ${LANGS[LANG]?.name || LANG}`;
+  if (k === "menu") return T("Alimentación, ayuno y preguntas para la IA");
+  if (k === "ia") return T("Salud y experiencia, para el análisis");
+  if (k === "general") return `${LANGS[LANG]?.name || LANG} · ${T((THEMES.find(x => x[0] === curTheme()) || THEMES[3])[1])}`;
   if (k === "datos") return lastBk ? T("última copia {d}", { d: new Date(lastBk).toLocaleDateString(LOC()) }) : T("sin copias todavía");
-  return `${T("versión")} ${APP_VERSION}${BETA ? " beta" : ""}`;
+  if (k === "updates") { if (!isNative()) return `${T("versión")} ${APP_VERSION}${BETA ? " beta" : ""} · ${T("se actualiza sola")}`; const f = updFound(); return f ? T("Hay una versión nueva: {v}", { v: esc(f.v) }) : `${updOn() ? T("Avisos activados") : T("Sin avisos")} · ${updMine()}`; }
+  if (k === "privacidad") return T("A qué se conecta");
+  return T("Versión, código, licencia y apoyar al creador");
 }
 /* Donaciones: se copian al tocar */
 const DONATE = [
@@ -4781,20 +4804,6 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const canReceiveShare = () => isNative() || (isStandalone() && /Android/i.test(navigator.userAgent));
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const SIGN_FP = "28:B6:FF:4A:8F:61:F6:88:D4:B4:9D:C7:E8:B7:2D:95:D5:D9:44:45:D2:A2:30:07:1A:FA:72:B1:B2:D0:3E:C8";
-function updatesBlock() {
-  return `<h2>${T("Actualizaciones")}</h2>
-    <div class="panel"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:1.05rem">Usus ${APP_VERSION}${BETA ? " beta" : ""}</b><span class="badge-ok">${T("App Android")}</span></div>
-      <p class="muted" style="font-size:.85rem;margin:6px 0 0">${T("Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen.")}</p>
-      <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn small primary" href="${REL_URL}" target="_blank" rel="noopener">${T("Ver versiones")} ↗</a><button class="btn small" data-act="news-open">${T("Novedades de la {v}", { v: APP_VERSION })}</button></div></div>
-    <div class="panel" style="margin-top:10px"><b>${T("Actualizar con Zapstore")}</b>
-      <p class="muted" style="font-size:.85rem;margin:4px 0 0">${T("La tienda de apps de Nostr: instala Usus desde ella y te avisa de cada versión nueva.")}</p>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn small" href="https://zapstore.dev/apps/io.github.oluengo.usus" target="_blank" rel="noopener">${T("Usus en Zapstore")} ↗</a></div></div>
-    <div class="panel" style="margin-top:10px"><b>${T("Avisos automáticos con Obtainium")}</b>
-      <p class="muted" style="font-size:.85rem;margin:4px 0 0">${T("App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.")}</p>
-      <ol class="muted" style="font-size:.85rem;margin:8px 0 0;padding-left:20px"><li>${T("Instala Obtainium.")}</li><li>${T("«Añadir app» y pega el enlace:")} <code>github.com/oluengo/usus</code></li></ol>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn small" data-copy="https://github.com/oluengo/usus">${T("Copiar enlace")}</button><a class="btn small" href="https://github.com/ImranR98/Obtainium" target="_blank" rel="noopener">Obtainium ↗</a></div>
-      <details style="margin-top:10px"><summary class="muted" style="font-size:.85rem;cursor:pointer">${T("Comprobar que el APK es original")}</summary><p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Huella SHA-256 del certificado de firma:")}<br><code style="word-break:break-all">${SIGN_FP}</code></p></details></div>`;
-}
 function installBlock() {
   if (isStandalone()) return `<p class="muted" style="font-size:.85rem;margin:0">${T("Ya la estás usando como app instalada.")}</p>`;
   return `<p class="muted" style="font-size:.85rem;margin:0">${T("Usus es una app web (PWA): se instala desde el navegador, sin tienda, y funciona sin conexión.")}</p>
@@ -4807,6 +4816,11 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.17.0", [
+    N_("Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."),
+    N_("App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."),
+    N_("Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas.")
+  ]],
   ["3.16.0", [
     N_("Menú: si comes otra cosa (⇄), valóralo con una barra de 0 a 12, con su color (la misma escala que Kiroku): proteína y verde, arriba; frito, dulce o embutido, abajo. Escribir qué comiste queda opcional. Si el menú trae el índice de cada plato, sale en la tarjeta y ✓ lo toma; la valoración va al historial, a la copia y al análisis con IA.")
   ]],
@@ -5460,7 +5474,7 @@ function profFormModal() {
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Color")}</span>
     <div class="pcols">${PCOLORS.map(c => `<button data-pfcol="${c}" style="background:${c}" aria-pressed="${f.color === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
     ${f.sex === "f" ? `<div class="pcyc"><label class="pcyh"><b>${T("Registro de la regla")}</b><input type="checkbox" role="switch" id="pfCyc" ${f.cyc ? "checked" : ""}></label>${CYC_INFO()}</div>` : ""}
-    ${f.forMain ? "" : `<label class="pcat pcyh"><span><b>${T("Catálogo de ejercicios")}</b><small class="muted" style="display:block;font-size:.8rem">${T("Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App.")}</small></span><input type="checkbox" role="switch" id="pfCat" ${f.cat ? "checked" : ""}></label>
+    ${f.forMain ? "" : `<label class="pcat pcyh"><span><b>${T("Catálogo de ejercicios")}</b><small class="muted" style="display:block;font-size:.8rem">${T("Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.")}</small></span><input type="checkbox" role="switch" id="pfCat" ${f.cat ? "checked" : ""}></label>
       <h3 class="wh">${T("Empezar con")}</h3>
       <button class="popt${f.from === "empty" ? " on" : ""}" data-pffrom="empty"><i></i><span><b>${T("Vacío")}</b><small>${T("Sin rutinas.")}</small></span></button>
       <button class="popt${f.from === "copy" ? " on" : ""}" data-pffrom="copy"><i></i><span><b>${PROFS().length > 1 ? T("Rutinas de otro perfil") : T("Copiar rutinas de {x}", { x: esc(profName(curProf())) })}</b><small>${T("Solo las rutinas. Ningún registro.")}</small></span></button>
@@ -6218,7 +6232,7 @@ function nsPostModal() {
       ${p.k === "sess" ? `<label class="shopt"><span>${T("Con la imagen del entreno")}<small class="muted" style="display:block;font-size:.78rem">${T("Se sube a un servidor Blossom y queda pública.")}</small></span><input type="checkbox" role="switch" id="nsImg" ${p.img ? "checked" : ""}></label>` : ""}
       ${b ? `<p class="nsbusy" role="status">${esc(b)}</p>` : ""}
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="ns-post-close">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="ns-post-go" ${b ? "disabled" : ""}>${T("Publicar")}</button></div>`
-    : `<p>${T("Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr.")}</p>
+    : `<p>${T("Para publicar, conecta antes tu cuenta en Ajustes › Nostr.")}</p>
       <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="ns-post-close">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="ns-go-set">${T("Conectar")}</button></div>`}
   </div></div>`;
 }
@@ -6247,10 +6261,10 @@ function nsAvatar(c, px) {
   const p = c?.prof || {}, name = p.display || c?.name || "?";
   return `<span class="nspic" style="width:${px}px;height:${px}px;font-size:${Math.round(px * .38)}px;background:${nsGrad(c?.pubkey)}"><span aria-hidden="true">${esc(nsInit(name))}</span>${p.picture ? `<img src="${esc(p.picture)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove()">` : ""}</span>`;
 }
-/* Ajustes → Cuenta de Nostr, como en Wavestr: la cuenta en una fila; Usus no cambia el perfil */
+/* Ajustes → Nostr → Cuenta, como en Wavestr: la cuenta en una fila; Usus no cambia el perfil */
 function nostrAccount() {
   const c = NS.cfg();
-  if (!c) return `<div class="panel"><b>${T("Sin cuenta")}</b><p class="muted" style="font-size:.88rem;margin:4px 0 12px">${T("Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr.")}</p>
+  if (!c) return `<div class="panel"><b>${T("Sin cuenta")}</b><p class="muted" style="font-size:.88rem;margin:4px 0 12px">${T("Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.")}</p>
     ${isNative() ? `<button class="btn primary nsbtn" style="width:100%" data-act="ns-amber" ${state.nsBusy ? "disabled" : ""}>${NS_ICO}${T("Entrar con Amber")}</button><p class="muted" style="font-size:.82rem;margin:14px 0 4px">${T("O con un bunker (nsec.app, nsecBunker…):")}</p>`
       : `<button class="btn primary nsbtn" style="width:100%" data-act="ns-ext" ${state.nsBusy ? "disabled" : ""}>${NS_ICO}${T("Entrar con extensión")}</button><p class="muted" style="font-size:.8rem;margin:4px 0 0">${T("Alby, nos2x… u otra extensión de Nostr del navegador.")}</p><p class="muted" style="font-size:.82rem;margin:14px 0 4px">${T("O con un bunker (nsec.app, nsecBunker…):")}</p>`}
     <label class="muted" for="nsBunker" style="font-size:.85rem">${T("Dirección del bunker")}</label>
@@ -6271,20 +6285,25 @@ function nostrAccount() {
     <button class="btn" style="margin-top:10px" data-act="ns-off">${T("Desconectar")}</button>
     ${nsBusyLine()}</div>`;
 }
+/* Ajustes → Nostr → Relés: los que usa Usus (de momento no se cambian desde la app) */
+function nostrRelays() {
+  return `<h2>${T("Relés")}</h2><div class="panel"><ul class="nsrel">${nsRelays().map(u => `<li><code>${esc(u)}</code></li>`).join("")}</ul>
+    <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).", { b: esc(NS_BLOSSOM.map(u => u.replace(/^https:\/\//, "")).join(", ")) })}</p></div>`;
+}
 function nostrBackup(item) {
   const c = NS.cfg(), when = t => new Date(t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" });
-  if (c?.method === "npub") return `<h2>Nostr</h2><div class="panel">${item(T("Copia en Nostr"), T("Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr."), "ns-go-set", T("Cuenta"))}</div>`;
+  if (c?.method === "npub") return `<h2>Nostr</h2><div class="panel">${item(T("Copia en Nostr"), T("Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."), "ns-go-set", T("Cuenta"))}</div>`;
   return `<h2>Nostr</h2><div class="panel">${c ? `
     ${item(T("Guardar copia en Nostr"), T("Rutinas, entrenos, diario y ajustes, por separado y cifrados para que solo tú puedas leerlos.") + (c.lastBk ? " " + T("Última: {d}.", { d: when(c.lastBk) }) : ""), "ns-bk-save", T("Guardar"), true)}
     ${item(T("Recuperar de Nostr"), T("Eliges qué apartados traer; se combinan con lo que hay en este perfil."), "ns-bk-load", T("Recuperar"))}
     <label class="srow" style="cursor:pointer"><span class="t">${T("Copia automática")}<small class="muted" style="display:block;font-size:.8rem">${T("Al terminar cada sesión. Al abrir Usus, avisa si hay una copia más nueva.")}</small></span><input type="checkbox" role="switch" id="nsAuto" ${nsAutoOn() ? "checked" : ""}></label>`
-  : `${item(T("Copia en Nostr"), T("Conecta antes tu cuenta en Ajustes → Cuenta de Nostr."), "ns-go-set", T("Conectar"))}`}
+  : `${item(T("Copia en Nostr"), T("Conecta antes tu cuenta, arriba en esta pantalla."), "ns-go-set", T("Conectar"))}`}
     ${nsBusyLine()}</div>`;
 }
 const NS_ICO = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20c2-6 6-9 12-10M16 10c1.5-2 2-4 1.5-6-2 0-4 1-5 3"/><circle cx="7" cy="17" r="1"/></svg>';
 /* ---------- Comidas (3.9.0): lo que comes cada día y preguntas para tu IA («¿qué ceno?») ----------
    Como el plan con IA: Usus solo prepara la pregunta, con lo comido, el entreno del día y tus preferencias, y la
-   copias o compartes tú. Sin calorías, pesos ni dietas. Las intolerancias y preferencias van en Ajustes → Perfil
+   copias o compartes tú. Sin calorías, pesos ni dietas. Las intolerancias y preferencias van en Ajustes → Menú y comidas
    (wk.food, por perfil y en la copia, apartado Ajustes); lo comido, en el diario (e.meals, apartado Diario).
    3.10.0: es ante todo un registro (también «entre horas» y agua en vasos, e.water); la pregunta para la IA va plegada
    debajo y se puede quitar en Perfil → Alimentación (wk.food.ai). Lo comido sale en el CSV y en el resumen para la IA. */
@@ -6377,7 +6396,7 @@ function foodSheet(k, e) {
       <div class="chips fchips" role="group" aria-label="${T("Pregunta")}" style="margin-top:0">${FOOD_Q.map(([x, n]) => `<button data-fq="${x}" class="${q === x ? "on" : ""}" aria-pressed="${q === x}">${T(n)}</button>`).join("")}</div>
       ${q === "antes" ? `<input type="text" id="fqAntes" data-fqx="antes" value="${esc(state.foodX?.antes || "")}" placeholder="${T("Ej. pizza para cenar")}" aria-label="${T("Qué vas a comer y cuándo")}" style="margin-top:10px">` : ""}
       ${q === "libre" ? `<input type="text" id="fqLibre" data-fqx="libre" value="${esc(state.foodX?.libre || "")}" placeholder="${T("Ej. ¿qué llevo al trabajo para picar?")}" aria-label="${T("Tu pregunta")}" style="margin-top:10px">` : ""}
-      <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Incluye: {x}.", { x: inc.join(" · ") })}${has ? "" : ` <button class="verb" data-act="go-perfil">${T("Añade intolerancias y preferencias en tu perfil")}</button>`}</p>
+      <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Incluye: {x}.", { x: inc.join(" · ") })}${has ? "" : ` <button class="verb" data-act="go-menu">${T("Añade intolerancias y preferencias en Ajustes › Menú y comidas")}</button>`}</p>
       <div class="row" style="margin-top:10px"><button class="btn primary" style="flex:1" data-act="food-copy">${T("Copiar")}</button><button class="btn shbtn" style="flex:1" data-act="food-share">${SHARE_ICO}${T("Compartir")}</button></div>
       <p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Pégala en tu IA (ChatGPT, Claude, Gemini…). Usus no envía nada; nunca lleva tu peso ni el ciclo.")}</p>
       <details class="aimanual"><summary>${T("Ver la pregunta")}</summary><pre class="fprompt">${esc(foodPrompt(k))}</pre></details>
@@ -6798,7 +6817,7 @@ function menuSheet(k) {
       <span>${T("Comensales")}</span><div class="fwater"><button class="btn small" data-act="menu-ppl-" ${c.people > 1 ? "" : "disabled"} aria-label="${T("Uno menos")}">−</button><b>${c.people}</b><button class="btn small" data-act="menu-ppl+" aria-label="${T("Uno más")}">+</button></div>
       <span>${T("Tiempo entre semana")}</span><div class="chips fchips">${MENU_TIME.map(t => chip("mtime", t, c.time === t, `${t} min`)).join("")}</div>
       <span>${T("Presupuesto")}</span><div class="chips fchips">${MENU_BUD.map(([b, l]) => chip("mbud", b, c.budget === b, T(l))).join("")}</div></div>
-      ${Object.keys(foodParts()).length ? `<p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Con tus preferencias: {x}.", { x: esc(foodSummary()) })}</p>` : `<p class="muted" style="font-size:.8rem;margin:10px 0 0"><button class="verb" data-act="go-perfil">${T("Añade intolerancias y preferencias en tu perfil")}</button></p>`}
+      ${Object.keys(foodParts()).length ? `<p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Con tus preferencias: {x}.", { x: esc(foodSummary()) })}</p>` : `<p class="muted" style="font-size:.8rem;margin:10px 0 0"><button class="verb" data-act="go-menu">${T("Añade intolerancias y preferencias en Ajustes › Menú y comidas")}</button></p>`}
       ${(LS.get("wk.menuNext", "") || "").trim() ? `<p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Y lo que pediste tras la semana anterior: {x}", { x: esc(LS.get("wk.menuNext", "")) })}</p>` : ""}
       <div class="row" style="margin-top:12px"><button class="btn primary" style="flex:1" data-act="menu-copy">${T("Copiar")}</button><button class="btn shbtn" style="flex:1" data-act="menu-share">${SHARE_ICO}${T("Compartir")}</button></div>
       <details class="aimanual"><summary>${T("Ver la pregunta")}</summary><pre class="fprompt">${esc(menuPrompt())}</pre></details>
@@ -6978,6 +6997,133 @@ async function readMenuHash() {
   menuImport(JSON.stringify(j));
 }
 window.addEventListener("hashchange", () => { readMenuHash(); });
+/* ---------- Actualizaciones (USU-015): aviso de versiones nuevas, solo en el APK ----------
+   Opcional y de serie en No. Con Sí: como mucho una vez al día, al abrir la app; nunca en segundo plano, con un tiempo
+   de espera corto y sin reintentos. Solo pregunta a api.github.com por la última release de su canal (el APK estable,
+   por la estable; el beta, por «usus-beta») y no envía ningún dato. No descarga ni instala nada: el aviso abre la
+   página de la release en el navegador. «Buscar ahora» funciona aunque el aviso esté en No. La PWA se actualiza sola. */
+const UPD_API = BETA ? "https://api.github.com/repos/oluengo/usus/releases/tags/usus-beta" : "https://api.github.com/repos/oluengo/usus/releases/latest";
+const UPD_MS = 6000;
+const updOn = () => LS.get("wk.updOn", false) === true;
+/* Versión instalada: en el APK beta, con su número de compilación (3.17.0-beta.150) */
+const updMine = () => BETA && window.USUS_BETA_N ? `${APP_VERSION}-beta.${window.USUS_BETA_N}` : APP_VERSION;
+const updParts = v => { const m = /(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?/.exec(String(v || "")); return m ? [+m[1], +m[2], +m[3], +(m[4] || 0)] : null; };
+const updNewer = (a, b) => { const x = updParts(a), y = updParts(b); if (!x || !y) return false; for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+const updChannel = () => BETA ? T("canal beta") : T("canal estable");
+/* Versión nueva encontrada (y aún no instalada) */
+const updFound = () => { const f = LS.get("wk.updFound", null); return f && updNewer(f.v, updMine()) ? f : null; };
+const updSafeUrl = u => /^https:\/\/github\.com\/oluengo\/usus\/releases\//.test(String(u || "")) ? u : REL_URL;
+
+async function updFetch() {
+  const ac = new AbortController(), to = setTimeout(() => ac.abort(), UPD_MS);
+  try {
+    const r = await fetch(UPD_API, { signal: ac.signal, cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+    if (!r.ok) throw new Error(String(r.status));
+    const j = await r.json(), v = (/(\d+\.\d+\.\d+(?:-beta\.\d+)?)/.exec(`${j.name || ""} ${j.tag_name || ""}`) || [])[1];
+    if (!v) throw new Error("sin versión");
+    return { v, url: updSafeUrl(j.html_url) };
+  } finally { clearTimeout(to); }
+}
+const updPlug = () => (isNative() && window.Capacitor?.Plugins?.UsusTimer) || null;
+/* Notificación del sistema, una vez por versión. Si no se puede (permiso negado), el aviso sale en Hoy y en Ajustes. */
+async function updNotify(f) {
+  if (LS.get("wk.updNotified", null) === f.v) return;
+  LS.set("wk.updNotified", f.v);
+  let shown = false;
+  try { const r = await updPlug()?.update?.({ title: T("Usus {v} disponible", { v: f.v }), text: T("Tienes la {v}. Toca para ver las novedades y descargarla.", { v: updMine() }), url: f.url, channel: T("Versiones nuevas") }); shown = !!r?.shown; } catch {}
+  if (!shown) { LS.set("wk.updFound", { ...f, inApp: true }); render(); }
+}
+/* Al abrir la app, con el aviso activado: como mucho una vez al día */
+async function updAuto() {
+  if (!isNative() || !updOn()) return;
+  const today = dayKey(Date.now()); if (LS.get("wk.updDay", null) === today) return;
+  LS.set("wk.updDay", today);   // antes de mirar: sin reintentos ese día, aunque falle
+  try {
+    const x = await updFetch();
+    if (updNewer(x.v, updMine())) { const old = LS.get("wk.updFound", null); LS.set("wk.updFound", old?.v === x.v ? { ...old, ...x } : x); await updNotify(x); }
+    else LS.set("wk.updFound", null);
+  } catch {}
+}
+/* «Buscar ahora»: tres resultados (hay nueva · al día · sin conexión) */
+async function updCheckNow() {
+  if (state.updBusy) return;
+  state.updBusy = true; state.updRes = null; render();
+  let res;
+  try {
+    const x = await updFetch();
+    if (updNewer(x.v, updMine())) { const old = LS.get("wk.updFound", null); LS.set("wk.updFound", old?.v === x.v ? { ...old, ...x } : x); res = { k: "new", ...x }; }
+    else { LS.set("wk.updFound", null); res = { k: "ok" }; }
+  } catch { res = { k: "off" }; }
+  state.updBusy = false; state.updRes = res; render();
+}
+async function updSet(on) {
+  LS.set("wk.updOn", on); LS.set("wk.updAsked", true);
+  if (on) { try { await updPlug()?.ask?.(); } catch {} LS.set("wk.updDay", null); updAuto(); }   // Android 13+: el permiso se pide solo al activarlo
+  render();
+}
+const updLink = f => `<a class="btn small primary" href="${esc(f.url)}" target="_blank" rel="noopener">${T("Ver y descargar")} ↗</a>`;
+/* Ajustes → Actualizaciones */
+function updatesView() {
+  if (!isNative()) return `<div class="panel"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:1.05rem">Usus ${APP_VERSION}${BETA ? " beta" : ""}</b></div>
+      <p class="muted" style="font-size:.88rem;margin:6px 0 0">${T("La web se actualiza sola.")}</p>
+      <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn small" data-act="news-open">${T("Novedades de la {v}", { v: APP_VERSION })}</button></div></div>`;
+  const r = state.updRes, f = updFound();
+  const res = state.updBusy ? `<p class="updres" role="status">${T("Buscando…")}</p>`
+    : r?.k === "new" ? `<div class="updres new" role="status"><span>${T("Hay una versión nueva: {v}", { v: esc(r.v) })}</span>${updLink(r)}</div>`
+    : r?.k === "ok" ? `<p class="updres ok" role="status">${T("Estás al día ({v}).", { v: esc(updMine()) })}</p>`
+    : r?.k === "off" ? `<p class="updres off" role="status">${T("Sin conexión. Prueba más tarde.")}</p>`
+    : f ? `<div class="updres new" role="status"><span>${T("Hay una versión nueva: {v}", { v: esc(f.v) })}</span>${updLink(f)}</div>` : "";
+  return `<div class="lgroup">
+      <div class="srow"><span class="t" id="updOnL">${T("Avisar de versiones nuevas")}</span><div class="seg mini" role="group" aria-labelledby="updOnL"><button data-act="upd-on" class="${updOn() ? "on" : ""}" aria-pressed="${updOn()}">${T("Sí")}</button><button data-act="upd-off" class="${updOn() ? "" : "on"}" aria-pressed="${!updOn()}">${T("No")}</button></div></div>
+    </div>
+    <p class="note">${T("Con el aviso activado, Usus se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo.")}</p>
+    <div class="panel" style="margin-top:12px"><p style="margin:0">${T("Versión instalada: {v} · {c}", { v: esc(updMine()), c: updChannel() })}</p>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn small" data-act="upd-check" ${state.updBusy ? "disabled" : ""}>${T("Buscar ahora")}</button><button class="btn small" data-act="news-open">${T("Novedades de la {v}", { v: APP_VERSION })}</button></div>
+      ${res}</div>
+    ${updatesMore()}`;
+}
+/* Lo que ya había en el APK: Zapstore, Obtainium y la huella de la firma */
+function updatesMore() {
+  return `<div class="panel" style="margin-top:10px"><b>${T("Actualizar con Zapstore")}</b>
+      <p class="muted" style="font-size:.85rem;margin:4px 0 0">${T("La tienda de apps de Nostr: instala Usus desde ella y te avisa de cada versión nueva.")}</p>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn small" href="https://zapstore.dev/apps/io.github.oluengo.usus" target="_blank" rel="noopener">${T("Usus en Zapstore")} ↗</a><a class="btn small" href="${REL_URL}" target="_blank" rel="noopener">${T("Ver versiones")} ↗</a></div></div>
+    <div class="panel" style="margin-top:10px"><b>${T("Avisos automáticos con Obtainium")}</b>
+      <p class="muted" style="font-size:.85rem;margin:4px 0 0">${T("App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.")}</p>
+      <ol class="muted" style="font-size:.85rem;margin:8px 0 0;padding-left:20px"><li>${T("Instala Obtainium.")}</li><li>${T("«Añadir app» y pega el enlace:")} <code>github.com/oluengo/usus</code></li></ol>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn small" data-copy="https://github.com/oluengo/usus">${T("Copiar enlace")}</button><a class="btn small" href="https://github.com/ImranR98/Obtainium" target="_blank" rel="noopener">Obtainium ↗</a></div>
+      <details style="margin-top:10px"><summary class="muted" style="font-size:.85rem;cursor:pointer">${T("Comprobar que el APK es original")}</summary><p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Huella SHA-256 del certificado de firma:")}<br><code style="word-break:break-all">${SIGN_FP}</code></p></details></div>
+    <p class="note">${T("Al instalar una versión nueva encima, tus datos se mantienen.")}</p>`;
+}
+/* Hoy: si la notificación no se pudo mostrar (permiso negado) */
+function updBanner() {
+  const f = updFound(); if (!isNative() || !f || !f.inApp || f.x) return "";
+  return prow("var(--accent)", T("Usus {v} disponible", { v: esc(f.v) }), T("Tienes la {v}. Toca para ver las novedades y descargarla.", { v: esc(updMine()) }),
+    `${updLink(f)}<button class="btn ghost small" data-act="upd-x">${T("Ahora no")}</button>`);
+}
+/* Una sola vez, después de instalar o actualizar: ¿te aviso? */
+function updAskModal() {
+  if (!isNative() || !LS.get("wk.welcomed", false) || LS.get("wk.updAsked", false) || state.newsOpen || state.incoming || run || state.pform || state.catAsk) return "";
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="uaT"><div class="mbox">
+    ${mHead("uaT", T("¿Te aviso de versiones nuevas?"), "upd-ask-no")}
+    <p class="muted" style="margin:0">${T("Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones.")}</p>
+    <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="upd-ask-no">${T("No")}</button><button class="btn primary" style="flex:1" data-act="upd-ask-yes">${T("Sí, avísame")}</button></div>
+  </div></div>`;
+}
+
+/* Ajustes → Privacidad: a qué se conecta Usus */
+function privacyView() {
+  const c = NS.cfg(), row = (t, d, on) => `<div class="srow"><span class="t">${t}<small>${d}</small></span><span class="pstat${on ? " on" : ""}">${on ? T("Activo") : T("No")}</span></div>`;
+  return `<p class="ppromise">${T("Sin Nostr ni avisos de actualización, Usus no se conecta a nada.")}</p>
+    <h2>${T("A qué se conecta")}</h2>
+    <div class="lgroup">
+      ${row("Nostr", c ? T("Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.", { r: nsRelays().map(u => u.replace(/^wss:\/\//, "")).join(", ") }) : T("Solo si conectas tu cuenta en Ajustes › Nostr."), !!c)}
+      ${row(T("IA"), T("Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."), false)}
+      ${isNative() ? row("GitHub", T("api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."), updOn())
+        : `<div class="srow"><span class="t">GitHub<small>${T("La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión.")}</small></span></div>`}
+    </div>
+    <p class="note">${T("Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.")}</p>
+    <div class="row" style="margin-top:10px"><a class="btn small" href="${REPO}/blob/main/PRIVACY.md" target="_blank" rel="noopener">${T("Política de privacidad")} ↗</a></div>`;
+}
 /* ---------- Eventos ---------- */
 document.addEventListener("toggle", ev => { const g = ev.target; if (g?.dataset?.rg === undefined) return; const op = LS.get("wk.rgOpen", {}) || {}; if (op[g.dataset.rg] !== g.open) { op[g.dataset.rg] = g.open; LS.set("wk.rgOpen", op); } }, true);
 document.addEventListener("click", async ev => {
@@ -7295,6 +7441,12 @@ document.addEventListener("click", async ev => {
     case "news-all": state.newsOpen = "all"; render(); break;
     case "news-close": LS.set("wk.seenVersion", APP_VERSION); state.newsOpen = null; render(); break;
     case "news-open": state.newsOpen = "all"; render(); break;
+    case "upd-on": updSet(true); break;
+    case "upd-off": updSet(false); break;
+    case "upd-check": updCheckNow(); break;
+    case "upd-x": { const f = LS.get("wk.updFound", null); if (f) LS.set("wk.updFound", { ...f, x: true }); render(); break; }
+    case "upd-ask-no": LS.set("wk.updAsked", true); LS.set("wk.updOn", false); render(); break;
+    case "upd-ask-yes": updSet(true); break;
     case "install": if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; render(); } break;
     case "suppedit": state.suppEdit = !state.suppEdit; render(); break;
     case "suppadd": { const l = DY.supps(); l.push({ id: uid(), name: "", dose: "", unit: "", when: "", created: Date.now() }); DY.saveSupps(l); state.suppEdit = true; render();
@@ -7475,6 +7627,7 @@ document.addEventListener("click", async ev => {
       if (!x.trim()) { state.foodManual = true; render(); $("#foodPaste")?.focus(); toast(T("No se ha podido leer lo copiado: pégalo aquí")); break; }
       foodSaveAnswer(state.day || dayKey(Date.now()), x); break; }
     case "food-paste": foodSaveAnswer(state.day || dayKey(Date.now()), $("#foodPaste")?.value); break;
+    case "go-menu": state.dsheet = null; state.tab = "data"; state.setTab = "menu"; render(); window.scrollTo(0, 0); break;
     case "go-perfil": state.dsheet = null; state.tab = "data"; state.setTab = "perfil"; render(); window.scrollTo(0, 0); break;
     case "w-skip": LS.set("wk.weightSkip", weekStart(Date.now())); render(); break;
     case "w-goal": { const v = $("#wGoal")?.value.trim(); if (!v) { LS.set("wk.weightGoal", null); toast(T("Objetivo quitado")); render(); break; }
@@ -7572,7 +7725,7 @@ document.addEventListener("change", async ev => {
   if (tg.id === "ap_birth" || tg.id === "ap_height") { const f = { ...(aiProf() || {}) }; if (tg.id === "ap_birth") f.birth = tg.value; else f.height = Math.round(+tg.value) || ""; LS.set("wk.aiProf", aiHasData(f) ? f : null); render(); return; }
   if (tg.id === "weighOn") { LS.set("wk.weighOn", tg.checked); render(); return; }
   if (tg.id === "wGoal") { const v = tg.value.trim(); if (!v) { LS.set("wk.weightGoal", null); render(); return; } const g = parseKg(v); if (g === null) { toast(T("Escribe un objetivo válido, por ejemplo {v}", { v: 70 })); return; } LS.set("wk.weightGoal", g); toast(T("Objetivo: {v}", { v: fmtW(g) })); render(); return; }
-  if (tg.id === "langSel") { LS.set("wk.lang", tg.value); setLang(tg.value); render(); return; }
+  if (tg.id === "langSel") { const l = tg.value === "auto" ? null : tg.value; LS.set("wk.lang", l); setLang(l || detectLang()); render(); return; }
   if (tg.dataset.myeq) { const k = tg.dataset.myeq, l = (myEquip() || []).filter(z => z !== k); if (tg.checked) l.push(k); LS.set("wk.equip", l.length ? MAT_ORDER(l) : null); render(); return; }
   if (tg.id === "catChk") { LS.set("wk.catalog", tg.checked); state.routView = null; if (tg.checked) { toast(T("Catálogo activado")); render(); const c = await loadCatalog(); if (!c) toast(T("No se pudo cargar el catálogo. Se volverá a intentar al abrir la app.")); } else toast(T("Catálogo desactivado")); render(); return; }
   if (tg.id === "isTech") { state.issueTech = tg.checked; render(); return; }
@@ -7685,6 +7838,7 @@ const I18N = {
     "¿Salir sin añadir nada?": "Vols sortir sense afegir res?",
     "¿Salir sin crear el perfil?": "Vols sortir sense crear el perfil?",
     "¿Salir sin guardar tus respuestas?": "Vols sortir sense desar les teves respostes?",
+    "¿Te aviso de versiones nuevas?": "T'aviso de versions noves?",
     "¿Terminar la sesión? Se guarda lo que has hecho.": "Vols acabar la sessió? Es desa el que has fet.",
     "¿Terminar y guardar igualmente? Se guardan solo las series hechas ({n} pendientes en total).": "Vols acabar i desar igualment? Només es desen les sèries fetes ({n} pendents en total).",
     "‹ › cambia al ejercicio anterior o siguiente de su escalera. Toca un nombre para ver su ficha. Después podrás editar las rutinas en Biblioteca.": "‹ › canvia a l'exercici anterior o següent de la seva escala. Toca un nom per veure'n la fitxa. Després podràs editar les rutines a Biblioteca.",
@@ -7767,6 +7921,7 @@ const I18N = {
     "4 semanas": "4 setmanes",
     "a": "a",
     "a las {h}": "a les {h}",
+    "A qué se conecta": "A què es connecta",
     "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta.": "A, B… = ordre. A1, A2 = supersèrie o circuit: es fan seguits i es repeteix la volta.",
     "Abriendo Amber…": "Obrint Amber…",
     "Abrir": "Obrir",
@@ -7808,12 +7963,14 @@ const I18N = {
     "Ajustes en grupos, cada uno con su pantalla: Perfil, Entreno, Avisos, Apariencia e idioma, Datos y copias, y Acerca de. Interruptores para activar opciones.": "Ajustos en grups, cadascun amb la seva pantalla: Perfil, Entrenament, Avisos, Aparença i idioma, Dades i còpies, i Quant a. Interruptors per activar opcions.",
     "Ajustes reorganizado en pestañas: Entreno, Cuerpo, App y Datos. El perfil queda arriba; para cambiar o añadir perfiles, botón «Perfiles».": "Ajustos reorganitzat en pestanyes: Entrenament, Cos, App i Dades. El perfil queda a dalt; per canviar o afegir perfils, botó «Perfils».",
     "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar.": "Ajustos, ordenats en blocs com a Wavestr, amb un apartat nou «Compte de Nostr»: la teva foto, nom i verificació, i la clau pública i Lightning per copiar.",
+    "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de.": "Ajustos, per blocs i en el mateix ordre que les altres apps: el d'Usus a dalt (Entrenament, Avisos de l'entrenament, Menú i àpats, Anàlisi amb IA, Perfil, Dades i còpies), i després General (idioma i tema), Nostr (compte, relés i còpies), Actualitzacions, Privadesa i Quant a.",
     "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan.": "En actualitzar canvien els exercicis; el nom, els dies, la variant i les teves sessions no es toquen.",
     "Al actualizar, en lugar de la ventana de novedades sale un aviso breve que se oculta solo. Las novedades siguen en Ajustes → Acerca de (tocando la versión).": "En actualitzar, en lloc de la finestra de novetats surt un avís breu que s'amaga sol. Les novetats continuen a Ajustos → Quant a (tocant la versió).",
     "Al añadir un plan recibido o de la IA, si sus letras de variante ya las usan tus rutinas, se cambian por otras libres para no mezclar planes.": "En afegir un pla rebut o de la IA, si les seves lletres de variant ja les fan servir les teves rutines, es canvien per altres de lliures per no barrejar plans.",
     "Al cambiar de perfil te quedas en la misma pantalla (por ejemplo, Ajustes) en vez de volver a Hoy.": "En canviar de perfil et quedes a la mateixa pantalla (per exemple, Ajustos) en lloc de tornar a Avui.",
     "Al crearlo eliges qué rutinas van en cada variante y qué días tocan.": "En crear-lo tries quines rutines van a cada variant i quins dies toquen.",
     "Al final, una línea que empiece por «PARA EL PRÓXIMO MENÚ:» con los cambios resumidos en una frase.": "Al final, una línia que comenci per «PER AL PROPER MENÚ:» amb els canvis resumits en una frase.",
+    "Al instalar una versión nueva encima, tus datos se mantienen.": "En instal·lar una versió nova a sobre, les teves dades es mantenen.",
     "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla": "En marcar una sèrie, pregunta quantes repeticions (o segons) te'n van faltar per completar-la",
     "Al saltar un descanso, cuenta atrás de preparación antes de la siguiente serie, por tiempo o por repeticiones, también desde la notificación (Ajustes → Tiempos → Preparación; con 0, directo).": "En saltar un descans, compte enrere de preparació abans de la sèrie següent, per temps o per repeticions, també des de la notificació (Ajustos → Temps → Preparació; amb 0, directe).",
     "Al terminar (s)": "En acabar (s)",
@@ -7827,12 +7984,14 @@ const I18N = {
     "Algo más": "Alguna cosa més",
     "Algo no funciona como debería": "Alguna cosa no funciona com hauria",
     "Alimentación": "Alimentació",
+    "Alimentación, ayuno y preguntas para la IA": "Alimentació, dejuni i preguntes per a la IA",
     "Alimentación, en Ajustes → Perfil: intolerancias y alergias, tipo de alimentación, objetivos y lo que no te gusta, con selectores plegables. También las usa el plan con IA.": "Alimentació, a Ajustos → Perfil: intoleràncies i al·lèrgies, tipus d'alimentació, objectius i el que no t'agrada, amb selectors plegables. També les fa servir el pla amb IA.",
     "Alimentación: {x}": "Alimentació: {x}",
     "Alternativas": "Alternatives",
     "Altura (cm)": "Alçada (cm)",
     "amarillo": "groc",
     "analisis": "analisi",
+    "Análisis con IA": "Anàlisi amb IA",
     "Análisis guardado": "Anàlisi desada",
     "Análisis guardado: se tendrá en cuenta en el próximo menú": "Anàlisi desada: es tindrà en compte al proper menú",
     "Analizar con IA externa": "Analitzar amb IA externa",
@@ -7857,7 +8016,7 @@ const I18N = {
     "Antojos": "Desitjos",
     "Añade al menos una fase con variante": "Afegeix almenys una fase amb variant",
     "Añade al menos una fase con variante y semanas.": "Afegeix almenys una fase amb variant i setmanes.",
-    "Añade intolerancias y preferencias en tu perfil": "Afegeix intoleràncies i preferències al teu perfil",
+    "Añade intolerancias y preferencias en Ajustes › Menú y comidas": "Afegeix intoleràncies i preferències a Ajustos › Menú i àpats",
     "Añade tus suplementos en Diario → Gestionar.": "Afegeix els suplements a Diari → Gestiona.",
     "Añadidas {n} rutinas": "Afegides {n} rutines",
     "Añadido": "Afegit",
@@ -7880,13 +8039,13 @@ const I18N = {
     "Añadir rutina para todas las semanas": "Afegir rutina per a totes les setmanes",
     "Añadir serie": "Afegeix sèrie",
     "Añadir suplemento": "Afegeix suplement",
-    "Apariencia": "Aparença",
-    "Apariencia e idioma": "Aparença i idioma",
+    "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo.": "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara». No envia cap dada teva.",
     "Aplazado a mañana": "Ajornat a demà",
     "Aplazar a mañana": "Ajornar a demà",
+    "Apoyar al creador": "Donar suport al creador",
     "Apoyar el proyecto": "Dona suport al projecte",
-    "App Android": "App Android",
     "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium.": "App Android: Ajustos → App → Actualitzacions, amb la versió instal·lada, l'enllaç a les versions i com rebre avisos amb Obtainium.",
+    "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "App Android: avís de versions noves, opcional (de sèrie, No), a Ajustos › Actualitzacions. Amb Sí, Usus mira GitHub un cop al dia en obrir-la i t'avisa amb una notificació; «Cerca ara» funciona sempre. No envia cap dada teva ni descarrega res. Sense Nostr ni avisos d'actualització, Usus no es connecta a res.",
     "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.": "App gratuïta que vigila GitHub i t'avisa o instal·la cada versió nova. És opcional.",
     "App instalada": "App instal·lada",
     "Aprender habilidades": "Aprendre habilitats",
@@ -7908,16 +8067,18 @@ const I18N = {
     "Aún no tienes suplementos. Añádelos con Gestionar.": "Encara no tens suplements. Afegeix-los amb Gestiona.",
     "Automático": "Automàtic",
     "Avanzado (más de 5 años o competición)": "Avançat (més de 5 anys o competició)",
+    "Avisar de versiones nuevas": "Avisar de versions noves",
     "Aviso": "Avís",
     "Aviso {n} días antes": "Avís {n} dies abans",
     "Aviso en Hoy antes de la regla prevista": "Avís a Avui abans de la regla prevista",
     "Aviso en Hoy hasta que lo anotes esa semana": "Avís a Avui fins que l'anotis aquella setmana",
     "Aviso final (s)": "Avís final (s)",
     "Aviso final: {n} s": "Avís final: {n} s",
-    "Avisos": "Avisos",
+    "Avisos activados": "Avisos activats",
     "Avisos automáticos con Obtainium": "Avisos automàtics amb Obtainium",
     "Avisos claros: una IA no es un entrenador ni un profesional sanitario, y vas a compartir datos de salud con un servicio externo. Usus no envía nada. «Recordar mis respuestas» deja el formulario rellenado para la próxima vez.": "Avisos clars: una IA no és un entrenador ni un professional sanitari, i compartiràs dades de salut amb un servei extern. Usus no envia res. «Recorda les meves respostes» deixa el formulari omplert per a la propera vegada.",
     "Avisos de sonido más suaves.": "Avisos de so més suaus.",
+    "Avisos del entreno": "Avisos de l'entrenament",
     "Avisos desactivados": "Avisos desactivats",
     "Avisos durante el entreno": "Avisos durant l'entrenament",
     "Avisos durante el entreno en Ajustes → App: sonido y vibración, solo sonido, solo vibración o desactivados, con botón para probar.": "Avisos durant l'entrenament a Ajustos → App: so i vibració, només so, només vibració o desactivats, amb botó per provar-los.",
@@ -7947,12 +8108,15 @@ const I18N = {
     "Borrar todos los datos": "Esborra totes les dades",
     "Brazos": "Braços",
     "Buscando tu copia en Nostr…": "Cercant la teva còpia a Nostr…",
+    "Buscando…": "Cercant…",
     "Buscar (también en inglés o por alias)": "Cerca (també en anglès o per àlies)",
+    "Buscar ahora": "Cerca ara",
     "Buscar ejercicio": "Cerca exercici",
     "Buscar en el catálogo": "Cerca al catàleg",
     "Cacahuete": "Cacauet",
     "Cada (semanas de entreno)": "Cada (setmanes d'entrenament)",
     "Cada ficha indica su rol (principal, accesorio, movilidad, calentamiento o cardio), el rango recomendado por serie y las articulaciones que más carga. Al añadir un ejercicio del catálogo, las repeticiones o segundos salen en mitad de ese rango.": "Cada fitxa indica el seu rol (principal, accessori, mobilitat, escalfament o cardio), el rang recomanat per sèrie i les articulacions que més carrega. En afegir un exercici del catàleg, les repeticions o segons surten a la meitat d'aquest rang.",
+    "Cada perfil decide. Se puede cambiar en Ajustes › Entreno.": "Cada perfil decideix. Es pot canviar a Ajustos › Entrenament.",
     "Cada perfil decide. Se puede cambiar en Ajustes → App.": "Cada perfil decideix. Es pot canviar a Ajustos → App.",
     "Cada perfil guarda su copia de Nostr aparte: la de otro perfil o la de la web ya no pisa la tuya. La copia automática solo guarda lo que ha cambiado.": "Cada perfil desa la seva còpia de Nostr a part: la d'un altre perfil o la del web ja no trepitja la teva. La còpia automàtica només desa el que ha canviat.",
     "Cada perfil tiene sus propios datos y ajustes.": "Cada perfil té les seves pròpies dades i ajustos.",
@@ -7985,6 +8149,8 @@ const I18N = {
     "Cambios deshechos": "Canvis desfets",
     "Cambios deshechos. Tus rutinas están como antes.": "Canvis desfets. Les teves rutines estan com abans.",
     "Cambios pedidos tras la semana anterior: {x}": "Canvis demanats després de la setmana anterior: {x}",
+    "canal beta": "canal beta",
+    "canal estable": "canal estable",
     "Cancelar": "Cancel·la",
     "Cansado": "Cansat",
     "Cansado o con mucho estrés": "Cansat o amb molt d'estrès",
@@ -8054,6 +8220,7 @@ const I18N = {
     "Compra": "Compra",
     "Comprobar que el APK es original": "Comprovar que l'APK és original",
     "Con dos reglas registradas verás aquí la duración de cada ciclo.": "Amb dues regles registrades veuràs aquí la durada de cada cicle.",
+    "Con el aviso activado, Usus se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo.": "Amb l'avís activat, Usus es connecta a GitHub (api.github.com) per veure si hi ha versió nova. No envia cap dada teva.",
     "Con embarazo, lactancia, anticonceptivos hormonales o en la perimenopausia el ciclo cambia o desaparece, y una previsión basada en ciclos anteriores no sería fiable. En pausa puedes seguir anotando sangrado y síntomas.": "Amb embaràs, lactància, anticonceptius hormonals o a la perimenopausa el cicle canvia o desapareix, i una previsió basada en cicles anteriors no seria fiable. En pausa pots continuar anotant sagnat i símptomes.",
     "Con energía": "Amb energia",
     "Con fuerza": "Amb força",
@@ -8061,7 +8228,7 @@ const I18N = {
     "con lastre": "amb llast",
     "Con nota": "Amb nota",
     "Con solo la npub no se puede publicar: entra con un firmante.": "Només amb la npub no es pot publicar: entra amb un signant.",
-    "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr.": "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos → Compte de Nostr.",
+    "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr.": "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos › Nostr.",
     "con tu IA": "amb la teva IA",
     "Con tu molestia no hay alternativa para todo: los ejercicios marcados con ⚠ la cargan y van en su versión fácil. Hazlos con cuidado o cámbialos.": "Amb la teva molèstia no hi ha alternativa per a tot: els exercicis marcats amb ⚠ la carreguen i van en la versió fàcil. Fes-los amb compte o canvia'ls.",
     "Con tu molestia, algunos ejercicios se cambian por otros de la misma zona.": "Amb la teva molèstia, alguns exercicis es canvien per altres de la mateixa zona.",
@@ -8069,7 +8236,7 @@ const I18N = {
     "Con variantes, Usus usa su plan de progresión: Hoy te dice qué toca cada semana.": "Amb variants, Usus fa servir el seu pla de progressió: Avui et diu què toca cada setmana.",
     "Con ventana de 8 horas o menos, reparte en 2 comidas y 1 tentempié: la primera rompe el ayuno (proteína, verdura y algo de hidratos; nada muy pesado ni solo dulce) y la última cierra la ventana. Deja sin nombre («name» vacío) el hueco que no se use, normalmente el desayuno.": "Amb finestra de 8 hores o menys, reparteix en 2 àpats i 1 piscolabis: el primer trenca el dejuni (proteïna, verdura i una mica d'hidrats; res gaire pesat ni només dolç) i l'últim tanca la finestra. Deixa sense nom («name» buit) el buit que no es faci servir, normalment l'esmorzar.",
     "Condiciones de salud relevantes": "Condicions de salut rellevants",
-    "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr.": "Connecta abans el teu compte a Ajustos → Compte de Nostr.",
+    "Conecta antes tu cuenta, arriba en esta pantalla.": "Connecta abans el teu compte, a dalt en aquesta pantalla.",
     "Conectando…": "Connectant…",
     "Conectando… acepta la petición en tu bunker.": "Connectant… accepta la petició al teu bunker.",
     "Conectar": "Connectar",
@@ -8082,6 +8249,7 @@ const I18N = {
     "copia": "copia",
     "Copia anterior (una sola pieza)": "Còpia anterior (una sola peça)",
     "Copia automática": "Còpia automàtica",
+    "Copia cifrada en Nostr: en Ajustes › Nostr.": "Còpia xifrada a Nostr: a Ajustos › Nostr.",
     "Copia completa": "Còpia completa",
     "Copia completa del {d}, de antes de los apartados.": "Còpia completa del {d}, d'abans dels apartats.",
     "Copia completa, rutinas o un menú de la semana. Se combina con lo existente; los duplicados se actualizan.": "Còpia completa, rutines o un menú de la setmana. Es combina amb el que ja hi ha; els duplicats s'actualitzen.",
@@ -8119,9 +8287,9 @@ const I18N = {
     "Cuenta atrás": "Compte enrere",
     "Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado.": "Compte enrere amb les mateixes files sempre al seu lloc: exercici (amb ⓘ per a la seva fitxa), sèrie, volta i objectiu, la fase sobre l'anella, «Després», «Esforç» i els botons. El que no toca a cada fase surt atenuat.",
     "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera.": "Compte enrere refet des de zero amb cinc trams i una regla per a cadascun: preparació, sèrie, canvi de costat (ara ajustable), descans entre sèries i entre exercicis. En acabar un descans, si segueix una sèrie per temps amb inici automàtic, comença sola sense un altre compte enrere; si no, espera.",
-    "Cuenta de Nostr": "Compte de Nostr",
     "Cuenta de Nostr conectada": "Compte de Nostr connectat",
     "Cuenta de Nostr desconectada": "Compte de Nostr desconnectat",
+    "Cuenta, relés y copias": "Compte, relés i còpies",
     "Cuesta, pero lo controlas bien.": "Costa, però ho controles bé.",
     "cumplido": "complert",
     "Cumplido": "Complert",
@@ -8146,6 +8314,7 @@ const I18N = {
     "del {a} al {b}": "del {a} al {b}",
     "Del {d}, guardada desde otro dispositivo o la web.": "Del {d}, desada des d'un altre dispositiu o el web.",
     "del diario": "del diari",
+    "Del dispositivo": "Del dispositiu",
     "del registro": "del registre",
     "der.": "dre.",
     "Derecho": "Dret",
@@ -8353,7 +8522,7 @@ const I18N = {
     "Entendido": "Entesos",
     "Entendido, activar": "Entesos, activa",
     "Entendido, empezar": "Entesos, començar",
-    "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr.": "Entra amb el teu compte de Nostr per desar còpies xifrades i publicar els teus entrenaments i rutines. Usus no veu la teva clau privada i només es connecta quan fas servir Nostr.",
+    "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "Entra amb el teu compte de Nostr per desar còpies xifrades i publicar els teus entrenaments i rutines. Usus no veu la teva clau privada. Sense Nostr ni avisos d'actualització, Usus no es connecta a res.",
     "Entrar con Amber": "Entra amb Amber",
     "Entrar con extensión": "Entra amb extensió",
     "Entre horas": "Entre hores",
@@ -8388,7 +8557,6 @@ const I18N = {
     "Esfuerzo percibido de toda la sesión (PEM).": "Esforç percebut de tota la sessió (PEM).",
     "Espalda": "Esquena",
     "Esta app es una herramienta de registro, no un consejo médico ni un plan de entrenamiento. Consulta con un profesional antes de empezar o cambiar tu actividad física.": "Aquesta app és una eina de registre, no un consell mèdic ni un pla d'entrenament. Consulta un professional abans de començar o canviar la teva activitat física.",
-    "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen.": "Aquesta app no busca versions noves pel seu compte (només es connecta a Internet si fas servir Nostr). Es publiquen a GitHub i a Zapstore; en instal·lar-ne una de nova a sobre, les teves dades es mantenen.",
     "Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?": "Aquesta còpia és d'una versió més nova d'Usus. Actualitza l'app per importar-la completa. Vols importar igualment el que es pugui?",
     "esta sem.": "aquesta",
     "esta semana": "aquesta setmana",
@@ -8396,6 +8564,7 @@ const I18N = {
     "Esta semana del plan": "Aquesta setmana del pla",
     "Esta semana no": "Aquesta setmana no",
     "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan.": "Aquesta variant no té rutines. Afegeix-les a «Rutines i dies» en editar el pla.",
+    "Estás al día ({v}).": "Estàs al dia ({v}).",
     "Este día": "Aquest dia",
     "Este día no está en el menú": "Aquest dia no és al menú",
     "Este hueco no tiene plato": "Aquest buit no té plat",
@@ -8430,7 +8599,7 @@ const I18N = {
     "Fichas del catálogo en català e English, y nombres de los ejercicios en català.": "Fitxes del catàleg en català i English, i noms dels exercicis en català.",
     "Fichas desde cualquier sitio: toca el nombre de un ejercicio del catálogo en la rutina, antes de iniciar o en el Diario para ver cómo se hace. Si el perfil no tiene el catálogo activado, se pide activarlo.": "Fitxes des de qualsevol lloc: toca el nom d'un exercici del catàleg a la rutina, abans d'iniciar o al Diari per veure com es fa. Si el perfil no té el catàleg activat, es demana activar-lo.",
     "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio.": "Fitxes des de les propostes: a «A punt per pujar» (o baixar) i als suggeriments de ⇄ Canviar l'exercici, toca el nom o ⓘ per veure en què consisteix l'exercici.",
-    "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App.": "Fitxes, progressions i Pla guiat. Es pot canviar a Ajustos → App.",
+    "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.": "Fitxes, progressions i Pla guiat. Es pot canviar a Ajustos › Entrenament.",
     "Fin de la regla · {d}": "Final de la regla · {d}",
     "Fin de la regla registrado": "Final de la regla registrat",
     "Firma con Amber": "Signa amb Amber",
@@ -8460,6 +8629,7 @@ const I18N = {
     "Full body: todo el cuerpo en cada sesión.": "Cos sencer: tot el cos a cada sessió.",
     "Ganar fuerza": "Guanyar força",
     "Ganar músculo": "Guanyar múscul",
+    "General": "General",
     "Generar texto": "Generar el text",
     "Gestionar": "Gestiona",
     "Gimnasio": "Gimnàs",
@@ -8491,6 +8661,7 @@ const I18N = {
     "hasta las {h}": "fins a les {h}",
     "Hay app para Android": "Hi ha app per a Android",
     "Hay una sesión en curso. Termínala o descártala para cambiar de perfil.": "Hi ha una sessió en curs. Acaba-la o descarta-la per canviar de perfil.",
+    "Hay una versión nueva: {v}": "Hi ha una versió nova: {v}",
     "He entrenado: {x}.": "He entrenat: {x}.",
     "Hecha con IA · probada por humanos.": "Feta amb IA · provada per humans.",
     "hecho": "fet",
@@ -8519,12 +8690,14 @@ const I18N = {
     "Hoy no hay ninguna rutina prevista.": "Avui no hi ha cap rutina prevista.",
     "Hoy podría bajarte la regla": "Avui et podria baixar la regla",
     "Hoy toca pesarte": "Avui toca pesar-te",
+    "Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas.": "Avui, abans que comenci el pla o amb el pla acabat: només surten les rutines sense variant (Diària…), també al Diari i a Menú i Àpats.",
     "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan.": "Avui, més net: el que toca, la setmana del pla en una línia (toca-la per veure-la) i un menú ⋯ amb descàrrega aquesta setmana o pausar el pla d'1 a 4 setmanes. «Rutines i dies» es trien dins del mateix pla.",
     "Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas.": "Avui, per dies: «Toca avui» mostra la rutina de la variant de la setmana que és d'avui (i les de totes les setmanes). A sota, «Pendents de la setmana»: les de dies que ja han passat i no has fet, per recuperar-les.",
     "Hoy: «Semana 11 de 16» como título y la variante debajo, como etiqueta de color; todas las rutinas de hoy, también la Diaria, con el mismo botón «Empezar».": "Avui: «Setmana 11 de 16» com a títol i la variant a sota, com a etiqueta de color; totes les rutines d'avui, també la Diària, amb el mateix botó «Comença».",
     "Hoy: lo que toca, arriba y con un único botón Empezar; accesos rápidos a otra rutina, sesión libre y actividad; los avisos, juntos en «Pendiente».": "Avui: el que toca, a dalt i amb un sol botó Comença; accessos ràpids a una altra rutina, sessió lliure i activitat; els avisos, junts a «Pendent».",
     "Huella SHA-256 del certificado de firma:": "Empremta SHA-256 del certificat de signatura:",
     "Huevo": "Ou",
+    "IA": "IA",
     "Icono nuevo.": "Icona nova.",
     "Ideas para comer": "Idees per menjar",
     "Ideas y peticiones": "Idees i peticions",
@@ -8607,6 +8780,8 @@ const I18N = {
     "La rutina entera en una hoja, con 6 sesiones.": "Tota la rutina en un full, amb 6 sessions.",
     "La tienda de apps de Nostr: instala Usus desde ella y te avisa de cada versión nueva.": "La botiga d'apps de Nostr: instal·la Usus des d'allà i t'avisa de cada versió nova.",
     "La última vez lo cambiaste por {x}": "L'última vegada el vas canviar per {x}",
+    "La web se actualiza sola.": "La web s'actualitza sola.",
+    "La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión.": "La web es descarrega i s'actualitza des d'oluengo.github.io (GitHub Pages). Després funciona sense connexió.",
     "Lactancia": "Lactància",
     "Lactosa": "Lactosa",
     "Las comidas y el agua salen en el CSV (diario) y en el resumen para la IA.": "Els àpats i l'aigua surten al CSV (diari) i al resum per a la IA.",
@@ -8705,6 +8880,7 @@ const I18N = {
     "Menú de la semana, en el Diario: lo crea tu IA (con tus preferencias, intolerancias y días de entreno) o lo rellenas a mano, con recetas breves y lista de la compra con casillas, que se puede exportar en Markdown o PDF. En cada plato marcas si lo comiste, no o lo cambiaste (por qué y por qué plato); lo comido pasa a Comidas, y «Analizar la semana» prepara la pregunta para que tu IA ajuste el siguiente menú.": "Menú de la setmana, al Diari: el crea la teva IA (amb les teves preferències, intoleràncies i dies d'entrenament) o l'omples a mà, amb receptes breus i llista de la compra amb caselles, que es pot exportar en Markdown o PDF. A cada plat marques si el vas menjar, no o el vas canviar (per què i per quin plat); el que has menjat passa a Àpats, i «Analitzar la setmana» prepara la pregunta perquè la teva IA ajusti el menú següent.",
     "Menú guardado": "Menú desat",
     "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar».": "Menú més fàcil d'editar: Entrenament i Dejuni s'activen amb un toc a la capçalera de cada dia, i la finestra del dejuni es canvia allà mateix. A cada àpat, «✎ Edita» obre la seva fitxa (plat, hora, minuts, ingredients i passos) amb «Moure a…», «Duplicar a…» i «Treure».",
+    "Menú y comidas": "Menú i àpats",
     "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande.": "Menú: el dejuni es marca en verd o vermell com els plats, i s'obre al dia que tens triat al Diari. A l'editor de rutines, la fletxa que desplega sèries i descansos és més gran.",
     "Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo.": "Menú: els menús anteriors es guarden amb el que vas marcar (menjat, no, canviat i per què, i el dejuni). Van a la còpia de seguretat (fitxer i Nostr) i a «Analitzar amb IA externa», per veure com et va amb el temps.",
     "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados.": "Menú: pestanyes com a la resta de l'app i botons de compartir i exportar ordenats; textos en català i anglès revisats.",
@@ -8905,10 +9081,11 @@ const I18N = {
     "PARA EL PRÓXIMO MENÚ:": "PER AL PROPER MENÚ:",
     "Para elegir ejercicios al crear rutinas y saber cómo avanzar.": "Per triar exercicis en crear rutines i saber com avançar.",
     "Para la IA": "Per a la IA",
+    "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).": "Per a les còpies xifrades i el que publiques. Les imatges que publiques van a Blossom ({b}).",
     "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo.": "Per a les preguntes d'àpats del Diari i el pla amb IA. Només en aquest dispositiu.",
     "Para leer o imprimir": "Per llegir o imprimir",
     "Para pasarlo a otro Usus": "Per passar-lo a un altre Usus",
-    "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr.": "Per publicar, connecta abans el teu compte a Ajustos → Compte de Nostr.",
+    "Para publicar, conecta antes tu cuenta en Ajustes › Nostr.": "Per publicar, connecta abans el teu compte a Ajustos › Nostr.",
     "Para que la respuesta no sea demasiado larga, escribe solo 2 semanas distintas (14 días) y pon «repeat»: true: Usus repite la semana 1 en la 3 y la 2 en la 4. La despensa («week»: 0), para las 4 semanas; lo fresco, solo para las semanas 1 y 2 (se repite igual).": "Perquè la resposta no sigui massa llarga, escriu només 2 setmanes diferents (14 dies) i posa «repeat»: true: Usus repeteix la setmana 1 a la 3 i la 2 a la 4. El rebost («week»: 0), per a les 4 setmanes; el que és fresc, només per a les setmanes 1 i 2 (es repeteix igual).",
     "Para que las mejore o las respete (p. ej. una rutina diaria).": "Perquè les millori o les respecti (p. ex. una rutina diària).",
     "Para qué lo usarías": "Per a què ho faries servir",
@@ -8966,7 +9143,7 @@ const I18N = {
     "Perfil «{x}» creado. Ya estás en él.": "Perfil «{x}» creat. Ja hi ets.",
     "Perfil guardado": "Perfil desat",
     "Perfiles": "Perfils",
-    "Perfiles y datos personales": "Perfils i dades personals",
+    "Perfiles, datos personales y ciclo": "Perfils, dades personals i cicle",
     "Perfiles: varias personas en el mismo móvil, cada una con sus datos, ajustes y copia de seguridad. Se cambia desde Hoy o Ajustes. Se pueden copiar rutinas de un perfil a otro.": "Perfils: diverses persones al mateix mòbil, cadascuna amb les seves dades, ajustos i còpia de seguretat. Es canvia des d'Avui o Ajustos. Es poden copiar rutines d'un perfil a un altre.",
     "Perimenopausia o menopausia": "Perimenopausa o menopausa",
     "Periodo": "Període",
@@ -9014,6 +9191,7 @@ const I18N = {
     "Planifica la semana: desayuno, comida, merienda y cena. Lo crea tu IA con tus preferencias, intolerancias y entrenos, o lo rellenas a mano; luego puedes cambiarlo todo.": "Planifica la setmana: esmorzar, dinar, berenar i sopar. El crea la teva IA amb les teves preferències, intoleràncies i entrenaments, o l'omples a mà; després ho pots canviar tot.",
     "Plato": "Plat",
     "Podrías hablar sin esfuerzo; casi un calentamiento.": "Podries parlar sense esforç; gairebé un escalfament.",
+    "Política de privacidad": "Política de privadesa",
     "Pon la distancia o el tiempo": "Posa la distància o el temps",
     "Pon la distancia, el tiempo o los dos.": "Posa la distància, el temps o tots dos.",
     "Pon la fecha de inicio": "Posa la data d'inici",
@@ -9055,6 +9233,7 @@ const I18N = {
     "Primera versión de Usus: rutinas, temporizadores, plan de progresión, diario, estadísticas y seguimiento opcional del ciclo (se activa en Ajustes). Todo se guarda solo en tu móvil.": "Primera versió d'Usus: rutines, temporitzadors, pla de progressió, diari, estadístiques i seguiment opcional del cicle (s'activa a Ajustos). Tot es desa només al teu mòbil.",
     "Primera vez con este ejercicio": "Primera vegada amb aquest exercici",
     "Principal": "Principal",
+    "Privacidad": "Privadesa",
     "Probar": "Prova",
     "Progresión": "Progressió",
     "Progresión: al terminar una sesión, propuesta de subir al siguiente ejercicio o de volver al anterior. Se ajusta en Ajustes → Entreno.": "Progressió: en acabar una sessió, proposta de pujar a l'exercici següent o de tornar a l'anterior. S'ajusta a Ajustos → Entrenament.",
@@ -9143,6 +9322,8 @@ const I18N = {
     "Reiniciar": "Reiniciar",
     "Reiniciar el plan": "Reiniciar el pla",
     "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece.": "Reiniciar el pla: al menú ⋯ del pla a Avui o a Biblioteca → Pla, torna a la setmana 1 des d'avui, sense setmana triada ni pauses. Les teves rutines, sessions i historial no es toquen. En acabar un pla, Avui ho ofereix.",
+    "Relés": "Relés",
+    "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.": "Relés de Nostr ({r}) per a les còpies xifrades i el que publiques; Blossom, si publiques una imatge.",
     "Rellenarlo a mano": "Omplir-lo a mà",
     "Reparte la proteína entre las comidas de la ventana, que no se concentre en una sola.": "Reparteix la proteïna entre els àpats de la finestra, que no es concentri en un de sol.",
     "Reparto por bloque": "Repartiment per bloc",
@@ -9202,8 +9383,10 @@ const I18N = {
     "Saltar ejercicio": "Salta l'exercici",
     "Saltar la intro": "Saltar la introducció",
     "Salud y experiencia (para la IA)": "Salut i experiència (per a la IA)",
+    "Salud y experiencia, para el análisis": "Salut i experiència, per a l'anàlisi",
     "Salud y movilidad": "Salut i mobilitat",
     "Se abrirá GitHub con el formulario preparado.": "S'obrirà GitHub amb el formulari preparat.",
+    "se actualiza sola": "s'actualitza sola",
     "Se añaden a las suyas. No se borra nada ni se copia ningún registro.": "S'afegeixen a les seves. No s'esborra res ni es copia cap registre.",
     "Se aplica sola al empezar la semana a las rutinas de esa variante, con aviso en Hoy y opción de deshacer.": "S'aplica sola en començar la setmana a les rutines d'aquesta variant, amb avís a Avui i opció de desfer.",
     "Se aplica sola al empezar la semana a las rutinas de esa variante, con aviso en Hoy y opción de deshacer. Pasa al siguiente paso del catálogo solo si la última vez llegaste al objetivo.": "S'aplica sola en començar la setmana a les rutines d'aquesta variant, amb avís a Avui i opció de desfer. Passa al pas següent del catàleg només si l'última vegada vas arribar a l'objectiu.",
@@ -9288,6 +9471,7 @@ const I18N = {
     "Sesiones por semana": "Sessions per setmana",
     "Sexo": "Sexe",
     "Sexo: {x} (del perfil).": "Sexe: {x} (del perfil).",
+    "Sí": "Sí",
     "Si el entreno cae fuera de la ventana, pon una comida con proteína lo antes posible al abrirla; si cae dentro, una comida o tentempié 1–2 h antes o después.": "Si l'entrenament cau fora de la finestra, posa un àpat amb proteïna com més aviat millor en obrir-la; si cau dins, un àpat o piscolabis 1–2 h abans o després.",
     "Si es una lesión o un dolor que no se va, consulta antes con un profesional.": "Si és una lesió o un dolor que no se'n va, consulta abans un professional.",
     "Si la IA propone rutinas ajustadas, pega su respuesta y elige cuáles actualizar.": "Si la IA proposa rutines ajustades, enganxa'n la resposta i tria quines actualitzar.",
@@ -9297,6 +9481,7 @@ const I18N = {
     "Si te resulta útil, puedes apoyar el proyecto. Toca para copiar:": "Si et resulta útil, pots donar suport al projecte. Toca per copiar:",
     "Si ya sabes lo que haces. Todo funciona igual, con menos información.": "Si ja saps el que fas. Tot funciona igual, amb menys informació.",
     "Si ya tienes una rutina con el mismo nombre, se añade como «(2)».": "Si ja tens una rutina amb el mateix nom, s'afegeix com a «(2)».",
+    "Sí, avísame": "Sí, avisa'm",
     "Sí, dame toda la info": "Sí, dona'm tota la info",
     "Sigue al sistema": "Segueix el sistema",
     "siguiente": "següent",
@@ -9307,13 +9492,14 @@ const I18N = {
     "Siguiente: {x} desde el {d}": "Següent: {x} des del {d}",
     "Sin": "Sense",
     "Sin actividad este día.": "Sense activitat aquest dia.",
+    "Sin avisos": "Sense avisos",
     "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan.": "Sense barra ni anelles, l'esquena es treballa amb banda o exercicis escapulars. Una barra de porta o unes anelles canvien molt el pla.",
     "Sin barra ni anillas, la espalda solo se puede trabajar con banda o ejercicios en el suelo. Una barra de puerta o unas anillas cambian mucho el plan.": "Sense barra ni anelles, l'esquena només es pot treballar amb banda o exercicis a terra. Una barra de porta o unes anelles canvien molt el pla.",
     "Sin barra para dominadas: se usa remo en su lugar.": "Sense barra per a dominades: es fa servir rem al seu lloc.",
     "Sin calorías, pesos ni dietas; respeta mis intolerancias.": "Sense calories, pesos ni dietes; respecta les meves intoleràncies.",
     "Sin cerdo": "Sense porc",
-    "Sin conectar · copia cifrada y publicar": "Sense connectar · còpia xifrada i publicar",
     "sin conexión": "sense connexió",
+    "Sin conexión. Prueba más tarde.": "Sense connexió. Prova-ho més tard.",
     "sin copias todavía": "encara sense còpies",
     "Sin cuenta": "Sense compte",
     "sin cuenta de Nostr": "sense compte de Nostr",
@@ -9329,6 +9515,7 @@ const I18N = {
     "Sin hambre": "Sense gana",
     "Sin límite": "Sense límit",
     "sin marcar": "sense marcar",
+    "Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "Sense Nostr ni avisos d'actualització, Usus no es connecta a res.",
     "Sin notas en este periodo.": "Sense notes en aquest període.",
     "Sin opción para «{x}» con tu material y molestias: se omite.": "Sense opció per a «{x}» amb el teu material i molèsties: s'omet.",
     "Sin pitidos ni vibración: solo la cuenta atrás y el destello en pantalla.": "Sense xiulets ni vibració: només el compte enrere i el flaix a la pantalla.",
@@ -9374,6 +9561,7 @@ const I18N = {
     "Solo se marca la semana; tú decides qué subir.": "Només es marca la setmana; tu decideixes què pujar.",
     "Solo se proponen ejercicios que puedas hacer. Pared siempre hay.": "Només es proposen exercicis que puguis fer. Paret sempre n'hi ha.",
     "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil.": "Només es fan servir en preparar una anàlisi amb IA externa (Progrés → Resum). Van a la còpia de seguretat del perfil.",
+    "Solo si conectas tu cuenta en Ajustes › Nostr.": "Només si connectes el teu compte a Ajustos › Nostr.",
     "Solo si influye en el entreno o la recuperación": "Només si influeix en l'entrenament o la recuperació",
     "Solo sonido": "Només so",
     "Solo ver mi perfil (npub)": "Només veure el meu perfil (npub)",
@@ -9426,6 +9614,7 @@ const I18N = {
     "Tiempo para cocinar entre semana: {n} min (el fin de semana, algo más).": "Temps per cuinar entre setmana: {n} min (el cap de setmana, una mica més).",
     "Tiempos": "Temps",
     "Tiempos, esfuerzo, objetivos y catálogo": "Temps, esforç, objectius i catàleg",
+    "Tienes la {v}. Toca para ver las novedades y descargarla.": "Tens la {v}. Toca per veure les novetats i descarregar-la.",
     "Tipo": "Tipus",
     "Tipo de alimentación": "Tipus d'alimentació",
     "Tipo de alimentación: {x}": "Tipus d'alimentació: {x}",
@@ -9479,6 +9668,7 @@ const I18N = {
     "Tu propuesta": "La teva proposta",
     "Tu semana": "La teva setmana",
     "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden.": "Les teves dades es desen només en aquest dispositiu. Fes còpies des d'Ajustos: si esborres el navegador o desinstal·les l'app, es perden.",
+    "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.": "Les teves dades es desen només en aquest dispositiu. Només surt el que exportes o comparteixes tu. Els enllaços (GitHub, Zapstore…) els obres tu al navegador.",
     "Tus datos solo están en este móvil.": "Les teves dades només són en aquest mòbil.",
     "Tus preferencias": "Les teves preferències",
     "Última confirmación: ¿borrar «{x}»?": "Última confirmació: esborrar «{x}»?",
@@ -9510,10 +9700,13 @@ const I18N = {
     "Uno menos": "Un menys",
     "Uno tras otro; descanso entre vueltas: {n} s": "Un darrere l'altre; descans entre voltes: {n} s",
     "Usar el catálogo": "Fes servir el catàleg",
+    "Usus {v} disponible": "Usus {v} disponible",
     "Usus en Zapstore": "Usus a Zapstore",
     "Usus es una app web (PWA): se instala desde el navegador, sin tienda, y funciona sin conexión.": "Usus és una app web (PWA): s'instal·la des del navegador, sense botiga, i funciona sense connexió.",
     "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión.": "Usus inclou un catàleg opcional de {n} exercicis de calistènia, cadascun amb la seva fitxa: per a què serveix, com es fa, errors típics, material i progressió.",
+    "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones.": "Usus miraria GitHub un cop al dia, en obrir-la. Es pot canviar a Ajustos › Actualitzacions.",
     "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo.": "Usus no envia res: ho copies o comparteixes tu. El que passi després depèn de la IA que triïs; revisa'n la política de privacitat. El pla el fa una IA, no un entrenador ni un professional sanitari: revisa'l i escolta el teu cos.",
+    "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú.": "Usus no es connecta a cap IA: el text per a la IA el copies o comparteixes tu.",
     "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú.": "Usus prepara un text amb les teves dades i les instruccions perquè una IA (ChatGPT, Claude, Gemini…) les analitzi. Usus no envia res: el copies o el comparteixes tu.",
     "Usus se ha actualizado a la versión {v}. Novedades en Ajustes → Acerca de.": "Usus s'ha actualitzat a la versió {v}. Novetats a Ajustos → Quant a.",
     "Usus: registro de entrenos y hábitos. Gratis, sin cuentas y tus datos se quedan en tu móvil.": "Usus: registre d'entrenaments i hàbits. Gratis, sense comptes i les teves dades es queden al teu mòbil.",
@@ -9562,11 +9755,15 @@ const I18N = {
     "Ver notas": "Veure notes",
     "Ver propuesta": "Veure la proposta",
     "Ver versiones": "Veure versions",
+    "Ver y descargar": "Veure i descarregar",
     "verde": "verd",
     "verde claro": "verd clar",
     "Verla en njump.me": "Veure-la a njump.me",
     "versión": "versió",
     "Versión {v}": "Versió {v}",
+    "Versión instalada: {v} · {c}": "Versió instal·lada: {v} · {c}",
+    "Versión, código, licencia y apoyar al creador": "Versió, codi, llicència i donar suport al creador",
+    "Versiones nuevas": "Versions noves",
     "Vincula los ejercicios que ya usas con el catálogo para ver su ficha y unir su historial. Tu nombre se conserva y nada cambia sin tu confirmación.": "Vincula els exercicis que ja fas servir amb el catàleg per veure'n la fitxa i unir-ne l'historial. El teu nom es conserva i res no canvia sense la teva confirmació.",
     "vinculado": "vinculat",
     "Vincular": "Vincula",
@@ -9654,6 +9851,7 @@ const I18N = {
     "¿Salir sin añadir nada?": "Leave without adding anything?",
     "¿Salir sin crear el perfil?": "Leave without creating the profile?",
     "¿Salir sin guardar tus respuestas?": "Leave without saving your answers?",
+    "¿Te aviso de versiones nuevas?": "Shall I tell you about new versions?",
     "¿Terminar la sesión? Se guarda lo que has hecho.": "End the session? What you've done is saved.",
     "¿Terminar y guardar igualmente? Se guardan solo las series hechas ({n} pendientes en total).": "Finish and save anyway? Only completed sets are saved ({n} pending in total).",
     "‹ › cambia al ejercicio anterior o siguiente de su escalera. Toca un nombre para ver su ficha. Después podrás editar las rutinas en Biblioteca.": "‹ › switches to the previous or next exercise in its progression. Tap a name to see its card. You can edit the routines later in Library.",
@@ -9736,6 +9934,7 @@ const I18N = {
     "4 semanas": "4 weeks",
     "a": "to",
     "a las {h}": "at {h}",
+    "A qué se conecta": "What it connects to",
     "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta.": "A, B… = order. A1, A2 = superset or circuit: done back to back, then the round repeats.",
     "Abriendo Amber…": "Opening Amber…",
     "Abrir": "Open",
@@ -9777,12 +9976,14 @@ const I18N = {
     "Ajustes en grupos, cada uno con su pantalla: Perfil, Entreno, Avisos, Apariencia e idioma, Datos y copias, y Acerca de. Interruptores para activar opciones.": "Settings in groups, each with its own screen: Profile, Workout, Alerts, Appearance and language, Data and backups, and About. Switches to turn options on.",
     "Ajustes reorganizado en pestañas: Entreno, Cuerpo, App y Datos. El perfil queda arriba; para cambiar o añadir perfiles, botón «Perfiles».": "Settings reorganised into tabs: Workout, Body, App and Data. Your profile stays on top; to switch or add profiles, use the “Profiles” button.",
     "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar.": "Settings grouped in blocks like in Wavestr, with a new “Nostr account” section: your picture, name and verification, plus the public key and Lightning to copy.",
+    "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de.": "Settings, in blocks and in the same order as the other apps: Usus's own first (Training, Training alerts, Menu and meals, AI analysis, Profile, Data and backups), then General (language and theme), Nostr (account, relays and backups), Updates, Privacy and About.",
     "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan.": "Updating changes the exercises; the name, days, variant and your sessions aren't touched.",
     "Al actualizar, en lugar de la ventana de novedades sale un aviso breve que se oculta solo. Las novedades siguen en Ajustes → Acerca de (tocando la versión).": "After an update, instead of the what's new window there's a short notice that hides by itself. What's new is still in Settings → About (tap the version).",
     "Al añadir un plan recibido o de la IA, si sus letras de variante ya las usan tus rutinas, se cambian por otras libres para no mezclar planes.": "When adding a received or AI plan, if its variant letters are already used by your routines, they're changed to free ones so plans don't get mixed.",
     "Al cambiar de perfil te quedas en la misma pantalla (por ejemplo, Ajustes) en vez de volver a Hoy.": "Switching profile keeps you on the same screen (for example, Settings) instead of going back to Today.",
     "Al crearlo eliges qué rutinas van en cada variante y qué días tocan.": "When you create it, you choose which routines go in each variant and on which days.",
     "Al final, una línea que empiece por «PARA EL PRÓXIMO MENÚ:» con los cambios resumidos en una frase.": "At the end, one line starting with “FOR THE NEXT MENU:” with the changes summed up in one sentence.",
+    "Al instalar una versión nueva encima, tus datos se mantienen.": "Installing a new version on top keeps your data.",
     "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla": "When you tick a set, asks how many reps (or seconds) you were short of completing it",
     "Al saltar un descanso, cuenta atrás de preparación antes de la siguiente serie, por tiempo o por repeticiones, también desde la notificación (Ajustes → Tiempos → Preparación; con 0, directo).": "Skipping a rest starts the get-ready countdown before the next set, timed or reps, also from the notification (Settings → Timing → Get ready; with 0, straight on).",
     "Al terminar (s)": "After (s)",
@@ -9796,12 +9997,14 @@ const I18N = {
     "Algo más": "Anything else",
     "Algo no funciona como debería": "Something isn't working as it should",
     "Alimentación": "Diet",
+    "Alimentación, ayuno y preguntas para la IA": "Food, fasting and questions for the AI",
     "Alimentación, en Ajustes → Perfil: intolerancias y alergias, tipo de alimentación, objetivos y lo que no te gusta, con selectores plegables. También las usa el plan con IA.": "Food, in Settings → Profile: intolerances and allergies, diet type, goals and what you don't like, with collapsible pickers. The AI plan uses them too.",
     "Alimentación: {x}": "Diet: {x}",
     "Alternativas": "Alternatives",
     "Altura (cm)": "Height (cm)",
     "amarillo": "yellow",
     "analisis": "analysis",
+    "Análisis con IA": "AI analysis",
     "Análisis guardado": "Analysis saved",
     "Análisis guardado: se tendrá en cuenta en el próximo menú": "Analysis saved: it will be taken into account in the next menu",
     "Analizar con IA externa": "Analyse with external AI",
@@ -9826,7 +10029,7 @@ const I18N = {
     "Antojos": "Cravings",
     "Añade al menos una fase con variante": "Add at least one phase with a variant",
     "Añade al menos una fase con variante y semanas.": "Add at least one phase with a variant and weeks.",
-    "Añade intolerancias y preferencias en tu perfil": "Add intolerances and preferences in your profile",
+    "Añade intolerancias y preferencias en Ajustes › Menú y comidas": "Add intolerances and preferences in Settings › Menu and meals",
     "Añade tus suplementos en Diario → Gestionar.": "Add your supplements in Diary → Manage.",
     "Añadidas {n} rutinas": "Added {n} routines",
     "Añadido": "Added",
@@ -9849,13 +10052,13 @@ const I18N = {
     "Añadir rutina para todas las semanas": "Add routine for every week",
     "Añadir serie": "Add set",
     "Añadir suplemento": "Add supplement",
-    "Apariencia": "Appearance",
-    "Apariencia e idioma": "Appearance and language",
+    "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo.": "api.github.com, only with update notices on (once a day) or when you tap “Check now”. It sends none of your data.",
     "Aplazado a mañana": "Moved to tomorrow",
     "Aplazar a mañana": "Move to tomorrow",
+    "Apoyar al creador": "Support the creator",
     "Apoyar el proyecto": "Support the project",
-    "App Android": "Android app",
     "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium.": "Android app: Settings → App → Updates, with the installed version, a link to releases and how to get alerts with Obtainium.",
+    "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "Android app: optional new-version notice (off by default) in Settings › Updates. When on, Usus checks GitHub once a day when you open it and tells you with a notification; “Check now” always works. It sends none of your data and downloads nothing. Without Nostr or update notices, Usus connects to nothing.",
     "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.": "A free app that watches GitHub and notifies you or installs each new version. Optional.",
     "App instalada": "App installed",
     "Aprender habilidades": "Learn skills",
@@ -9877,16 +10080,18 @@ const I18N = {
     "Aún no tienes suplementos. Añádelos con Gestionar.": "No supplements yet. Add them with Manage.",
     "Automático": "Automatic",
     "Avanzado (más de 5 años o competición)": "Advanced (over 5 years or competing)",
+    "Avisar de versiones nuevas": "Notify about new versions",
     "Aviso": "Notice",
     "Aviso {n} días antes": "Notice {n} days before",
     "Aviso en Hoy antes de la regla prevista": "Notice in Today before the expected period",
     "Aviso en Hoy hasta que lo anotes esa semana": "A reminder in Today until you log it that week",
     "Aviso final (s)": "Final warning (s)",
     "Aviso final: {n} s": "Final warning: {n} s",
-    "Avisos": "Alerts",
+    "Avisos activados": "Notices on",
     "Avisos automáticos con Obtainium": "Automatic alerts with Obtainium",
     "Avisos claros: una IA no es un entrenador ni un profesional sanitario, y vas a compartir datos de salud con un servicio externo. Usus no envía nada. «Recordar mis respuestas» deja el formulario rellenado para la próxima vez.": "Clear warnings: an AI isn't a coach or a health professional, and you'll be sharing health data with an external service. Usus sends nothing. “Remember my answers” keeps the form filled in for next time.",
     "Avisos de sonido más suaves.": "Softer sound alerts.",
+    "Avisos del entreno": "Training alerts",
     "Avisos desactivados": "Alerts are off",
     "Avisos durante el entreno": "Alerts during training",
     "Avisos durante el entreno en Ajustes → App: sonido y vibración, solo sonido, solo vibración o desactivados, con botón para probar.": "Training alerts in Settings → App: sound and vibration, sound only, vibration only or off, with a test button.",
@@ -9916,12 +10121,15 @@ const I18N = {
     "Borrar todos los datos": "Delete all data",
     "Brazos": "Arms",
     "Buscando tu copia en Nostr…": "Looking for your backup on Nostr…",
+    "Buscando…": "Checking…",
     "Buscar (también en inglés o por alias)": "Search (also in Spanish or by alias)",
+    "Buscar ahora": "Check now",
     "Buscar ejercicio": "Search exercise",
     "Buscar en el catálogo": "Search the catalogue",
     "Cacahuete": "Peanut",
     "Cada (semanas de entreno)": "Every (training weeks)",
     "Cada ficha indica su rol (principal, accesorio, movilidad, calentamiento o cardio), el rango recomendado por serie y las articulaciones que más carga. Al añadir un ejercicio del catálogo, las repeticiones o segundos salen en mitad de ese rango.": "Each card shows its role (main, accessory, mobility, warm-up or cardio), the recommended range per set and the joints it loads most. When you add an exercise from the catalogue, reps or seconds start in the middle of that range.",
+    "Cada perfil decide. Se puede cambiar en Ajustes › Entreno.": "Each profile decides. You can change it in Settings › Training.",
     "Cada perfil decide. Se puede cambiar en Ajustes → App.": "Each profile decides. You can change it in Settings → App.",
     "Cada perfil guarda su copia de Nostr aparte: la de otro perfil o la de la web ya no pisa la tuya. La copia automática solo guarda lo que ha cambiado.": "Each profile keeps its own Nostr backup: another profile's or the web's no longer overwrites yours. The automatic backup only saves what has changed.",
     "Cada perfil tiene sus propios datos y ajustes.": "Each profile has its own data and settings.",
@@ -9954,6 +10162,8 @@ const I18N = {
     "Cambios deshechos": "Changes undone",
     "Cambios deshechos. Tus rutinas están como antes.": "Changes undone. Your routines are as before.",
     "Cambios pedidos tras la semana anterior: {x}": "Changes asked for after last week: {x}",
+    "canal beta": "beta channel",
+    "canal estable": "stable channel",
     "Cancelar": "Cancel",
     "Cansado": "Tired",
     "Cansado o con mucho estrés": "Tired or very stressed",
@@ -10023,6 +10233,7 @@ const I18N = {
     "Compra": "Shopping",
     "Comprobar que el APK es original": "Check that the APK is genuine",
     "Con dos reglas registradas verás aquí la duración de cada ciclo.": "Once two periods are logged you'll see each cycle's length here.",
+    "Con el aviso activado, Usus se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo.": "With the notice on, Usus connects to GitHub (api.github.com) to see if there's a new version. It sends none of your data.",
     "Con embarazo, lactancia, anticonceptivos hormonales o en la perimenopausia el ciclo cambia o desaparece, y una previsión basada en ciclos anteriores no sería fiable. En pausa puedes seguir anotando sangrado y síntomas.": "With pregnancy, breastfeeding, hormonal contraception or perimenopause the cycle changes or stops, so a forecast based on previous cycles wouldn't be reliable. While paused you can still log bleeding and symptoms.",
     "Con energía": "Full of energy",
     "Con fuerza": "With strength",
@@ -10030,7 +10241,7 @@ const I18N = {
     "con lastre": "weighted",
     "Con nota": "With a note",
     "Con solo la npub no se puede publicar: entra con un firmante.": "With just the npub you can't post: sign in with a signer.",
-    "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr.": "With just the npub you can't save or restore backups: sign in with a signer in Settings → Nostr account.",
+    "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr.": "With only your npub you can't save or restore backups: sign in with a signer in Settings › Nostr.",
     "con tu IA": "with your AI",
     "Con tu molestia no hay alternativa para todo: los ejercicios marcados con ⚠ la cargan y van en su versión fácil. Hazlos con cuidado o cámbialos.": "With your ache there isn't an alternative for everything: exercises marked ⚠ load it and come in their easy version. Do them carefully or swap them.",
     "Con tu molestia, algunos ejercicios se cambian por otros de la misma zona.": "Because of your ache, some exercises are replaced by others for the same area.",
@@ -10038,7 +10249,7 @@ const I18N = {
     "Con variantes, Usus usa su plan de progresión: Hoy te dice qué toca cada semana.": "With variants, Usus uses its progression plan: Today tells you what's on each week.",
     "Con ventana de 8 horas o menos, reparte en 2 comidas y 1 tentempié: la primera rompe el ayuno (proteína, verdura y algo de hidratos; nada muy pesado ni solo dulce) y la última cierra la ventana. Deja sin nombre («name» vacío) el hueco que no se use, normalmente el desayuno.": "With a window of 8 hours or less, split into 2 meals and 1 snack: the first breaks the fast (protein, vegetables and some carbs; nothing too heavy or only sweet) and the last closes the window. Leave the unused slot without a name (empty “name”), usually breakfast.",
     "Condiciones de salud relevantes": "Relevant health conditions",
-    "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr.": "First connect your account in Settings → Nostr account.",
+    "Conecta antes tu cuenta, arriba en esta pantalla.": "Connect your account first, at the top of this screen.",
     "Conectando…": "Connecting…",
     "Conectando… acepta la petición en tu bunker.": "Connecting… accept the request in your bunker.",
     "Conectar": "Connect",
@@ -10051,6 +10262,7 @@ const I18N = {
     "copia": "backup",
     "Copia anterior (una sola pieza)": "Previous backup (single piece)",
     "Copia automática": "Automatic backup",
+    "Copia cifrada en Nostr: en Ajustes › Nostr.": "Encrypted backup on Nostr: in Settings › Nostr.",
     "Copia completa": "Full backup",
     "Copia completa del {d}, de antes de los apartados.": "Full backup from {d}, from before sections.",
     "Copia completa, rutinas o un menú de la semana. Se combina con lo existente; los duplicados se actualizan.": "Full backup, routines or a weekly menu. Merged with existing data; duplicates are updated.",
@@ -10088,9 +10300,9 @@ const I18N = {
     "Cuenta atrás": "Countdown",
     "Cuenta atrás con las mismas filas siempre en su sitio: ejercicio (con ⓘ para su ficha), serie, vuelta y objetivo, la fase sobre el anillo, «Luego», «Esfuerzo» y los botones. Lo que no toca en cada fase sale atenuado.": "Countdown with the same rows always in the same place: exercise (with ⓘ for its card), set, round and target, the phase above the ring, “Next”, “Effort” and the buttons. Whatever doesn't apply in a phase is dimmed.",
     "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera.": "Countdown rebuilt from scratch with five stages and one rule each: get-ready, set, side switch (now adjustable), rest between sets and between exercises. When a rest ends, if a timed set with auto start follows, it starts right away with no extra countdown; otherwise it waits.",
-    "Cuenta de Nostr": "Nostr account",
     "Cuenta de Nostr conectada": "Nostr account connected",
     "Cuenta de Nostr desconectada": "Nostr account disconnected",
+    "Cuenta, relés y copias": "Account, relays and backups",
     "Cuesta, pero lo controlas bien.": "It's tough, but well under control.",
     "cumplido": "kept",
     "Cumplido": "Kept",
@@ -10115,6 +10327,7 @@ const I18N = {
     "del {a} al {b}": "{a} to {b}",
     "Del {d}, guardada desde otro dispositivo o la web.": "From {d}, saved from another device or the web.",
     "del diario": "from diary",
+    "Del dispositivo": "Device language",
     "del registro": "from log",
     "der.": "R",
     "Derecho": "Right",
@@ -10322,7 +10535,7 @@ const I18N = {
     "Entendido": "Got it",
     "Entendido, activar": "Got it, turn on",
     "Entendido, empezar": "Got it, let's start",
-    "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr.": "Sign in with your Nostr account to save encrypted backups and post your workouts and routines. Usus never sees your private key and only connects when you use Nostr.",
+    "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "Sign in with your Nostr account to save encrypted backups and post your workouts and routines. Usus never sees your private key. Without Nostr or update notices, Usus connects to nothing.",
     "Entrar con Amber": "Sign in with Amber",
     "Entrar con extensión": "Sign in with extension",
     "Entre horas": "Between meals",
@@ -10357,7 +10570,6 @@ const I18N = {
     "Esfuerzo percibido de toda la sesión (PEM).": "Perceived effort for the whole session (RPE).",
     "Espalda": "Back",
     "Esta app es una herramienta de registro, no un consejo médico ni un plan de entrenamiento. Consulta con un profesional antes de empezar o cambiar tu actividad física.": "This app is a logging tool, not medical advice or a training plan. Talk to a professional before starting or changing your physical activity.",
-    "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen.": "This app doesn't look for new versions by itself (it only goes online if you use Nostr). They're published on GitHub and Zapstore; installing a new one on top keeps your data.",
     "Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?": "This backup is from a newer version of Usus. Update the app to import it fully. Import what's possible anyway?",
     "esta sem.": "this wk",
     "esta semana": "this week",
@@ -10365,6 +10577,7 @@ const I18N = {
     "Esta semana del plan": "This plan week",
     "Esta semana no": "Skip this week",
     "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan.": "This variant has no routines. Add them under “Routines and days” when editing the plan.",
+    "Estás al día ({v}).": "You're up to date ({v}).",
     "Este día": "This day",
     "Este día no está en el menú": "This day isn't in the menu",
     "Este hueco no tiene plato": "This slot has no dish",
@@ -10399,7 +10612,7 @@ const I18N = {
     "Fichas del catálogo en català e English, y nombres de los ejercicios en català.": "Catalogue cards in Català and English, and exercise names in Català.",
     "Fichas desde cualquier sitio: toca el nombre de un ejercicio del catálogo en la rutina, antes de iniciar o en el Diario para ver cómo se hace. Si el perfil no tiene el catálogo activado, se pide activarlo.": "Cards from anywhere: tap the name of a catalogue exercise in a routine, before starting or in the Diary to see how it's done. If the profile doesn't have the catalogue turned on, you're asked to turn it on.",
     "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio.": "Cards from suggestions: in “Ready to step up” (or down) and in the ⇄ Swap exercise suggestions, tap the name or ⓘ to see what the exercise is about.",
-    "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App.": "Cards, progressions and Guided plan. You can change it in Settings → App.",
+    "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.": "Cards, progressions and Guided plan. You can change it in Settings › Training.",
     "Fin de la regla · {d}": "End of period · {d}",
     "Fin de la regla registrado": "End of period logged",
     "Firma con Amber": "Signs with Amber",
@@ -10429,6 +10642,7 @@ const I18N = {
     "Full body: todo el cuerpo en cada sesión.": "Full body: the whole body every session.",
     "Ganar fuerza": "Get stronger",
     "Ganar músculo": "Build muscle",
+    "General": "General",
     "Generar texto": "Generate text",
     "Gestionar": "Manage",
     "Gimnasio": "Gym",
@@ -10460,6 +10674,7 @@ const I18N = {
     "hasta las {h}": "until {h}",
     "Hay app para Android": "There's an Android app",
     "Hay una sesión en curso. Termínala o descártala para cambiar de perfil.": "There's a session in progress. Finish or discard it to switch profile.",
+    "Hay una versión nueva: {v}": "There's a new version: {v}",
     "He entrenado: {x}.": "I trained: {x}.",
     "Hecha con IA · probada por humanos.": "Built with AI · tested by humans.",
     "hecho": "done",
@@ -10488,12 +10703,14 @@ const I18N = {
     "Hoy no hay ninguna rutina prevista.": "No routine planned for today.",
     "Hoy podría bajarte la regla": "Your period could start today",
     "Hoy toca pesarte": "Weigh-in day",
+    "Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas.": "Today, before the plan starts or once it's finished: only routines without a variant (Daily…) show, also in the Diary and in Menu and Meals.",
     "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan.": "Cleaner Today: what's on, the plan week in one line (tap to see it) and a ⋯ menu to deload this week or pause the plan for 1 to 4 weeks. “Routines and days” are chosen inside the plan itself.",
     "Hoy, por días: «Toca hoy» enseña la rutina de la variante de la semana que es de hoy (y las de todas las semanas). Debajo, «Pendientes de la semana»: las de días que ya pasaron y no hiciste, para recuperarlas.": "Today, by day: “Due today” shows the routine of the week's variant that belongs to today (plus the every-week ones). Below, “Pending this week”: those from days that have already passed and you didn't do, so you can catch up.",
     "Hoy: «Semana 11 de 16» como título y la variante debajo, como etiqueta de color; todas las rutinas de hoy, también la Diaria, con el mismo botón «Empezar».": "Today: “Week 11 of 16” as the title with the variant below as a coloured label; all of today's routines, the Daily one too, with the same “Start” button.",
     "Hoy: lo que toca, arriba y con un único botón Empezar; accesos rápidos a otra rutina, sesión libre y actividad; los avisos, juntos en «Pendiente».": "Today: what's on, at the top with a single Start button; shortcuts to another routine, a free session and an activity; reminders together under “To do”.",
     "Huella SHA-256 del certificado de firma:": "SHA-256 fingerprint of the signing certificate:",
     "Huevo": "Egg",
+    "IA": "AI",
     "Icono nuevo.": "New icon.",
     "Ideas para comer": "Meal ideas",
     "Ideas y peticiones": "Ideas and requests",
@@ -10576,6 +10793,8 @@ const I18N = {
     "La rutina entera en una hoja, con 6 sesiones.": "The whole routine on one sheet, with 6 sessions.",
     "La tienda de apps de Nostr: instala Usus desde ella y te avisa de cada versión nueva.": "The Nostr app store: install Usus from it and it lets you know about every new version.",
     "La última vez lo cambiaste por {x}": "Last time you swapped it for {x}",
+    "La web se actualiza sola.": "The web app updates itself.",
+    "La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión.": "The web app is downloaded and updated from oluengo.github.io (GitHub Pages). After that it works offline.",
     "Lactancia": "Breastfeeding",
     "Lactosa": "Lactose",
     "Las comidas y el agua salen en el CSV (diario) y en el resumen para la IA.": "Meals and water are in the CSV (diary) and in the summary for AI.",
@@ -10674,6 +10893,7 @@ const I18N = {
     "Menú de la semana, en el Diario: lo crea tu IA (con tus preferencias, intolerancias y días de entreno) o lo rellenas a mano, con recetas breves y lista de la compra con casillas, que se puede exportar en Markdown o PDF. En cada plato marcas si lo comiste, no o lo cambiaste (por qué y por qué plato); lo comido pasa a Comidas, y «Analizar la semana» prepara la pregunta para que tu IA ajuste el siguiente menú.": "Weekly menu, in the Diary: your AI creates it (with your preferences, intolerances and training days) or you fill it in by hand, with short recipes and a shopping list with checkboxes that you can export as Markdown or PDF. For each dish you mark whether you ate it, didn't, or swapped it (for what and why); what you ate goes into Meals, and “Analyse the week” writes the question so your AI adjusts the next menu.",
     "Menú guardado": "Menu saved",
     "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar».": "Menu, easier to edit: Training and Fasting switch on or off with one tap in each day's header, and the fasting window is changed right there. In each meal, “✎ Edit” opens its card (dish, time, minutes, ingredients and steps) with “Move to…”, “Duplicate to…” and “Remove”.",
+    "Menú y comidas": "Menu and meals",
     "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande.": "Menu: fasting is marked green or red like dishes, and the menu opens on the day selected in the Diary. In the routine editor, the arrow that shows sets and rests is bigger.",
     "Menú: los menús anteriores se guardan con lo que marcaste (comido, no, cambiado y por qué, y el ayuno). Van en la copia de seguridad (archivo y Nostr) y en «Analizar con IA externa», para ver cómo te va con el tiempo.": "Menu: previous menus are kept with what you marked (eaten, not eaten, swapped and why, and fasting). They go into backups (file and Nostr) and into “Analyse with external AI”, so you can see how it goes over time.",
     "Menú: pestañas como en el resto de la app y botones de compartir y exportar ordenados; textos en catalán e inglés revisados.": "Menu: tabs like the rest of the app and tidier share and export buttons; Catalan and English texts reviewed.",
@@ -10874,10 +11094,11 @@ const I18N = {
     "PARA EL PRÓXIMO MENÚ:": "FOR THE NEXT MENU:",
     "Para elegir ejercicios al crear rutinas y saber cómo avanzar.": "To pick exercises when building routines and know how to progress.",
     "Para la IA": "For the AI",
+    "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).": "For encrypted backups and what you post. Images you post go to Blossom ({b}).",
     "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo.": "For the meal questions in the Diary and the AI plan. Only on this device.",
     "Para leer o imprimir": "To read or print",
     "Para pasarlo a otro Usus": "To pass it to another Usus",
-    "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr.": "To post, first connect your account in Settings → Nostr account.",
+    "Para publicar, conecta antes tu cuenta en Ajustes › Nostr.": "To post, connect your account first in Settings › Nostr.",
     "Para que la respuesta no sea demasiado larga, escribe solo 2 semanas distintas (14 días) y pon «repeat»: true: Usus repite la semana 1 en la 3 y la 2 en la 4. La despensa («week»: 0), para las 4 semanas; lo fresco, solo para las semanas 1 y 2 (se repite igual).": "So the reply isn't too long, write only 2 different weeks (14 days) and set “repeat”: true: Usus repeats week 1 as week 3 and week 2 as week 4. The pantry (“week”: 0) covers all 4 weeks; fresh food only weeks 1 and 2 (it repeats the same).",
     "Para que las mejore o las respete (p. ej. una rutina diaria).": "So it improves or keeps them (e.g. a daily routine).",
     "Para qué lo usarías": "What you'd use it for",
@@ -10935,7 +11156,7 @@ const I18N = {
     "Perfil «{x}» creado. Ya estás en él.": "Profile “{x}” created. You're now using it.",
     "Perfil guardado": "Profile saved",
     "Perfiles": "Profiles",
-    "Perfiles y datos personales": "Profiles and personal data",
+    "Perfiles, datos personales y ciclo": "Profiles, personal data and cycle",
     "Perfiles: varias personas en el mismo móvil, cada una con sus datos, ajustes y copia de seguridad. Se cambia desde Hoy o Ajustes. Se pueden copiar rutinas de un perfil a otro.": "Profiles: several people on the same phone, each with their own data, settings and backup. Switch from Today or Settings. Routines can be copied between profiles.",
     "Perimenopausia o menopausia": "Perimenopause or menopause",
     "Periodo": "Period",
@@ -10983,6 +11204,7 @@ const I18N = {
     "Planifica la semana: desayuno, comida, merienda y cena. Lo crea tu IA con tus preferencias, intolerancias y entrenos, o lo rellenas a mano; luego puedes cambiarlo todo.": "Plan the week: breakfast, lunch, snack and dinner. Your AI creates it with your preferences, intolerances and workouts, or you fill it in by hand; you can change everything afterwards.",
     "Plato": "Dish",
     "Podrías hablar sin esfuerzo; casi un calentamiento.": "You could chat easily; almost a warm-up.",
+    "Política de privacidad": "Privacy policy",
     "Pon la distancia o el tiempo": "Enter distance or time",
     "Pon la distancia, el tiempo o los dos.": "Enter distance, time or both.",
     "Pon la fecha de inicio": "Set the start date",
@@ -11024,6 +11246,7 @@ const I18N = {
     "Primera versión de Usus: rutinas, temporizadores, plan de progresión, diario, estadísticas y seguimiento opcional del ciclo (se activa en Ajustes). Todo se guarda solo en tu móvil.": "First version of Usus: routines, timers, progression plan, diary, stats and optional cycle tracking (turn it on in Settings). Everything stays on your phone.",
     "Primera vez con este ejercicio": "First time with this exercise",
     "Principal": "Main",
+    "Privacidad": "Privacy",
     "Probar": "Test",
     "Progresión": "Progression",
     "Progresión: al terminar una sesión, propuesta de subir al siguiente ejercicio o de volver al anterior. Se ajusta en Ajustes → Entreno.": "Progression: after a session, a suggestion to move on to the next exercise or go back to the previous one. Set it up in Settings → Workout.",
@@ -11112,6 +11335,8 @@ const I18N = {
     "Reiniciar": "Restart",
     "Reiniciar el plan": "Restart the plan",
     "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece.": "Restart the plan: from the plan's ⋯ menu in Today or in Library → Plan, it goes back to week 1 from today, with no chosen week or pauses. Your routines, sessions and history are not touched. When a plan ends, Today offers it.",
+    "Relés": "Relays",
+    "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.": "Nostr relays ({r}) for encrypted backups and what you post; Blossom, if you post an image.",
     "Rellenarlo a mano": "Fill it in by hand",
     "Reparte la proteína entre las comidas de la ventana, que no se concentre en una sola.": "Spread protein across the meals in the window rather than in just one.",
     "Reparto por bloque": "Split by block",
@@ -11171,8 +11396,10 @@ const I18N = {
     "Saltar ejercicio": "Skip exercise",
     "Saltar la intro": "Skip the intro",
     "Salud y experiencia (para la IA)": "Health and experience (for the AI)",
+    "Salud y experiencia, para el análisis": "Health and experience, for the analysis",
     "Salud y movilidad": "Health and mobility",
     "Se abrirá GitHub con el formulario preparado.": "GitHub will open with the form ready.",
+    "se actualiza sola": "updates itself",
     "Se añaden a las suyas. No se borra nada ni se copia ningún registro.": "They're added to theirs. Nothing is deleted and no logs are copied.",
     "Se aplica sola al empezar la semana a las rutinas de esa variante, con aviso en Hoy y opción de deshacer.": "Applied automatically when the week starts to that variant's routines, with a notice in Today and an undo option.",
     "Se aplica sola al empezar la semana a las rutinas de esa variante, con aviso en Hoy y opción de deshacer. Pasa al siguiente paso del catálogo solo si la última vez llegaste al objetivo.": "Applied automatically when the week starts to that variant's routines, with a notice in Today and an undo option. Moves to the next catalogue step only if you hit the target last time.",
@@ -11257,6 +11484,7 @@ const I18N = {
     "Sesiones por semana": "Sessions per week",
     "Sexo": "Sex",
     "Sexo: {x} (del perfil).": "Sex: {x} (from the profile).",
+    "Sí": "Yes",
     "Si el entreno cae fuera de la ventana, pon una comida con proteína lo antes posible al abrirla; si cae dentro, una comida o tentempié 1–2 h antes o después.": "If training falls outside the window, put a protein meal as soon as it opens; if it falls inside, a meal or snack 1–2 h before or after.",
     "Si es una lesión o un dolor que no se va, consulta antes con un profesional.": "If it's an injury or pain that won't go away, check with a professional first.",
     "Si la IA propone rutinas ajustadas, pega su respuesta y elige cuáles actualizar.": "If the AI suggests adjusted routines, paste its reply and choose which to update.",
@@ -11266,6 +11494,7 @@ const I18N = {
     "Si te resulta útil, puedes apoyar el proyecto. Toca para copiar:": "If you find it useful, you can support the project. Tap to copy:",
     "Si ya sabes lo que haces. Todo funciona igual, con menos información.": "If you already know what you're doing. Everything works the same, with less information.",
     "Si ya tienes una rutina con el mismo nombre, se añade como «(2)».": "If you already have a routine with the same name, it's added as “(2)”.",
+    "Sí, avísame": "Yes, tell me",
     "Sí, dame toda la info": "Yes, give me all the info",
     "Sigue al sistema": "Follows the system",
     "siguiente": "next",
@@ -11276,13 +11505,14 @@ const I18N = {
     "Siguiente: {x} desde el {d}": "Next: {x} from {d}",
     "Sin": "None",
     "Sin actividad este día.": "No activity this day.",
+    "Sin avisos": "No notices",
     "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan.": "Without a bar or rings, your back is trained with a band or shoulder-blade exercises. A doorway bar or a set of rings changes the plan a lot.",
     "Sin barra ni anillas, la espalda solo se puede trabajar con banda o ejercicios en el suelo. Una barra de puerta o unas anillas cambian mucho el plan.": "Without a bar or rings, your back can only be trained with a band or floor exercises. A doorway bar or a set of rings changes the plan a lot.",
     "Sin barra para dominadas: se usa remo en su lugar.": "No bar for pull-ups: rows are used instead.",
     "Sin calorías, pesos ni dietas; respeta mis intolerancias.": "No calories, weights or diets; respect my intolerances.",
     "Sin cerdo": "No pork",
-    "Sin conectar · copia cifrada y publicar": "Not connected · encrypted backup and posting",
     "sin conexión": "offline",
+    "Sin conexión. Prueba más tarde.": "No connection. Try again later.",
     "sin copias todavía": "no backups yet",
     "Sin cuenta": "No account",
     "sin cuenta de Nostr": "no Nostr account",
@@ -11298,6 +11528,7 @@ const I18N = {
     "Sin hambre": "Not hungry",
     "Sin límite": "No limit",
     "sin marcar": "not marked",
+    "Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "Without Nostr or update notices, Usus connects to nothing.",
     "Sin notas en este periodo.": "No notes in this period.",
     "Sin opción para «{x}» con tu material y molestias: se omite.": "No option for “{x}” with your equipment and aches: it's left out.",
     "Sin pitidos ni vibración: solo la cuenta atrás y el destello en pantalla.": "No beeps or vibration: only the countdown and the screen flash.",
@@ -11343,6 +11574,7 @@ const I18N = {
     "Solo se marca la semana; tú decides qué subir.": "The week is only marked; you decide what to increase.",
     "Solo se proponen ejercicios que puedas hacer. Pared siempre hay.": "Only exercises you can do are suggested. There's always a wall.",
     "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil.": "Only used when preparing an analysis with an external AI (Progress → Summary). Included in the profile backup.",
+    "Solo si conectas tu cuenta en Ajustes › Nostr.": "Only if you connect your account in Settings › Nostr.",
     "Solo si influye en el entreno o la recuperación": "Only if it affects training or recovery",
     "Solo sonido": "Sound only",
     "Solo ver mi perfil (npub)": "Just view my profile (npub)",
@@ -11395,6 +11627,7 @@ const I18N = {
     "Tiempo para cocinar entre semana: {n} min (el fin de semana, algo más).": "Time to cook on weekdays: {n} min (a bit more at weekends).",
     "Tiempos": "Timing",
     "Tiempos, esfuerzo, objetivos y catálogo": "Timers, effort, goals and catalogue",
+    "Tienes la {v}. Toca para ver las novedades y descargarla.": "You have {v}. Tap to see what's new and download it.",
     "Tipo": "Type",
     "Tipo de alimentación": "Diet type",
     "Tipo de alimentación: {x}": "Diet: {x}",
@@ -11448,6 +11681,7 @@ const I18N = {
     "Tu propuesta": "Your plan",
     "Tu semana": "Your week",
     "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden.": "Your data is stored only on this device. Make backups from Settings: clearing the browser or uninstalling the app deletes it.",
+    "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.": "Your data is stored only on this device. Only what you export or share leaves. Links (GitHub, Zapstore…) are opened by you in the browser.",
     "Tus datos solo están en este móvil.": "Your data only lives on this phone.",
     "Tus preferencias": "Your preferences",
     "Última confirmación: ¿borrar «{x}»?": "Last confirmation: delete “{x}”?",
@@ -11479,10 +11713,13 @@ const I18N = {
     "Uno menos": "One fewer",
     "Uno tras otro; descanso entre vueltas: {n} s": "One after another; rest between rounds: {n} s",
     "Usar el catálogo": "Use the catalogue",
+    "Usus {v} disponible": "Usus {v} available",
     "Usus en Zapstore": "Usus on Zapstore",
     "Usus es una app web (PWA): se instala desde el navegador, sin tienda, y funciona sin conexión.": "Usus is a web app (PWA): you install it from the browser, no app store, and it works offline.",
     "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión.": "Usus includes an optional catalogue of {n} calisthenics exercises, each with its own card: what it's for, how to do it, common mistakes, equipment and progression.",
+    "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones.": "Usus would check GitHub once a day, when you open it. You can change it in Settings › Updates.",
     "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo.": "Usus sends nothing: you copy or share it yourself. What happens next depends on the AI you choose; check its privacy policy. The plan is made by an AI, not a coach or a health professional: review it and listen to your body.",
+    "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú.": "Usus doesn't connect to any AI: you copy or share the text for the AI yourself.",
     "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú.": "Usus prepares a text with your data and instructions for an AI (ChatGPT, Claude, Gemini…) to analyse it. Usus sends nothing: you copy or share it yourself.",
     "Usus se ha actualizado a la versión {v}. Novedades en Ajustes → Acerca de.": "Usus has been updated to version {v}. What's new is in Settings → About.",
     "Usus: registro de entrenos y hábitos. Gratis, sin cuentas y tus datos se quedan en tu móvil.": "Usus: workout and habit log. Free, no accounts, and your data stays on your phone.",
@@ -11531,11 +11768,15 @@ const I18N = {
     "Ver notas": "See notes",
     "Ver propuesta": "See the plan",
     "Ver versiones": "See versions",
+    "Ver y descargar": "View and download",
     "verde": "green",
     "verde claro": "light green",
     "Verla en njump.me": "See it on njump.me",
     "versión": "version",
     "Versión {v}": "Version {v}",
+    "Versión instalada: {v} · {c}": "Installed version: {v} · {c}",
+    "Versión, código, licencia y apoyar al creador": "Version, code, licence and support the creator",
+    "Versiones nuevas": "New versions",
     "Vincula los ejercicios que ya usas con el catálogo para ver su ficha y unir su historial. Tu nombre se conserva y nada cambia sin tu confirmación.": "Link the exercises you already use to the catalogue to see their card and merge their history. Your name is kept and nothing changes without your confirmation.",
     "vinculado": "linked",
     "Vincular": "Link",
@@ -11592,7 +11833,8 @@ const I18N = {
   render();
   await readShareHash(); await readMenuHash();
   readShareTarget(); tmrListen();
-  if (NS.cfg()) setTimeout(nsCheckNewer, 1500);   // con cuenta de Nostr: ¿hay una copia más nueva?
+  if (NS.cfg()) setTimeout(nsCheckNewer, 1500);
+  setTimeout(updAuto, 2000);   // APK con el aviso activado: ¿hay versión nueva? (como mucho una vez al día)   // con cuenta de Nostr: ¿hay una copia más nueva?
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();
 })();

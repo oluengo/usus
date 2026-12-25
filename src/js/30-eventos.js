@@ -315,6 +315,12 @@ document.addEventListener("click", async ev => {
     case "news-all": state.newsOpen = "all"; render(); break;
     case "news-close": LS.set("wk.seenVersion", APP_VERSION); state.newsOpen = null; render(); break;
     case "news-open": state.newsOpen = "all"; render(); break;
+    case "upd-on": updSet(true); break;
+    case "upd-off": updSet(false); break;
+    case "upd-check": updCheckNow(); break;
+    case "upd-x": { const f = LS.get("wk.updFound", null); if (f) LS.set("wk.updFound", { ...f, x: true }); render(); break; }
+    case "upd-ask-no": LS.set("wk.updAsked", true); LS.set("wk.updOn", false); render(); break;
+    case "upd-ask-yes": updSet(true); break;
     case "install": if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; render(); } break;
     case "suppedit": state.suppEdit = !state.suppEdit; render(); break;
     case "suppadd": { const l = DY.supps(); l.push({ id: uid(), name: "", dose: "", unit: "", when: "", created: Date.now() }); DY.saveSupps(l); state.suppEdit = true; render();
@@ -495,6 +501,7 @@ document.addEventListener("click", async ev => {
       if (!x.trim()) { state.foodManual = true; render(); $("#foodPaste")?.focus(); toast(T("No se ha podido leer lo copiado: pégalo aquí")); break; }
       foodSaveAnswer(state.day || dayKey(Date.now()), x); break; }
     case "food-paste": foodSaveAnswer(state.day || dayKey(Date.now()), $("#foodPaste")?.value); break;
+    case "go-menu": state.dsheet = null; state.tab = "data"; state.setTab = "menu"; render(); window.scrollTo(0, 0); break;
     case "go-perfil": state.dsheet = null; state.tab = "data"; state.setTab = "perfil"; render(); window.scrollTo(0, 0); break;
     case "w-skip": LS.set("wk.weightSkip", weekStart(Date.now())); render(); break;
     case "w-goal": { const v = $("#wGoal")?.value.trim(); if (!v) { LS.set("wk.weightGoal", null); toast(T("Objetivo quitado")); render(); break; }
@@ -592,7 +599,7 @@ document.addEventListener("change", async ev => {
   if (tg.id === "ap_birth" || tg.id === "ap_height") { const f = { ...(aiProf() || {}) }; if (tg.id === "ap_birth") f.birth = tg.value; else f.height = Math.round(+tg.value) || ""; LS.set("wk.aiProf", aiHasData(f) ? f : null); render(); return; }
   if (tg.id === "weighOn") { LS.set("wk.weighOn", tg.checked); render(); return; }
   if (tg.id === "wGoal") { const v = tg.value.trim(); if (!v) { LS.set("wk.weightGoal", null); render(); return; } const g = parseKg(v); if (g === null) { toast(T("Escribe un objetivo válido, por ejemplo {v}", { v: 70 })); return; } LS.set("wk.weightGoal", g); toast(T("Objetivo: {v}", { v: fmtW(g) })); render(); return; }
-  if (tg.id === "langSel") { LS.set("wk.lang", tg.value); setLang(tg.value); render(); return; }
+  if (tg.id === "langSel") { const l = tg.value === "auto" ? null : tg.value; LS.set("wk.lang", l); setLang(l || detectLang()); render(); return; }
   if (tg.dataset.myeq) { const k = tg.dataset.myeq, l = (myEquip() || []).filter(z => z !== k); if (tg.checked) l.push(k); LS.set("wk.equip", l.length ? MAT_ORDER(l) : null); render(); return; }
   if (tg.id === "catChk") { LS.set("wk.catalog", tg.checked); state.routView = null; if (tg.checked) { toast(T("Catálogo activado")); render(); const c = await loadCatalog(); if (!c) toast(T("No se pudo cargar el catálogo. Se volverá a intentar al abrir la app.")); } else toast(T("Catálogo desactivado")); render(); return; }
   if (tg.id === "isTech") { state.issueTech = tg.checked; render(); return; }

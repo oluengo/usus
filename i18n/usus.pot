@@ -165,6 +165,9 @@ msgstr ""
 msgid "¿Salir sin guardar tus respuestas?"
 msgstr ""
 
+msgid "¿Te aviso de versiones nuevas?"
+msgstr ""
+
 msgid "¿Terminar la sesión? Se guarda lo que has hecho."
 msgstr ""
 
@@ -502,6 +505,9 @@ msgstr ""
 msgid "a las {h}"
 msgstr ""
 
+msgid "A qué se conecta"
+msgstr ""
+
 msgid "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta."
 msgstr ""
 
@@ -634,6 +640,9 @@ msgstr ""
 msgid "Ajustes, ordenados en bloques como en Wavestr, con un apartado nuevo «Cuenta de Nostr»: tu foto, nombre y verificación, y la clave pública y Lightning para copiar."
 msgstr ""
 
+msgid "Ajustes, por bloques y en el mismo orden que las otras apps: lo de Usus arriba (Entreno, Avisos del entreno, Menú y comidas, Análisis con IA, Perfil, Datos y copias), y después General (idioma y tema), Nostr (cuenta, relés y copias), Actualizaciones, Privacidad y Acerca de."
+msgstr ""
+
 msgid "Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan."
 msgstr ""
 
@@ -650,6 +659,9 @@ msgid "Al crearlo eliges qué rutinas van en cada variante y qué días tocan."
 msgstr ""
 
 msgid "Al final, una línea que empiece por «PARA EL PRÓXIMO MENÚ:» con los cambios resumidos en una frase."
+msgstr ""
+
+msgid "Al instalar una versión nueva encima, tus datos se mantienen."
 msgstr ""
 
 msgid "Al marcar una serie, pregunta cuántas repeticiones (o segundos) te faltaron para completarla"
@@ -691,6 +703,9 @@ msgstr ""
 msgid "Alimentación"
 msgstr ""
 
+msgid "Alimentación, ayuno y preguntas para la IA"
+msgstr ""
+
 msgid "Alimentación, en Ajustes → Perfil: intolerancias y alergias, tipo de alimentación, objetivos y lo que no te gusta, con selectores plegables. También las usa el plan con IA."
 msgstr ""
 
@@ -708,6 +723,9 @@ msgid "amarillo"
 msgstr ""
 
 msgid "analisis"
+msgstr ""
+
+msgid "Análisis con IA"
 msgstr ""
 
 msgid "Análisis guardado"
@@ -783,7 +801,7 @@ msgstr ""
 msgid "Añade al menos una fase con variante y semanas."
 msgstr ""
 
-msgid "Añade intolerancias y preferencias en tu perfil"
+msgid "Añade intolerancias y preferencias en Ajustes › Menú y comidas"
 msgstr ""
 
 msgid "Añade tus suplementos en Diario → Gestionar."
@@ -855,10 +873,7 @@ msgstr ""
 msgid "Añadir suplemento"
 msgstr ""
 
-msgid "Apariencia"
-msgstr ""
-
-msgid "Apariencia e idioma"
+msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
 msgstr ""
 
 msgid "Aplazado a mañana"
@@ -867,13 +882,16 @@ msgstr ""
 msgid "Aplazar a mañana"
 msgstr ""
 
+msgid "Apoyar al creador"
+msgstr ""
+
 msgid "Apoyar el proyecto"
 msgstr ""
 
-msgid "App Android"
+msgid "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium."
 msgstr ""
 
-msgid "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium."
+msgid "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
 msgstr ""
 
 msgid "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional."
@@ -939,6 +957,9 @@ msgstr ""
 msgid "Avanzado (más de 5 años o competición)"
 msgstr ""
 
+msgid "Avisar de versiones nuevas"
+msgstr ""
+
 msgid "Aviso"
 msgstr ""
 
@@ -959,7 +980,7 @@ msgstr ""
 msgid "Aviso final: {n} s"
 msgstr ""
 
-msgid "Avisos"
+msgid "Avisos activados"
 msgstr ""
 
 msgid "Avisos automáticos con Obtainium"
@@ -969,6 +990,9 @@ msgid "Avisos claros: una IA no es un entrenador ni un profesional sanitario, y 
 msgstr ""
 
 msgid "Avisos de sonido más suaves."
+msgstr ""
+
+msgid "Avisos del entreno"
 msgstr ""
 
 msgid "Avisos desactivados"
@@ -1062,7 +1086,13 @@ msgstr ""
 msgid "Buscando tu copia en Nostr…"
 msgstr ""
 
+msgid "Buscando…"
+msgstr ""
+
 msgid "Buscar (también en inglés o por alias)"
+msgstr ""
+
+msgid "Buscar ahora"
 msgstr ""
 
 msgid "Buscar ejercicio"
@@ -1078,6 +1108,9 @@ msgid "Cada (semanas de entreno)"
 msgstr ""
 
 msgid "Cada ficha indica su rol (principal, accesorio, movilidad, calentamiento o cardio), el rango recomendado por serie y las articulaciones que más carga. Al añadir un ejercicio del catálogo, las repeticiones o segundos salen en mitad de ese rango."
+msgstr ""
+
+msgid "Cada perfil decide. Se puede cambiar en Ajustes › Entreno."
 msgstr ""
 
 msgid "Cada perfil decide. Se puede cambiar en Ajustes → App."
@@ -1178,6 +1211,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "Cambios pedidos tras la semana anterior: {x}"
+msgstr ""
+
+msgid "canal beta"
+msgstr ""
+
+msgid "canal estable"
 msgstr ""
 
 msgid "Cancelar"
@@ -1390,6 +1429,9 @@ msgstr ""
 msgid "Con dos reglas registradas verás aquí la duración de cada ciclo."
 msgstr ""
 
+msgid "Con el aviso activado, Usus se conecta a GitHub (api.github.com) para ver si hay versión nueva. No envía ningún dato tuyo."
+msgstr ""
+
 msgid "Con embarazo, lactancia, anticonceptivos hormonales o en la perimenopausia el ciclo cambia o desaparece, y una previsión basada en ciclos anteriores no sería fiable. En pausa puedes seguir anotando sangrado y síntomas."
 msgstr ""
 
@@ -1411,7 +1453,7 @@ msgstr ""
 msgid "Con solo la npub no se puede publicar: entra con un firmante."
 msgstr ""
 
-msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes → Cuenta de Nostr."
+msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."
 msgstr ""
 
 msgid "con tu IA"
@@ -1436,7 +1478,7 @@ msgstr ""
 msgid "Condiciones de salud relevantes"
 msgstr ""
 
-msgid "Conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
+msgid "Conecta antes tu cuenta, arriba en esta pantalla."
 msgstr ""
 
 msgid "Conectando…"
@@ -1473,6 +1515,9 @@ msgid "Copia anterior (una sola pieza)"
 msgstr ""
 
 msgid "Copia automática"
+msgstr ""
+
+msgid "Copia cifrada en Nostr: en Ajustes › Nostr."
 msgstr ""
 
 msgid "Copia completa"
@@ -1591,13 +1636,13 @@ msgstr ""
 msgid "Cuenta atrás rehecha desde cero con cinco tramos y una regla para cada uno: preparación, serie, cambio de lado (ahora ajustable), descanso entre series y entre ejercicios. Al acabar un descanso, si sigue una serie por tiempo con inicio automático, empieza sola sin otra cuenta atrás; si no, espera."
 msgstr ""
 
-msgid "Cuenta de Nostr"
-msgstr ""
-
 msgid "Cuenta de Nostr conectada"
 msgstr ""
 
 msgid "Cuenta de Nostr desconectada"
+msgstr ""
+
+msgid "Cuenta, relés y copias"
 msgstr ""
 
 msgid "Cuesta, pero lo controlas bien."
@@ -1673,6 +1718,9 @@ msgid "Del {d}, guardada desde otro dispositivo o la web."
 msgstr ""
 
 msgid "del diario"
+msgstr ""
+
+msgid "Del dispositivo"
 msgstr ""
 
 msgid "del registro"
@@ -2323,7 +2371,7 @@ msgstr ""
 msgid "Entendido, empezar"
 msgstr ""
 
-msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada y solo se conecta cuando usas Nostr."
+msgid "Entra con tu cuenta de Nostr para guardar copias cifradas y publicar tus entrenos y rutinas. Usus no ve tu clave privada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
 msgstr ""
 
 msgid "Entrar con Amber"
@@ -2431,9 +2479,6 @@ msgstr ""
 msgid "Esta app es una herramienta de registro, no un consejo médico ni un plan de entrenamiento. Consulta con un profesional antes de empezar o cambiar tu actividad física."
 msgstr ""
 
-msgid "Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen."
-msgstr ""
-
 msgid "Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?"
 msgstr ""
 
@@ -2453,6 +2498,10 @@ msgid "Esta semana no"
 msgstr ""
 
 msgid "Esta variante no tiene rutinas. Añádelas en «Rutinas y días» al editar el plan."
+msgstr ""
+
+#, python-brace-format
+msgid "Estás al día ({v})."
 msgstr ""
 
 msgid "Este día"
@@ -2558,7 +2607,7 @@ msgstr ""
 msgid "Fichas desde las propuestas: en «Listo para subir» (o bajar) y en las sugerencias de ⇄ Cambiar ejercicio, toca el nombre o ⓘ para ver en qué consiste el ejercicio."
 msgstr ""
 
-msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes → App."
+msgid "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno."
 msgstr ""
 
 #, python-brace-format
@@ -2647,6 +2696,9 @@ msgid "Ganar fuerza"
 msgstr ""
 
 msgid "Ganar músculo"
+msgstr ""
+
+msgid "General"
 msgstr ""
 
 msgid "Generar texto"
@@ -2747,6 +2799,10 @@ msgid "Hay una sesión en curso. Termínala o descártala para cambiar de perfil
 msgstr ""
 
 #, python-brace-format
+msgid "Hay una versión nueva: {v}"
+msgstr ""
+
+#, python-brace-format
 msgid "He entrenado: {x}."
 msgstr ""
 
@@ -2833,6 +2889,9 @@ msgstr ""
 msgid "Hoy toca pesarte"
 msgstr ""
 
+msgid "Hoy, antes de que empiece el plan o con el plan terminado: solo salen las rutinas sin variante (Diaria…), también en el Diario y en Menú y Comidas."
+msgstr ""
+
 msgid "Hoy, más limpio: lo que toca, la semana del plan en una línea (toca para verla) y un menú ⋯ con descarga esta semana o pausar el plan 1 a 4 semanas. «Rutinas y días» se eligen dentro del propio plan."
 msgstr ""
 
@@ -2849,6 +2908,9 @@ msgid "Huella SHA-256 del certificado de firma:"
 msgstr ""
 
 msgid "Huevo"
+msgstr ""
+
+msgid "IA"
 msgstr ""
 
 msgid "Icono nuevo."
@@ -3105,6 +3167,12 @@ msgstr ""
 
 #, python-brace-format
 msgid "La última vez lo cambiaste por {x}"
+msgstr ""
+
+msgid "La web se actualiza sola."
+msgstr ""
+
+msgid "La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión."
 msgstr ""
 
 msgid "Lactancia"
@@ -3402,6 +3470,9 @@ msgid "Menú guardado"
 msgstr ""
 
 msgid "Menú más fácil de editar: Entreno y Ayuno se activan con un toque en la cabecera de cada día, y la ventana del ayuno se cambia ahí mismo. En cada comida, «✎ Editar» abre su ficha (plato, hora, minutos, ingredientes y pasos) con «Mover a…», «Duplicar en…» y «Quitar»."
+msgstr ""
+
+msgid "Menú y comidas"
 msgstr ""
 
 msgid "Menú: el ayuno se marca en verde o rojo como los platos, y se abre en el día que tienes elegido en el Diario. En el editor de rutinas, la flecha que despliega series y descansos es más grande."
@@ -4031,6 +4102,10 @@ msgstr ""
 msgid "Para la IA"
 msgstr ""
 
+#, python-brace-format
+msgid "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b})."
+msgstr ""
+
 msgid "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo."
 msgstr ""
 
@@ -4040,7 +4115,7 @@ msgstr ""
 msgid "Para pasarlo a otro Usus"
 msgstr ""
 
-msgid "Para publicar, conecta antes tu cuenta en Ajustes → Cuenta de Nostr."
+msgid "Para publicar, conecta antes tu cuenta en Ajustes › Nostr."
 msgstr ""
 
 msgid "Para que la respuesta no sea demasiado larga, escribe solo 2 semanas distintas (14 días) y pon «repeat»: true: Usus repite la semana 1 en la 3 y la 2 en la 4. La despensa («week»: 0), para las 4 semanas; lo fresco, solo para las semanas 1 y 2 (se repite igual)."
@@ -4219,7 +4294,7 @@ msgstr ""
 msgid "Perfiles"
 msgstr ""
 
-msgid "Perfiles y datos personales"
+msgid "Perfiles, datos personales y ciclo"
 msgstr ""
 
 msgid "Perfiles: varias personas en el mismo móvil, cada una con sus datos, ajustes y copia de seguridad. Se cambia desde Hoy o Ajustes. Se pueden copiar rutinas de un perfil a otro."
@@ -4369,6 +4444,9 @@ msgstr ""
 msgid "Podrías hablar sin esfuerzo; casi un calentamiento."
 msgstr ""
 
+msgid "Política de privacidad"
+msgstr ""
+
 msgid "Pon la distancia o el tiempo"
 msgstr ""
 
@@ -4494,6 +4572,9 @@ msgid "Primera vez con este ejercicio"
 msgstr ""
 
 msgid "Principal"
+msgstr ""
+
+msgid "Privacidad"
 msgstr ""
 
 msgid "Probar"
@@ -4772,6 +4853,13 @@ msgstr ""
 msgid "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece."
 msgstr ""
 
+msgid "Relés"
+msgstr ""
+
+#, python-brace-format
+msgid "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen."
+msgstr ""
+
 msgid "Rellenarlo a mano"
 msgstr ""
 
@@ -4956,10 +5044,16 @@ msgstr ""
 msgid "Salud y experiencia (para la IA)"
 msgstr ""
 
+msgid "Salud y experiencia, para el análisis"
+msgstr ""
+
 msgid "Salud y movilidad"
 msgstr ""
 
 msgid "Se abrirá GitHub con el formulario preparado."
+msgstr ""
+
+msgid "se actualiza sola"
 msgstr ""
 
 msgid "Se añaden a las suyas. No se borra nada ni se copia ningún registro."
@@ -5236,6 +5330,9 @@ msgstr ""
 msgid "Sexo: {x} (del perfil)."
 msgstr ""
 
+msgid "Sí"
+msgstr ""
+
 msgid "Si el entreno cae fuera de la ventana, pon una comida con proteína lo antes posible al abrirla; si cae dentro, una comida o tentempié 1–2 h antes o después."
 msgstr ""
 
@@ -5261,6 +5358,9 @@ msgid "Si ya sabes lo que haces. Todo funciona igual, con menos información."
 msgstr ""
 
 msgid "Si ya tienes una rutina con el mismo nombre, se añade como «(2)»."
+msgstr ""
+
+msgid "Sí, avísame"
 msgstr ""
 
 msgid "Sí, dame toda la info"
@@ -5296,6 +5396,9 @@ msgstr ""
 msgid "Sin actividad este día."
 msgstr ""
 
+msgid "Sin avisos"
+msgstr ""
+
 msgid "Sin barra ni anillas, la espalda se trabaja con banda o ejercicios escapulares. Una barra de puerta o unas anillas cambian mucho el plan."
 msgstr ""
 
@@ -5311,10 +5414,10 @@ msgstr ""
 msgid "Sin cerdo"
 msgstr ""
 
-msgid "Sin conectar · copia cifrada y publicar"
+msgid "sin conexión"
 msgstr ""
 
-msgid "sin conexión"
+msgid "Sin conexión. Prueba más tarde."
 msgstr ""
 
 msgid "sin copias todavía"
@@ -5360,6 +5463,9 @@ msgid "Sin límite"
 msgstr ""
 
 msgid "sin marcar"
+msgstr ""
+
+msgid "Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
 msgstr ""
 
 msgid "Sin notas en este periodo."
@@ -5500,6 +5606,9 @@ msgid "Solo se proponen ejercicios que puedas hacer. Pared siempre hay."
 msgstr ""
 
 msgid "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil."
+msgstr ""
+
+msgid "Solo si conectas tu cuenta en Ajustes › Nostr."
 msgstr ""
 
 msgid "Solo si influye en el entreno o la recuperación"
@@ -5665,6 +5774,10 @@ msgstr ""
 msgid "Tiempos, esfuerzo, objetivos y catálogo"
 msgstr ""
 
+#, python-brace-format
+msgid "Tienes la {v}. Toca para ver las novedades y descargarla."
+msgstr ""
+
 msgid "Tipo"
 msgstr ""
 
@@ -5827,6 +5940,9 @@ msgstr ""
 msgid "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden."
 msgstr ""
 
+msgid "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador."
+msgstr ""
+
 msgid "Tus datos solo están en este móvil."
 msgstr ""
 
@@ -5926,6 +6042,10 @@ msgstr ""
 msgid "Usar el catálogo"
 msgstr ""
 
+#, python-brace-format
+msgid "Usus {v} disponible"
+msgstr ""
+
 msgid "Usus en Zapstore"
 msgstr ""
 
@@ -5936,7 +6056,13 @@ msgstr ""
 msgid "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión."
 msgstr ""
 
+msgid "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones."
+msgstr ""
+
 msgid "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo."
+msgstr ""
+
+msgid "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."
 msgstr ""
 
 msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
@@ -6087,6 +6213,9 @@ msgstr ""
 msgid "Ver versiones"
 msgstr ""
 
+msgid "Ver y descargar"
+msgstr ""
+
 msgid "verde"
 msgstr ""
 
@@ -6101,6 +6230,16 @@ msgstr ""
 
 #, python-brace-format
 msgid "Versión {v}"
+msgstr ""
+
+#, python-brace-format
+msgid "Versión instalada: {v} · {c}"
+msgstr ""
+
+msgid "Versión, código, licencia y apoyar al creador"
+msgstr ""
+
+msgid "Versiones nuevas"
 msgstr ""
 
 msgid "Vincula los ejercicios que ya usas con el catálogo para ver su ficha y unir su historial. Tu nombre se conserva y nada cambia sin tu confirmación."

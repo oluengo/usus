@@ -7,7 +7,7 @@ test("preferencias de comida en el perfil, comidas del día y pregunta para la I
   const k = todayK(), R = ROUTINES.map(r => ({ ...r, days: [0, 1, 2, 3, 4, 5, 6] }));
   const errors = await openApp(page, { data: { "wk.routines": R, "wk.diary": { [k]: { note: "Bien", meals: { b: "Tostada con tomate" } } } } });
   // Perfil: plegables con selectores; se guardan sin cerrar el apartado
-  await nav(page, "data"); await page.locator('[data-stab="perfil"]').click();
+  await nav(page, "data"); await page.locator('[data-stab="menu"]').click();
   await expect(page.locator('[data-fsum="al"]')).toHaveText("Ninguna");
   await page.locator('[data-ffold="al"] summary').click();
   await page.locator('[data-food="al:lactosa"]').click(); await page.locator('[data-food="al:gluten"]').click();
@@ -40,7 +40,7 @@ test("preferencias de comida en el perfil, comidas del día y pregunta para la I
   expect((await ls(page, "wk.diary"))[k].note).toBe("Bien\n\nIdeas para comer:\n1. Ensalada de garbanzos");
   // Sin la IA: solo el registro
   await page.locator(".modal [data-act='dsheet-close'], .modal .mx").first().click().catch(() => {});
-  await nav(page, "data"); await page.locator('[data-stab="perfil"]').click(); await page.locator("#foodAi").uncheck();
+  await nav(page, "data"); await page.locator('[data-stab="menu"]').click(); await page.locator("#foodAi").uncheck();
   expect((await ls(page, "wk.food")).ai).toBe(false);
   await nav(page, "diary"); await page.locator('[data-dsh="food"]').click();
   await expect(page.locator("#fm_b")).toBeVisible(); await expect(page.locator(".aiq")).toHaveCount(0);

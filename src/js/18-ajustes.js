@@ -22,7 +22,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
 const item = (t, d, act, label, primary) => `<div class="data-item"><div style="flex:1"><div class="t">${t}</div><div class="d">${d}</div></div><button class="btn small${primary ? " primary" : ""}" data-act="${act}">${label}</button></div>`;
 function viewData() {
-  const lastBk = LS.get("wk.lastBackup", 0), sel = SET_GROUPS.some(g => g[0] === state.setTab) ? state.setTab : null, cur = sel || "perfil";
+  const lastBk = LS.get("wk.lastBackup", 0), sel = SET_GROUPS.some(g => g[0] === state.setTab) ? state.setTab : null, cur = sel || "entreno";
   const P = {
     entreno: `
     <h2>${T("Tiempos")}</h2>
@@ -62,20 +62,24 @@ function viewData() {
       ${catReady() ? `<div class="srow"><span class="t">${T("Vincular ejercicios")}<small>${T("Une tus nombres con las fichas del catálogo")}</small></span><button class="btn small" data-act="link-open">${T("Abrir")}${(() => { const own = new Set(LS.get("wk.linkOwn", []) || []), c = linkCandidates().filter(x => !own.has(x.k)).length; return c ? ` · ${c}` : ""; })()}</button></div>` : ""}
     </div>
 `,
-    nostr: nostrAccount(),
+    nostr: `${nostrAccount()}
+    ${nostrRelays()}
+    ${nostrBackup(item)}`,
     perfil: `
     ${profSettings()}
     ${persPanel()}
-    ${foodPanel()}
     ${curProf().sex === "m" ? "" : `<h2>${T("Ciclo")}</h2>
     ${cycSettings()}`}
-    ${aiProfPanel()}
     ${profDataTools()}
 `,
-    apariencia: `
+    menu: foodPanel(),
+    ia: aiProfPanel(true),
+    updates: updatesView(),
+    privacidad: privacyView(),
+    general: `
     <h2>${T("Idioma")}</h2>
-    <div class="lgroup"><div class="srow"><label class="t" for="langSel">${T("Idioma de la app")}</label><select id="langSel">${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${LANG === k ? "selected" : ""}>${v.name}</option>`).join("")}</select></div></div>
-    <h2>${T("Apariencia")}</h2>
+    <div class="lgroup"><div class="srow"><label class="t" for="langSel">${T("Idioma de la app")}</label><select id="langSel"><option value="auto" ${LS.get("wk.lang", null) ? "" : "selected"}>${T("Del dispositivo")}</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${LS.get("wk.lang", null) === k ? "selected" : ""}>${v.name}</option>`).join("")}</select></div></div>
+    <h2>${T("Tema")}</h2>
     <div class="seg" role="group" aria-label="${T("Tema")}">${THEMES.map(([k, n, d]) => `<button data-theme-set="${k}" class="${curTheme() === k ? "on" : ""}" aria-pressed="${curTheme() === k}">${T(n)}<small>${T(d)}</small></button>`).join("")}</div>
 `,
     avisos: `
@@ -95,11 +99,11 @@ function viewData() {
       <div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn small" data-act="notice-open">${T("Ver el aviso")}</button><button class="btn small" data-act="welcome-show">${T("Repetir la configuración inicial")}</button></div>
     </div>
     ${aboutLinks()}
-    ${isNative() ? updatesBlock() : `<h2>${T("Instalar en el móvil")}</h2>
+    ${isNative() ? "" : `<h2>${T("Instalar en el móvil")}</h2>
     <div class="panel">${installBlock()}</div>`}
     <h2>${T("Compartir Usus")}</h2>
     <div class="panel">${shareAppBlock()}</div>
-    <h2>${T("Apoyar el proyecto")}</h2>
+    <h2>${T("Apoyar al creador")} ⚡</h2>
     <div class="panel">${donateBlock()}</div>`,
     datos: `
     <h2>${T("Exportar")}</h2>
@@ -113,7 +117,7 @@ function viewData() {
     <h2>${T("Importar")}</h2>
     <div class="panel">${item(T("Importar JSON"), T("Copia completa, rutinas o un menú de la semana. Se combina con lo existente; los duplicados se actualizan."), "imp", T("Elegir archivo"))}</div>
     <input type="file" id="impFile" accept="application/json,.json,text/plain,.txt" hidden>
-    ${nostrBackup(item)}
+    <p class="note">${T("Copia cifrada en Nostr: en Ajustes › Nostr.")}</p>
     <h2>${T("Zona peligrosa")}</h2>
     <div class="dzone" role="note"><b>⚠ ${T("Borrar todos los datos")}</b>
       <p>${multiProf() ? T("Se borra todo lo de este perfil en este dispositivo: rutinas, sesiones, plan, peso, diario y ciclo. No se puede deshacer.") : T("Se borra todo lo de este dispositivo: rutinas, sesiones, plan, peso, diario y ciclo. No se puede deshacer.")} ${T("Exporta antes una copia.")}</p>
@@ -122,16 +126,18 @@ function viewData() {
   };
   const G = SET_GROUPS.find(g => g[0] === cur);
   return `<div class="ssplit${sel ? " hasdet" : ""}"><div class="slist"><div class="phead"><h1>${T("Ajustes")}</h1></div>
-    ${SET_BLOCKS.map(b => `<div class="lgroup sblk">${b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
+    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
     <p class="sub" style="margin:12px 4px 0">${TN(state.routines.length, "{n} rutina", "{n} rutinas")} · ${TN(state.sessions.length, "{n} sesión", "{n} sesiones")}</p></div>
     <section class="sdet" aria-labelledby="sdT"><button class="back" data-back="set">‹ ${T("Ajustes")}</button><h2 class="sdh" id="sdT">${T(G[1])}</h2>${P[cur]}</section></div>`;
 }
 /* Filas de ajustes: número o interruptor a la derecha */
 const srowN = (id, l, v, attrs, sub) => `<div class="srow"><label class="t" for="${id}">${l}${sub ? `<small>${sub}</small>` : ""}</label><input id="${id}" type="number" inputmode="numeric" ${attrs} value="${esc(v)}"></div>`;
 const srowS = (id, l, on, sub) => `<label class="srow"><span class="t">${l}${sub ? `<small>${sub}</small>` : ""}</span><input type="checkbox" role="switch" id="${id}" ${on ? "checked" : ""}></label>`;
-/* Ajustes: grupos, cada uno con su pantalla */
-/* En bloques, como en Wavestr: quién eres · cómo entrenas · tus datos · la app */
-const SET_GROUPS = [["perfil", N_("Perfil"), "user"], ["nostr", N_("Cuenta de Nostr"), "key"], ["entreno", N_("Entreno"), "train"], ["avisos", N_("Avisos"), "bell"], ["apariencia", N_("Apariencia e idioma"), "paint"], ["datos", N_("Datos y copias"), "db"], ["acerca", N_("Acerca de"), "info"]];
+/* Ajustes: índice por bloques (USU-015), en el mismo orden en Usus, Wavestr, Tansu y Mimamori:
+   1) lo propio de Usus, arriba y destacado · 2) General · 3) Nostr · 4) Actualizaciones · 5) Privacidad · 6) Acerca de.
+   Cada fila (título y una línea de resumen) abre su pantalla. */
+const SET_GROUPS = [["entreno", N_("Entreno"), "train"], ["avisos", N_("Avisos del entreno"), "bell"], ["menu", N_("Menú y comidas"), "food"], ["ia", N_("Análisis con IA"), "spark"], ["perfil", N_("Perfil"), "user"], ["datos", N_("Datos y copias"), "db"],
+  ["general", N_("General"), "paint"], ["nostr", "Nostr", "key"], ["updates", N_("Actualizaciones"), "upd"], ["privacidad", N_("Privacidad"), "shield"], ["acerca", N_("Acerca de"), "info"]];
 const SICO = {
   user: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
   train: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>',
@@ -139,17 +145,25 @@ const SICO = {
   paint: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18"/></svg>',
   db: '<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>',
   info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
-  key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>'
+  key: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2"/></svg>',
+  food: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 0-3 2.5-3 6s1 4 3 4v8"/></svg>',
+  spark: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg>',
+  upd: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7L20 8.5"/><path d="M20 3v5.5h-5.5M12 8v5l3 2"/></svg>',
+  shield: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>'
 };
-const SET_BLOCKS = [["perfil", "nostr"], ["entreno", "avisos", "apariencia"], ["datos"], ["acerca"]];
+const SET_BLOCKS = [["entreno", "avisos", "menu", "ia", "perfil", "datos"], ["general"], ["nostr"], ["updates"], ["privacidad"], ["acerca"]];
 function setSub(k, lastBk) {
-  if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles y datos personales");
-  if (k === "nostr") { const c = NS.cfg(); return c ? esc(c.name || nsShort(c)) + " · " + nsMethod(c) : T("Sin conectar · copia cifrada y publicar"); }
+  if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles, datos personales y ciclo");
+  if (k === "nostr") { const c = NS.cfg(); return c ? esc(c.name || nsShort(c)) + " · " + nsMethod(c) : T("Cuenta, relés y copias"); }
   if (k === "entreno") return T("Tiempos, esfuerzo, objetivos y catálogo");
   if (k === "avisos") return T((FX.find(x => x[0] === fxMode()) || FX[0])[1]);
-  if (k === "apariencia") return `${T((THEMES.find(x => x[0] === curTheme()) || THEMES[3])[1])} · ${LANGS[LANG]?.name || LANG}`;
+  if (k === "menu") return T("Alimentación, ayuno y preguntas para la IA");
+  if (k === "ia") return T("Salud y experiencia, para el análisis");
+  if (k === "general") return `${LANGS[LANG]?.name || LANG} · ${T((THEMES.find(x => x[0] === curTheme()) || THEMES[3])[1])}`;
   if (k === "datos") return lastBk ? T("última copia {d}", { d: new Date(lastBk).toLocaleDateString(LOC()) }) : T("sin copias todavía");
-  return `${T("versión")} ${APP_VERSION}${BETA ? " beta" : ""}`;
+  if (k === "updates") { if (!isNative()) return `${T("versión")} ${APP_VERSION}${BETA ? " beta" : ""} · ${T("se actualiza sola")}`; const f = updFound(); return f ? T("Hay una versión nueva: {v}", { v: esc(f.v) }) : `${updOn() ? T("Avisos activados") : T("Sin avisos")} · ${updMine()}`; }
+  if (k === "privacidad") return T("A qué se conecta");
+  return T("Versión, código, licencia y apoyar al creador");
 }
 /* Donaciones: se copian al tocar */
 const DONATE = [
@@ -179,20 +193,6 @@ const isStandalone = () => matchMedia("(display-mode: standalone)").matches || n
 const canReceiveShare = () => isNative() || (isStandalone() && /Android/i.test(navigator.userAgent));
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const SIGN_FP = "28:B6:FF:4A:8F:61:F6:88:D4:B4:9D:C7:E8:B7:2D:95:D5:D9:44:45:D2:A2:30:07:1A:FA:72:B1:B2:D0:3E:C8";
-function updatesBlock() {
-  return `<h2>${T("Actualizaciones")}</h2>
-    <div class="panel"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:1.05rem">Usus ${APP_VERSION}${BETA ? " beta" : ""}</b><span class="badge-ok">${T("App Android")}</span></div>
-      <p class="muted" style="font-size:.85rem;margin:6px 0 0">${T("Esta app no busca versiones nuevas por su cuenta (solo se conecta a Internet si usas Nostr). Se publican en GitHub y en Zapstore; al instalar una nueva encima, tus datos se mantienen.")}</p>
-      <div class="row" style="margin-top:12px;flex-wrap:wrap"><a class="btn small primary" href="${REL_URL}" target="_blank" rel="noopener">${T("Ver versiones")} ↗</a><button class="btn small" data-act="news-open">${T("Novedades de la {v}", { v: APP_VERSION })}</button></div></div>
-    <div class="panel" style="margin-top:10px"><b>${T("Actualizar con Zapstore")}</b>
-      <p class="muted" style="font-size:.85rem;margin:4px 0 0">${T("La tienda de apps de Nostr: instala Usus desde ella y te avisa de cada versión nueva.")}</p>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><a class="btn small" href="https://zapstore.dev/apps/io.github.oluengo.usus" target="_blank" rel="noopener">${T("Usus en Zapstore")} ↗</a></div></div>
-    <div class="panel" style="margin-top:10px"><b>${T("Avisos automáticos con Obtainium")}</b>
-      <p class="muted" style="font-size:.85rem;margin:4px 0 0">${T("App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.")}</p>
-      <ol class="muted" style="font-size:.85rem;margin:8px 0 0;padding-left:20px"><li>${T("Instala Obtainium.")}</li><li>${T("«Añadir app» y pega el enlace:")} <code>github.com/oluengo/usus</code></li></ol>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><button class="btn small" data-copy="https://github.com/oluengo/usus">${T("Copiar enlace")}</button><a class="btn small" href="https://github.com/ImranR98/Obtainium" target="_blank" rel="noopener">Obtainium ↗</a></div>
-      <details style="margin-top:10px"><summary class="muted" style="font-size:.85rem;cursor:pointer">${T("Comprobar que el APK es original")}</summary><p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Huella SHA-256 del certificado de firma:")}<br><code style="word-break:break-all">${SIGN_FP}</code></p></details></div>`;
-}
 function installBlock() {
   if (isStandalone()) return `<p class="muted" style="font-size:.85rem;margin:0">${T("Ya la estás usando como app instalada.")}</p>`;
   return `<p class="muted" style="font-size:.85rem;margin:0">${T("Usus es una app web (PWA): se instala desde el navegador, sin tienda, y funciona sin conexión.")}</p>

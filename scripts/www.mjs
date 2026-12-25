@@ -9,7 +9,7 @@ const html = readFileSync("www/index.html", "utf8");
 if (!html.includes("</head>")) throw new Error("index.html sin </head>");
 // Beta (USUS_BETA=1): app aparte «Usus Beta»; la web lo sabe por window.USUS_BETA.
 const beta = process.env.USUS_BETA === "1";
-writeFileSync("www/index.html", html.replace("<head>", beta ? '<head>\n<script>window.USUS_BETA=true</script>' : "<head>").replace("</head>", '<script src="native.js"></script>\n</head>'));
+writeFileSync("www/index.html", html.replace("<head>", beta ? `<head>\n<script>window.USUS_BETA=true;window.USUS_BETA_N=${+(process.env.USUS_BETA_N || 0)}</script>` : "<head>").replace("</head>", '<script src="native.js"></script>\n</head>'));
 const v = /const APP_VERSION = "([\d.]+)"/.exec(readFileSync("index.html", "utf8"))[1];
 writeFileSync("www/version.txt", v + "\n");
 console.log("www/ listo · versión", v, beta ? "(beta)" : "");

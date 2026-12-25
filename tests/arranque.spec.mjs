@@ -7,7 +7,7 @@ for (const lang of ["es", "ca", "en"]) {
     const errors = await openApp(page, { lang, data: { "wk.routines": ROUTINES } });
     await expect(page.locator("nav button")).toHaveText(LABELS[lang]);
     for (const t of ["routines", "diary", "stats", "data", "train"]) { await nav(page, t); await expect(page.locator("#app")).not.toBeEmpty(); expect(await page.locator("#app").innerText()).not.toContain("undefined"); }
-    for (const s of ["perfil", "entreno", "avisos", "apariencia", "datos", "acerca"]) { await nav(page, "data"); await page.locator(`[data-stab="${s}"]`).click(); }
+    for (const s of ["entreno", "avisos", "menu", "ia", "perfil", "datos", "general", "nostr", "updates", "privacidad", "acerca"]) { await nav(page, "data"); await page.locator(`[data-stab="${s}"]`).click(); }
     expect(errors).toEqual([]);
   });
 }

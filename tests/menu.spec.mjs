@@ -130,7 +130,7 @@ test("menú: compartir por enlace y archivo, importar (archivo, Ajustes, Compart
 test("ayuno intermitente: en el perfil, en el menú (ventana, seguimiento y análisis) y en Comidas", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const errors = await openApp(page, {});
-  await nav(page, "data"); await page.locator('[data-stab="perfil"]').click();
+  await nav(page, "data"); await page.locator('[data-stab="menu"]').click();
   await page.locator('[data-ffold="fast"] summary').click(); await page.locator('[data-fastt="16:8"]').click();
   await expect(page.locator('[data-ffold="fast"]')).toHaveAttribute("open", "");               // sigue abierto
   await page.fill("#fastFrom", "13:00"); await page.locator("#fastFrom").dispatchEvent("change");

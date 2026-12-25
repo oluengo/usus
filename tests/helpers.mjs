@@ -8,7 +8,7 @@ export async function openApp(page, opts = {}) {
   const errors = opts.errors || [];
   page.on("pageerror", e => errors.push(String(e)));
   page.on("dialog", d => d.accept());
-  const data = { "wk.welcomed": true, "wk.seenVersion": VERSION, "wk.catalog": opts.catalog ?? false, ...(opts.lang ? { "wk.lang": opts.lang } : {}), ...(opts.data || {}) };
+  const data = { "wk.welcomed": true, "wk.seenVersion": VERSION, "wk.updAsked": true, "wk.catalog": opts.catalog ?? false, ...(opts.lang ? { "wk.lang": opts.lang } : {}), ...(opts.data || {}) };
   await page.addInitScript(d => { if (!sessionStorage.__seed) { sessionStorage.__seed = 1; for (const k in d) localStorage.setItem(k, JSON.stringify(d[k])); } }, data);
   if (opts.clock) await page.clock.install({ time: opts.clock });
   await page.goto(opts.path || "./");

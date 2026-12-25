@@ -1,7 +1,15 @@
 package io.github.oluengo.usus;
 
 import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
+
+import androidx.core.app.NotificationCompat;
 
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -53,4 +61,33 @@ public class UsusTimerPlugin extends Plugin {
     @PermissionCallback
     private void asked(PluginCall call) { ok(call, getPermissionState("notifications") == PermissionState.GRANTED); }
     private void ok(PluginCall call, boolean g) { JSObject r = new JSObject(); r.put("granted", g); call.resolve(r); }
+
+    /**
+     * Aviso de versión nueva (USU-015): notificación que, al tocarla, abre en el navegador la página de la release.
+     * No descarga ni instala nada. Sin permiso de notificaciones devuelve shown=false y la web enseña el aviso dentro.
+     * Solo acepta enlaces a las releases de Usus en GitHub.
+     */
+    static final String CH_UPD = "usus_update";
+    static final int ID_UPD = 7403;
+    @PluginMethod
+    public void update(PluginCall call) {
+        Context ctx = getContext();
+        String url = call.getString("url", "");
+        JSObject r = new JSObject();
+        NotificationManager nm = (NotificationManager) ctx.getSystemService(Context.NOTIFICATION_SERVICE);
+        boolean ok = (Build.VERSION.SDK_INT < 33 || getPermissionState("notifications") == PermissionState.GRANTED) && nm != null && nm.areNotificationsEnabled();
+        if (!ok || url == null || !url.startsWith("https://github.com/oluengo/usus/releases/")) { r.put("shown", false); call.resolve(r); return; }
+        try {
+            if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CH_UPD, call.getString("channel", "Updates"), NotificationManager.IMPORTANCE_DEFAULT));
+            Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            PendingIntent pi = PendingIntent.getActivity(ctx, ID_UPD, view, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            String text = call.getString("text", "");
+            nm.notify(ID_UPD, new NotificationCompat.Builder(ctx, CH_UPD)
+                .setSmallIcon(R.drawable.ic_stat_usus).setContentTitle(call.getString("title", "Usus"))
+                .setContentText(text).setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setContentIntent(pi).setAutoCancel(true).build());
+            r.put("shown", true);
+        } catch (Exception e) { r.put("shown", false); }
+        call.resolve(r);
+    }
 }

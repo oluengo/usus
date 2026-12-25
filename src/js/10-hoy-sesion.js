@@ -38,7 +38,7 @@ function backupBanner() {
     `<button class="btn small" data-act="exp-all">${T("Exportar ahora")}</button><button class="btn ghost small" data-act="bk-later">${T("Más tarde")}</button>`);
 }
 function pendingCard() {
-  const rows = nsNewerBanner() + backupBanner() + weightBanner() + cycBanner() + apkTip();
+  const rows = updBanner() + nsNewerBanner() + backupBanner() + weightBanner() + cycBanner() + apkTip();
   return rows ? `<h2>${T("Pendiente")}</h2><div class="plist2" role="status">${rows}</div>` : "";
 }
 function viewTrain() {

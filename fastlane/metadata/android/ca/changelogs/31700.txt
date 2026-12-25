@@ -1,0 +1,3 @@
+• Settings, in blocks and in the same order as the other apps: Usus's own first, then General, Nostr, Updates, Privacy and About.
+• Android app: optional new-version notice in Settings › Updates. When on, Usus checks GitHub once a day when you open it and tells you with a notification; “Check now” always works. It sends none of your data and downloads nothing. Without Nostr or update notices, Usus connects to nothing.
+…
