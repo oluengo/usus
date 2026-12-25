@@ -207,6 +207,9 @@ msgstr "“Notes for the period” in every Stats tab, and each exercise's notes
 msgid "(copia)"
 msgstr "(copy)"
 
+msgid "(tu lista de Blossom)"
+msgstr "(your Blossom list)"
+
 #, python-brace-format
 msgid "{a} de {b} en el carro"
 msgstr "{a} of {b} in the basket"
@@ -1456,6 +1459,9 @@ msgstr "With just the npub you can't post: sign in with a signer."
 
 msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."
 msgstr "With only your npub you can't save or restore backups: sign in with a signer in Settings › Nostr."
+
+msgid "Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr."
+msgstr "With your account connected, Usus uses your relays: the ones in your Nostr relay list."
 
 msgid "con tu IA"
 msgstr "with your AI"
@@ -3218,6 +3224,9 @@ msgstr "Wake-up"
 msgid "Leve"
 msgstr "Light"
 
+msgid "Leyendo tus relés…"
+msgstr "Reading your relays…"
+
 msgid "Libre"
 msgstr "Free"
 
@@ -3802,6 +3811,10 @@ msgstr "Couldn't restore the backup: {x}"
 msgid "no se pudo subir la imagen"
 msgstr "couldn't upload the image"
 
+#, python-brace-format
+msgid "No se pudo: {e}"
+msgstr "Could not: {e}"
+
 msgid "No se puede cambiar"
 msgstr "Can't be changed"
 
@@ -3810,6 +3823,12 @@ msgstr "Printing isn't available here"
 
 msgid "No se volverá a proponer para este ejercicio en esta rutina"
 msgstr "Won't suggest again for this exercise in this routine"
+
+msgid "No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie."
+msgstr "You have no relay list on Nostr (NIP-65): Usus uses these default ones."
+
+msgid "No tienes lista de relés en Nostr: Usus usa los de serie."
+msgstr "You have no relay list on Nostr: Usus uses the default ones."
 
 msgid "No tomado"
 msgstr "Not taken"
@@ -4857,6 +4876,9 @@ msgstr "Restart the plan: from the plan's ⋯ menu in Today or in Library → Pl
 msgid "Relés"
 msgstr "Relays"
 
+msgid "Relés al día"
+msgstr "Relays up to date"
+
 #, python-brace-format
 msgid "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen."
 msgstr "Nostr relays ({r}) for encrypted backups and what you post; Blossom, if you post an image."
@@ -5085,6 +5107,9 @@ msgstr "All routines, sessions and weights on this device will be deleted. Have 
 #, python-brace-format
 msgid "Se borrarán todos los datos de «{x}» en este dispositivo. Los demás perfiles no se tocan. ¿Has hecho una copia?"
 msgstr "All of “{x}”'s data on this device will be deleted. Other profiles aren't touched. Have you made a backup?"
+
+msgid "Se cambian en tu cliente de Nostr; Usus los lee al entrar."
+msgstr "You change them in your Nostr client; Usus reads them when you sign in."
 
 msgid "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales."
 msgstr "It's merged with what's in this profile, as when importing a file. Settings replace the current ones."
@@ -5950,6 +5975,9 @@ msgstr "Your data only lives on this phone."
 msgid "Tus preferencias"
 msgstr "Your preferences"
 
+msgid "Tus relés de escritura, de tu lista de relés de Nostr (NIP-65)."
+msgstr "Your write relays, from your Nostr relay list (NIP-65)."
+
 #, python-brace-format
 msgid "Última confirmación: ¿borrar «{x}»?"
 msgstr "Last confirmation: delete “{x}”?"
@@ -6270,6 +6298,9 @@ msgstr "Preview: {n} weeks, {d} deload."
 
 msgid "Volver"
 msgstr "Back"
+
+msgid "Volver a leer de Nostr"
+msgstr "Read again from Nostr"
 
 #, python-brace-format
 msgid "Volver a proponer en todos ({n} silenciados)"

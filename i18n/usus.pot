@@ -206,6 +206,9 @@ msgstr ""
 msgid "(copia)"
 msgstr ""
 
+msgid "(tu lista de Blossom)"
+msgstr ""
+
 #, python-brace-format
 msgid "{a} de {b} en el carro"
 msgstr ""
@@ -1454,6 +1457,9 @@ msgid "Con solo la npub no se puede publicar: entra con un firmante."
 msgstr ""
 
 msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."
+msgstr ""
+
+msgid "Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr."
 msgstr ""
 
 msgid "con tu IA"
@@ -3217,6 +3223,9 @@ msgstr ""
 msgid "Leve"
 msgstr ""
 
+msgid "Leyendo tus relés…"
+msgstr ""
+
 msgid "Libre"
 msgstr ""
 
@@ -3801,6 +3810,10 @@ msgstr ""
 msgid "no se pudo subir la imagen"
 msgstr ""
 
+#, python-brace-format
+msgid "No se pudo: {e}"
+msgstr ""
+
 msgid "No se puede cambiar"
 msgstr ""
 
@@ -3808,6 +3821,12 @@ msgid "No se puede imprimir desde aquí"
 msgstr ""
 
 msgid "No se volverá a proponer para este ejercicio en esta rutina"
+msgstr ""
+
+msgid "No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie."
+msgstr ""
+
+msgid "No tienes lista de relés en Nostr: Usus usa los de serie."
 msgstr ""
 
 msgid "No tomado"
@@ -4856,6 +4875,9 @@ msgstr ""
 msgid "Relés"
 msgstr ""
 
+msgid "Relés al día"
+msgstr ""
+
 #, python-brace-format
 msgid "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen."
 msgstr ""
@@ -5083,6 +5105,9 @@ msgstr ""
 
 #, python-brace-format
 msgid "Se borrarán todos los datos de «{x}» en este dispositivo. Los demás perfiles no se tocan. ¿Has hecho una copia?"
+msgstr ""
+
+msgid "Se cambian en tu cliente de Nostr; Usus los lee al entrar."
 msgstr ""
 
 msgid "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales."
@@ -5949,6 +5974,9 @@ msgstr ""
 msgid "Tus preferencias"
 msgstr ""
 
+msgid "Tus relés de escritura, de tu lista de relés de Nostr (NIP-65)."
+msgstr ""
+
 #, python-brace-format
 msgid "Última confirmación: ¿borrar «{x}»?"
 msgstr ""
@@ -6268,6 +6296,9 @@ msgid "Vista previa: {n} semanas, {d} de descarga."
 msgstr ""
 
 msgid "Volver"
+msgstr ""
+
+msgid "Volver a leer de Nostr"
 msgstr ""
 
 #, python-brace-format

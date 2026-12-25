@@ -207,6 +207,9 @@ msgstr "«Notes del període» a totes les pestanyes de Stats, i les notes de ca
 msgid "(copia)"
 msgstr "(còpia)"
 
+msgid "(tu lista de Blossom)"
+msgstr "(la teva llista de Blossom)"
+
 #, python-brace-format
 msgid "{a} de {b} en el carro"
 msgstr "{a} de {b} al carro"
@@ -1456,6 +1459,9 @@ msgstr "Només amb la npub no es pot publicar: entra amb un signant."
 
 msgid "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr."
 msgstr "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos › Nostr."
+
+msgid "Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr."
+msgstr "Amb el teu compte connectat, Usus fa servir els teus relés: els de la teva llista de relés de Nostr."
 
 msgid "con tu IA"
 msgstr "amb la teva IA"
@@ -3218,6 +3224,9 @@ msgstr "Llevar-se"
 msgid "Leve"
 msgstr "Lleu"
 
+msgid "Leyendo tus relés…"
+msgstr "Llegint els teus relés…"
+
 msgid "Libre"
 msgstr "Lliure"
 
@@ -3802,6 +3811,10 @@ msgstr "No s'ha pogut recuperar la còpia: {x}"
 msgid "no se pudo subir la imagen"
 msgstr "no s'ha pogut pujar la imatge"
 
+#, python-brace-format
+msgid "No se pudo: {e}"
+msgstr "No s'ha pogut: {e}"
+
 msgid "No se puede cambiar"
 msgstr "No es pot canviar"
 
@@ -3810,6 +3823,12 @@ msgstr "No es pot imprimir des d'aquí"
 
 msgid "No se volverá a proponer para este ejercicio en esta rutina"
 msgstr "No es tornarà a proposar per a aquest exercici en aquesta rutina"
+
+msgid "No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie."
+msgstr "No tens llista de relés a Nostr (NIP-65): Usus fa servir aquests de sèrie."
+
+msgid "No tienes lista de relés en Nostr: Usus usa los de serie."
+msgstr "No tens llista de relés a Nostr: Usus fa servir els de sèrie."
 
 msgid "No tomado"
 msgstr "No pres"
@@ -4857,6 +4876,9 @@ msgstr "Reiniciar el pla: al menú ⋯ del pla a Avui o a Biblioteca → Pla, to
 msgid "Relés"
 msgstr "Relés"
 
+msgid "Relés al día"
+msgstr "Relés al dia"
+
 #, python-brace-format
 msgid "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen."
 msgstr "Relés de Nostr ({r}) per a les còpies xifrades i el que publiques; Blossom, si publiques una imatge."
@@ -5085,6 +5107,9 @@ msgstr "S'esborraran totes les rutines, sessions i pesos d'aquest dispositiu. Ha
 #, python-brace-format
 msgid "Se borrarán todos los datos de «{x}» en este dispositivo. Los demás perfiles no se tocan. ¿Has hecho una copia?"
 msgstr "S'esborraran totes les dades de «{x}» en aquest dispositiu. Els altres perfils no es toquen. Has fet una còpia?"
+
+msgid "Se cambian en tu cliente de Nostr; Usus los lee al entrar."
+msgstr "Es canvien al teu client de Nostr; Usus els llegeix en entrar."
 
 msgid "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales."
 msgstr "Es combina amb el que hi ha en aquest perfil, com en importar un arxiu. Els ajustos substitueixen els actuals."
@@ -5950,6 +5975,9 @@ msgstr "Les teves dades només són en aquest mòbil."
 msgid "Tus preferencias"
 msgstr "Les teves preferències"
 
+msgid "Tus relés de escritura, de tu lista de relés de Nostr (NIP-65)."
+msgstr "Els teus relés d'escriptura, de la teva llista de relés de Nostr (NIP-65)."
+
 #, python-brace-format
 msgid "Última confirmación: ¿borrar «{x}»?"
 msgstr "Última confirmació: esborrar «{x}»?"
@@ -6270,6 +6298,9 @@ msgstr "Previsualització: {n} setmanes, {d} de descàrrega."
 
 msgid "Volver"
 msgstr "Torna"
+
+msgid "Volver a leer de Nostr"
+msgstr "Torna a llegir de Nostr"
 
 #, python-brace-format
 msgid "Volver a proponer en todos ({n} silenciados)"

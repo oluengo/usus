@@ -5989,12 +5989,18 @@ async function gunB64(b64) {
 
 /* Conectar y desconectar */
 /* Tras entrar (con Amber o con bunker): relays de escritura (NIP-65), servidores Blossom y perfil */
-async function nsAfterLogin(L, pk, extra, base) {
+/* Los relés y servidores Blossom son los del usuario: su lista de relés (NIP-65, kind 10002, los de escritura) y su
+   lista de Blossom (kind 10063). Solo si no tiene lista, los de serie (relSrc "def"). Se cambian en su cliente de Nostr. */
+async function nsReadLists(L, pk, extra) {
   const look = [...new Set([...NS_DEF, ...(extra || [])])];
-  let relays = NS_DEF, blossom = [];
-  try { const ev = await L.get(look, { kinds: [10002], authors: [pk] }); const w = (ev?.tags || []).filter(t => t[0] === "r" && /^wss:\/\//.test(t[1] || "") && t[2] !== "read").map(t => t[1]); if (w.length) relays = w.slice(0, 6); } catch {}
+  let relays = NS_DEF, relSrc = "def", blossom = [];
+  try { const ev = await L.get(look, { kinds: [10002], authors: [pk] }); const w = (ev?.tags || []).filter(t => t[0] === "r" && /^wss:\/\//.test(t[1] || "") && t[2] !== "read").map(t => t[1]); if (w.length) { relays = w.slice(0, 6); relSrc = "nip65"; } } catch {}
   try { const ev = await L.get(look, { kinds: [10063], authors: [pk] }); blossom = (ev?.tags || []).filter(t => t[0] === "server" && /^https:\/\//.test(t[1] || "")).map(t => t[1]).slice(0, 3); } catch {}
-  NS.save({ ...base, pubkey: pk, npub: L.npub(pk), name: "", relays, blossom });
+  return { relays, relSrc, blossom };
+}
+async function nsAfterLogin(L, pk, extra, base) {
+  const ls = await nsReadLists(L, pk, extra);
+  NS.save({ ...base, pubkey: pk, npub: L.npub(pk), name: "", ...ls });
   await nsRefreshProfile(true);
   toast(T("Cuenta de Nostr conectada"));
 }
@@ -6285,10 +6291,28 @@ function nostrAccount() {
     <button class="btn" style="margin-top:10px" data-act="ns-off">${T("Desconectar")}</button>
     ${nsBusyLine()}</div>`;
 }
-/* Ajustes → Nostr → Relés: los que usa Usus (de momento no se cambian desde la app) */
+/* Volver a leer las listas del usuario (si las ha cambiado en otro cliente) */
+async function nsRelaysRefresh() {
+  const c = NS.cfg(); if (!c || state.nsBusy) return;
+  nsBusy(T("Leyendo tus relés…"));
+  try {
+    const L = await nsLib(), ls = await nsReadLists(L, c.pubkey, c.relays);
+    NS.save({ ...NS.cfg(), ...ls }); toast(ls.relSrc === "nip65" ? T("Relés al día") : T("No tienes lista de relés en Nostr: Usus usa los de serie."));
+  } catch (e) { toast(T("No se pudo: {e}", { e: nsErr(e) })); }
+  nsBusy(null);
+}
+const nsRelOwn = c => c.relSrc ? c.relSrc === "nip65" : !!c.relays?.length && c.relays.join() !== NS_DEF.join();
+/* Ajustes → Nostr → Relés: los del usuario (su lista de Nostr); sin lista, los de serie. Se cambian en su cliente de Nostr. */
 function nostrRelays() {
-  return `<h2>${T("Relés")}</h2><div class="panel"><ul class="nsrel">${nsRelays().map(u => `<li><code>${esc(u)}</code></li>`).join("")}</ul>
-    <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).", { b: esc(NS_BLOSSOM.map(u => u.replace(/^https:\/\//, "")).join(", ")) })}</p></div>`;
+  const c = NS.cfg(), host = u => u.replace(/^https:\/\//, "");
+  if (!c) return `<h2>${T("Relés")}</h2><div class="panel"><p class="muted" style="font-size:.85rem;margin:0">${T("Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr.")}</p></div>`;
+  const own = nsRelOwn(c), bl = c.blossom?.length ? c.blossom : NS_BLOSSOM;
+  return `<h2>${T("Relés")}</h2><div class="panel">
+    <p class="muted" style="font-size:.85rem;margin:0 0 8px">${own ? T("Tus relés de escritura, de tu lista de relés de Nostr (NIP-65).") : T("No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie.")}</p>
+    <ul class="nsrel">${nsRelays().map(u => `<li><code>${esc(u)}</code></li>`).join("")}</ul>
+    <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).", { b: esc(bl.map(host).join(", ")) })} ${c.blossom?.length ? T("(tu lista de Blossom)") : ""}</p>
+    <p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Se cambian en tu cliente de Nostr; Usus los lee al entrar.")}</p>
+    <button class="btn small" style="margin-top:10px" data-act="ns-rel-refresh" ${state.nsBusy ? "disabled" : ""}>${T("Volver a leer de Nostr")}</button></div>`;
 }
 function nostrBackup(item) {
   const c = NS.cfg(), when = t => new Date(t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" });
@@ -7486,6 +7510,7 @@ document.addEventListener("click", async ev => {
     case "ns-ext": nsConnectExt(); break;
     case "ns-npub": nsConnectNpub(); break;
     case "ns-off": nsDisconnect(); break;
+    case "ns-rel-refresh": nsRelaysRefresh(); break;
     case "ns-bk-save": state.nsBk = { mode: "save" }; render(); break;
     case "ns-bk-go": nsBkGo(); break;
     case "ns-bk-close": if (!state.nsBusy) { state.nsBk = null; render(); } break;
@@ -7851,6 +7876,7 @@ const I18N = {
     "«fast»: true solo los días con ayuno; «window»: null los demás. Los días con ayuno, «at» siempre dentro de «window».": "«fast»: true només els dies amb dejuni; «window»: null els altres. Els dies amb dejuni, «at» sempre dins de «window».",
     "«Notas del periodo» en todas las pestañas de Stats, y las notas de cada ejercicio en su historial.": "«Notes del període» a totes les pestanyes de Stats, i les notes de cada exercici al seu historial.",
     "(copia)": "(còpia)",
+    "(tu lista de Blossom)": "(la teva llista de Blossom)",
     "{a} de {b} en el carro": "{a} de {b} al carro",
     "{a} de {b} platos marcados. Tu IA verá qué se comió, qué no y por qué, y te dirá qué cambiar; eso entra en el próximo menú.": "{a} de {b} plats marcats. La teva IA veurà què es va menjar, què no i per què, i et dirà què canviar; això entra al proper menú.",
     "{a} de {b} revisados": "{a} de {b} revisats",
@@ -8229,6 +8255,7 @@ const I18N = {
     "Con nota": "Amb nota",
     "Con solo la npub no se puede publicar: entra con un firmante.": "Només amb la npub no es pot publicar: entra amb un signant.",
     "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr.": "Només amb la npub no es poden desar ni recuperar còpies: entra amb un signant a Ajustos › Nostr.",
+    "Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr.": "Amb el teu compte connectat, Usus fa servir els teus relés: els de la teva llista de relés de Nostr.",
     "con tu IA": "amb la teva IA",
     "Con tu molestia no hay alternativa para todo: los ejercicios marcados con ⚠ la cargan y van en su versión fácil. Hazlos con cuidado o cámbialos.": "Amb la teva molèstia no hi ha alternativa per a tot: els exercicis marcats amb ⚠ la carreguen i van en la versió fàcil. Fes-los amb compte o canvia'ls.",
     "Con tu molestia, algunos ejercicios se cambian por otros de la misma zona.": "Amb la teva molèstia, alguns exercicis es canvien per altres de la mateixa zona.",
@@ -8796,6 +8823,7 @@ const I18N = {
     "Lesiones o cirugías previas": "Lesions o cirurgies prèvies",
     "Levantarse": "Llevar-se",
     "Leve": "Lleu",
+    "Leyendo tus relés…": "Llegint els teus relés…",
     "Libre": "Lliure",
     "Licencia MIT y garantías": "Llicència MIT i garanties",
     "Lightning / zaps": "Lightning / zaps",
@@ -8985,9 +9013,12 @@ const I18N = {
     "No se pudo publicar: {x}": "No s'ha pogut publicar: {x}",
     "No se pudo recuperar la copia: {x}": "No s'ha pogut recuperar la còpia: {x}",
     "no se pudo subir la imagen": "no s'ha pogut pujar la imatge",
+    "No se pudo: {e}": "No s'ha pogut: {e}",
     "No se puede cambiar": "No es pot canviar",
     "No se puede imprimir desde aquí": "No es pot imprimir des d'aquí",
     "No se volverá a proponer para este ejercicio en esta rutina": "No es tornarà a proposar per a aquest exercici en aquesta rutina",
+    "No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie.": "No tens llista de relés a Nostr (NIP-65): Usus fa servir aquests de sèrie.",
+    "No tienes lista de relés en Nostr: Usus usa los de serie.": "No tens llista de relés a Nostr: Usus fa servir els de sèrie.",
     "No tomado": "No pres",
     "No, gracias": "No, gràcies",
     "No, solo mis ejercicios": "No, només els meus exercicis",
@@ -9323,6 +9354,7 @@ const I18N = {
     "Reiniciar el plan": "Reiniciar el pla",
     "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece.": "Reiniciar el pla: al menú ⋯ del pla a Avui o a Biblioteca → Pla, torna a la setmana 1 des d'avui, sense setmana triada ni pauses. Les teves rutines, sessions i historial no es toquen. En acabar un pla, Avui ho ofereix.",
     "Relés": "Relés",
+    "Relés al día": "Relés al dia",
     "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.": "Relés de Nostr ({r}) per a les còpies xifrades i el que publiques; Blossom, si publiques una imatge.",
     "Rellenarlo a mano": "Omplir-lo a mà",
     "Reparte la proteína entre las comidas de la ventana, que no se concentre en una sola.": "Reparteix la proteïna entre els àpats de la finestra, que no es concentri en un de sol.",
@@ -9396,6 +9428,7 @@ const I18N = {
     "Se borrarán las reglas, síntomas y ajustes del ciclo. El resto de datos no se toca. ¿Continuar?": "S'esborraran les regles, símptomes i ajustos del cicle. La resta de dades no es toca. Vols continuar?",
     "Se borrarán todas las rutinas, sesiones y pesos de este dispositivo. ¿Has hecho una copia?": "S'esborraran totes les rutines, sessions i pesos d'aquest dispositiu. Has fet una còpia?",
     "Se borrarán todos los datos de «{x}» en este dispositivo. Los demás perfiles no se tocan. ¿Has hecho una copia?": "S'esborraran totes les dades de «{x}» en aquest dispositiu. Els altres perfils no es toquen. Has fet una còpia?",
+    "Se cambian en tu cliente de Nostr; Usus los lee al entrar.": "Es canvien al teu client de Nostr; Usus els llegeix en entrar.",
     "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales.": "Es combina amb el que hi ha en aquest perfil, com en importar un arxiu. Els ajustos substitueixen els actuals.",
     "Se comparte sin lo que has marcado (✓ ✗ ⇄). La copia de seguridad, también en Nostr, lo guarda todo.": "Es comparteix sense el que has marcat (✓ ✗ ⇄). La còpia de seguretat, també a Nostr, ho desa tot.",
     "Se evitan los ejercicios que más cargan esa zona.": "S'eviten els exercicis que més carreguen aquesta zona.",
@@ -9671,6 +9704,7 @@ const I18N = {
     "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.": "Les teves dades es desen només en aquest dispositiu. Només surt el que exportes o comparteixes tu. Els enllaços (GitHub, Zapstore…) els obres tu al navegador.",
     "Tus datos solo están en este móvil.": "Les teves dades només són en aquest mòbil.",
     "Tus preferencias": "Les teves preferències",
+    "Tus relés de escritura, de tu lista de relés de Nostr (NIP-65).": "Els teus relés d'escriptura, de la teva llista de relés de Nostr (NIP-65).",
     "Última confirmación: ¿borrar «{x}»?": "Última confirmació: esborrar «{x}»?",
     "Última confirmación: ¿borrar todo?": "Última confirmació: vols esborrar-ho tot?",
     "última copia {d}": "última còpia {d}",
@@ -9773,6 +9807,7 @@ const I18N = {
     "Vista previa": "Previsualització",
     "Vista previa: {n} semanas, {d} de descarga.": "Previsualització: {n} setmanes, {d} de descàrrega.",
     "Volver": "Torna",
+    "Volver a leer de Nostr": "Torna a llegir de Nostr",
     "Volver a proponer en todos ({n} silenciados)": "Torna a proposar a tots ({n} silenciats)",
     "Volver al paso anterior": "Tornar al pas anterior",
     "Voy a comer esto: «{x}». ¿Qué me recomiendas en las otras comidas para que el día quede equilibrado?": "Menjaré això: «{x}». Què em recomanes en els altres àpats perquè el dia quedi equilibrat?",
@@ -9864,6 +9899,7 @@ const I18N = {
     "«fast»: true solo los días con ayuno; «window»: null los demás. Los días con ayuno, «at» siempre dentro de «window».": "“fast”: true only on fasting days; “window”: null on the others. On fasting days, “at” always inside “window”.",
     "«Notas del periodo» en todas las pestañas de Stats, y las notas de cada ejercicio en su historial.": "“Notes for the period” in every Stats tab, and each exercise's notes in its history.",
     "(copia)": "(copy)",
+    "(tu lista de Blossom)": "(your Blossom list)",
     "{a} de {b} en el carro": "{a} of {b} in the basket",
     "{a} de {b} platos marcados. Tu IA verá qué se comió, qué no y por qué, y te dirá qué cambiar; eso entra en el próximo menú.": "{a} of {b} dishes marked. Your AI will see what was eaten, what wasn't and why, and tell you what to change; that goes into the next menu.",
     "{a} de {b} revisados": "{a} of {b} reviewed",
@@ -10242,6 +10278,7 @@ const I18N = {
     "Con nota": "With a note",
     "Con solo la npub no se puede publicar: entra con un firmante.": "With just the npub you can't post: sign in with a signer.",
     "Con solo la npub no se pueden guardar ni recuperar copias: entra con un firmante en Ajustes › Nostr.": "With only your npub you can't save or restore backups: sign in with a signer in Settings › Nostr.",
+    "Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr.": "With your account connected, Usus uses your relays: the ones in your Nostr relay list.",
     "con tu IA": "with your AI",
     "Con tu molestia no hay alternativa para todo: los ejercicios marcados con ⚠ la cargan y van en su versión fácil. Hazlos con cuidado o cámbialos.": "With your ache there isn't an alternative for everything: exercises marked ⚠ load it and come in their easy version. Do them carefully or swap them.",
     "Con tu molestia, algunos ejercicios se cambian por otros de la misma zona.": "Because of your ache, some exercises are replaced by others for the same area.",
@@ -10809,6 +10846,7 @@ const I18N = {
     "Lesiones o cirugías previas": "Past injuries or surgery",
     "Levantarse": "Wake-up",
     "Leve": "Light",
+    "Leyendo tus relés…": "Reading your relays…",
     "Libre": "Free",
     "Licencia MIT y garantías": "MIT licence and warranty",
     "Lightning / zaps": "Lightning / zaps",
@@ -10998,9 +11036,12 @@ const I18N = {
     "No se pudo publicar: {x}": "Couldn't post: {x}",
     "No se pudo recuperar la copia: {x}": "Couldn't restore the backup: {x}",
     "no se pudo subir la imagen": "couldn't upload the image",
+    "No se pudo: {e}": "Could not: {e}",
     "No se puede cambiar": "Can't be changed",
     "No se puede imprimir desde aquí": "Printing isn't available here",
     "No se volverá a proponer para este ejercicio en esta rutina": "Won't suggest again for this exercise in this routine",
+    "No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie.": "You have no relay list on Nostr (NIP-65): Usus uses these default ones.",
+    "No tienes lista de relés en Nostr: Usus usa los de serie.": "You have no relay list on Nostr: Usus uses the default ones.",
     "No tomado": "Not taken",
     "No, gracias": "No, thanks",
     "No, solo mis ejercicios": "No, just my exercises",
@@ -11336,6 +11377,7 @@ const I18N = {
     "Reiniciar el plan": "Restart the plan",
     "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece.": "Restart the plan: from the plan's ⋯ menu in Today or in Library → Plan, it goes back to week 1 from today, with no chosen week or pauses. Your routines, sessions and history are not touched. When a plan ends, Today offers it.",
     "Relés": "Relays",
+    "Relés al día": "Relays up to date",
     "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.": "Nostr relays ({r}) for encrypted backups and what you post; Blossom, if you post an image.",
     "Rellenarlo a mano": "Fill it in by hand",
     "Reparte la proteína entre las comidas de la ventana, que no se concentre en una sola.": "Spread protein across the meals in the window rather than in just one.",
@@ -11409,6 +11451,7 @@ const I18N = {
     "Se borrarán las reglas, síntomas y ajustes del ciclo. El resto de datos no se toca. ¿Continuar?": "Periods, symptoms and cycle settings will be deleted. Nothing else is touched. Continue?",
     "Se borrarán todas las rutinas, sesiones y pesos de este dispositivo. ¿Has hecho una copia?": "All routines, sessions and weights on this device will be deleted. Have you made a backup?",
     "Se borrarán todos los datos de «{x}» en este dispositivo. Los demás perfiles no se tocan. ¿Has hecho una copia?": "All of “{x}”'s data on this device will be deleted. Other profiles aren't touched. Have you made a backup?",
+    "Se cambian en tu cliente de Nostr; Usus los lee al entrar.": "You change them in your Nostr client; Usus reads them when you sign in.",
     "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales.": "It's merged with what's in this profile, as when importing a file. Settings replace the current ones.",
     "Se comparte sin lo que has marcado (✓ ✗ ⇄). La copia de seguridad, también en Nostr, lo guarda todo.": "It's shared without what you've marked (✓ ✗ ⇄). The backup, on Nostr too, keeps everything.",
     "Se evitan los ejercicios que más cargan esa zona.": "Exercises that load that area most are avoided.",
@@ -11684,6 +11727,7 @@ const I18N = {
     "Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.": "Your data is stored only on this device. Only what you export or share leaves. Links (GitHub, Zapstore…) are opened by you in the browser.",
     "Tus datos solo están en este móvil.": "Your data only lives on this phone.",
     "Tus preferencias": "Your preferences",
+    "Tus relés de escritura, de tu lista de relés de Nostr (NIP-65).": "Your write relays, from your Nostr relay list (NIP-65).",
     "Última confirmación: ¿borrar «{x}»?": "Last confirmation: delete “{x}”?",
     "Última confirmación: ¿borrar todo?": "Final confirmation: delete everything?",
     "última copia {d}": "last backup {d}",
@@ -11786,6 +11830,7 @@ const I18N = {
     "Vista previa": "Preview",
     "Vista previa: {n} semanas, {d} de descarga.": "Preview: {n} weeks, {d} deload.",
     "Volver": "Back",
+    "Volver a leer de Nostr": "Read again from Nostr",
     "Volver a proponer en todos ({n} silenciados)": "Suggest for all again ({n} muted)",
     "Volver al paso anterior": "Go back a step",
     "Voy a comer esto: «{x}». ¿Qué me recomiendas en las otras comidas para que el día quede equilibrado?": "I'm going to eat this: “{x}”. What do you recommend for my other meals so the day stays balanced?",

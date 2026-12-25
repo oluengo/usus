@@ -260,3 +260,25 @@ test("menú de la semana: publicarlo en Nostr con su enlace", async ({ page }) =
   const note = (await page.evaluate(() => window.__ev)).find(e => e.kind === 1); expect(note.content).toContain("#m=");
   expect(errors).toEqual([]);
 });
+
+test("relés: los de la lista de relés del usuario (NIP-65, solo los de escritura); sin lista, los de serie; «Volver a leer» (USU-015)", async ({ page }) => {
+  const RL = (rs) => ({ kind: 10002, pubkey: PK, created_at: 1, tags: rs.map(r => ["r", ...r]) });
+  await mockNostr(page, [RL([["wss://mio.example"], ["wss://leer.example", "read"], ["wss://escribir.example", "write"]]), { kind: 10063, pubkey: PK, created_at: 1, tags: [["server", "https://blossom.mio.example"]] }]);
+  const errors = await openApp(page, {});
+  await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
+  await page.locator("#nsBunker").fill(BUNKER); await page.locator('[data-act="ns-connect"]').click();
+  await expect(page.locator(".nsrel li")).toHaveText(["wss://mio.example", "wss://escribir.example"]);
+  await expect(page.locator(".sdet")).toContainText("Tus relés de escritura, de tu lista de relés de Nostr (NIP-65).");
+  await expect(page.locator(".sdet")).toContainText("Blossom (blossom.mio.example). (tu lista de Blossom)");
+  expect((await ls(page, "wk.nostr")).relSrc).toBe("nip65");
+  // La cambia en otro cliente: se vuelve a leer
+  await page.evaluate(() => { window.__ev = window.__ev.filter(e => e.kind !== 10002); window.__ev.push({ kind: 10002, pubkey: "a".repeat(64), created_at: 2, tags: [["r", "wss://nuevo.example"]] }); });
+  await page.locator('[data-act="ns-rel-refresh"]').click();
+  await expect(page.locator(".nsrel li")).toHaveText(["wss://nuevo.example"]);
+  // Sin lista: los de serie, y lo dice
+  await page.evaluate(() => { window.__ev = window.__ev.filter(e => e.kind !== 10002); });
+  await page.locator('[data-act="ns-rel-refresh"]').click();
+  await expect(page.locator(".sdet")).toContainText("No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie.");
+  await expect(page.locator(".nsrel li")).toHaveCount(3);
+  expect(errors).toEqual([]);
+});

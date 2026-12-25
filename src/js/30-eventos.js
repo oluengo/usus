@@ -360,6 +360,7 @@ document.addEventListener("click", async ev => {
     case "ns-ext": nsConnectExt(); break;
     case "ns-npub": nsConnectNpub(); break;
     case "ns-off": nsDisconnect(); break;
+    case "ns-rel-refresh": nsRelaysRefresh(); break;
     case "ns-bk-save": state.nsBk = { mode: "save" }; render(); break;
     case "ns-bk-go": nsBkGo(); break;
     case "ns-bk-close": if (!state.nsBusy) { state.nsBk = null; render(); } break;

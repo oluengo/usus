@@ -40,7 +40,8 @@ test("Ajustes: índice por bloques en el orden común, a 320 px; la web sin avis
   await nav(page, "data"); await page.locator('[data-stab="datos"]').click();
   await expect(page.locator('[data-act="exp-all"]')).toBeVisible(); await expect(page.locator('[data-act^="ns-bk"], [data-act="ns-go-set"]')).toHaveCount(0);
   await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
-  await expect(page.locator("#nsBunker")).toBeVisible(); await expect(page.locator(".sdet")).toContainText("Relés"); await expect(page.locator(".nsrel li")).toHaveCount(3);
+  await expect(page.locator("#nsBunker")).toBeVisible(); await expect(page.locator(".sdet")).toContainText("Relés"); await expect(page.locator(".nsrel li")).toHaveCount(0);   // sin cuenta, ningún relé
+  await expect(page.locator(".sdet")).toContainText("Con tu cuenta conectada, Usus usa tus relés");
   await expect(page.locator('.sdet [data-act="ns-go-set"]')).toBeVisible();                // la copia en Nostr, en la misma pantalla
   // General: idioma (del dispositivo · es / ca / en) y tema
   await nav(page, "data"); await page.locator('[data-stab="general"]').click();

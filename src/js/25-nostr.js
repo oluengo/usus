@@ -44,12 +44,18 @@ async function gunB64(b64) {
 
 /* Conectar y desconectar */
 /* Tras entrar (con Amber o con bunker): relays de escritura (NIP-65), servidores Blossom y perfil */
-async function nsAfterLogin(L, pk, extra, base) {
+/* Los relés y servidores Blossom son los del usuario: su lista de relés (NIP-65, kind 10002, los de escritura) y su
+   lista de Blossom (kind 10063). Solo si no tiene lista, los de serie (relSrc "def"). Se cambian en su cliente de Nostr. */
+async function nsReadLists(L, pk, extra) {
   const look = [...new Set([...NS_DEF, ...(extra || [])])];
-  let relays = NS_DEF, blossom = [];
-  try { const ev = await L.get(look, { kinds: [10002], authors: [pk] }); const w = (ev?.tags || []).filter(t => t[0] === "r" && /^wss:\/\//.test(t[1] || "") && t[2] !== "read").map(t => t[1]); if (w.length) relays = w.slice(0, 6); } catch {}
+  let relays = NS_DEF, relSrc = "def", blossom = [];
+  try { const ev = await L.get(look, { kinds: [10002], authors: [pk] }); const w = (ev?.tags || []).filter(t => t[0] === "r" && /^wss:\/\//.test(t[1] || "") && t[2] !== "read").map(t => t[1]); if (w.length) { relays = w.slice(0, 6); relSrc = "nip65"; } } catch {}
   try { const ev = await L.get(look, { kinds: [10063], authors: [pk] }); blossom = (ev?.tags || []).filter(t => t[0] === "server" && /^https:\/\//.test(t[1] || "")).map(t => t[1]).slice(0, 3); } catch {}
-  NS.save({ ...base, pubkey: pk, npub: L.npub(pk), name: "", relays, blossom });
+  return { relays, relSrc, blossom };
+}
+async function nsAfterLogin(L, pk, extra, base) {
+  const ls = await nsReadLists(L, pk, extra);
+  NS.save({ ...base, pubkey: pk, npub: L.npub(pk), name: "", ...ls });
   await nsRefreshProfile(true);
   toast(T("Cuenta de Nostr conectada"));
 }
@@ -340,10 +346,28 @@ function nostrAccount() {
     <button class="btn" style="margin-top:10px" data-act="ns-off">${T("Desconectar")}</button>
     ${nsBusyLine()}</div>`;
 }
-/* Ajustes → Nostr → Relés: los que usa Usus (de momento no se cambian desde la app) */
+/* Volver a leer las listas del usuario (si las ha cambiado en otro cliente) */
+async function nsRelaysRefresh() {
+  const c = NS.cfg(); if (!c || state.nsBusy) return;
+  nsBusy(T("Leyendo tus relés…"));
+  try {
+    const L = await nsLib(), ls = await nsReadLists(L, c.pubkey, c.relays);
+    NS.save({ ...NS.cfg(), ...ls }); toast(ls.relSrc === "nip65" ? T("Relés al día") : T("No tienes lista de relés en Nostr: Usus usa los de serie."));
+  } catch (e) { toast(T("No se pudo: {e}", { e: nsErr(e) })); }
+  nsBusy(null);
+}
+const nsRelOwn = c => c.relSrc ? c.relSrc === "nip65" : !!c.relays?.length && c.relays.join() !== NS_DEF.join();
+/* Ajustes → Nostr → Relés: los del usuario (su lista de Nostr); sin lista, los de serie. Se cambian en su cliente de Nostr. */
 function nostrRelays() {
-  return `<h2>${T("Relés")}</h2><div class="panel"><ul class="nsrel">${nsRelays().map(u => `<li><code>${esc(u)}</code></li>`).join("")}</ul>
-    <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).", { b: esc(NS_BLOSSOM.map(u => u.replace(/^https:\/\//, "")).join(", ")) })}</p></div>`;
+  const c = NS.cfg(), host = u => u.replace(/^https:\/\//, "");
+  if (!c) return `<h2>${T("Relés")}</h2><div class="panel"><p class="muted" style="font-size:.85rem;margin:0">${T("Con tu cuenta conectada, Usus usa tus relés: los de tu lista de relés de Nostr.")}</p></div>`;
+  const own = nsRelOwn(c), bl = c.blossom?.length ? c.blossom : NS_BLOSSOM;
+  return `<h2>${T("Relés")}</h2><div class="panel">
+    <p class="muted" style="font-size:.85rem;margin:0 0 8px">${own ? T("Tus relés de escritura, de tu lista de relés de Nostr (NIP-65).") : T("No tienes lista de relés en Nostr (NIP-65): Usus usa estos de serie.")}</p>
+    <ul class="nsrel">${nsRelays().map(u => `<li><code>${esc(u)}</code></li>`).join("")}</ul>
+    <p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).", { b: esc(bl.map(host).join(", ")) })} ${c.blossom?.length ? T("(tu lista de Blossom)") : ""}</p>
+    <p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Se cambian en tu cliente de Nostr; Usus los lee al entrar.")}</p>
+    <button class="btn small" style="margin-top:10px" data-act="ns-rel-refresh" ${state.nsBusy ? "disabled" : ""}>${T("Volver a leer de Nostr")}</button></div>`;
 }
 function nostrBackup(item) {
   const c = NS.cfg(), when = t => new Date(t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" });
