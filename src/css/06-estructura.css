@@ -389,3 +389,7 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .sfold{display:flex;gap:8px;align-items:flex-start;width:100%;padding:12px 14px;background:none;border:0;color:var(--text);font:inherit;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
 .sfold .sfar{flex:none;display:inline-block;transition:transform .15s;color:var(--accent)}.sfold[aria-expanded="true"] .sfar{transform:rotate(90deg)}
 .sfold[aria-expanded="true"]{border-bottom:1px solid var(--line)}
+/* Actualizar dentro de la app (USU-015) */
+.updsteps{margin:12px 0;padding-left:22px;line-height:1.45;font-size:.92rem}.updsteps li{margin:4px 0}
+.updprog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.updprog span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.upderr{color:var(--warn);font-weight:600}

@@ -1071,6 +1071,10 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .sfold{display:flex;gap:8px;align-items:flex-start;width:100%;padding:12px 14px;background:none;border:0;color:var(--text);font:inherit;font-weight:600;text-align:left;cursor:pointer;line-height:1.35}
 .sfold .sfar{flex:none;display:inline-block;transition:transform .15s;color:var(--accent)}.sfold[aria-expanded="true"] .sfar{transform:rotate(90deg)}
 .sfold[aria-expanded="true"]{border-bottom:1px solid var(--line)}
+/* Actualizar dentro de la app (USU-015) */
+.updsteps{margin:12px 0;padding-left:22px;line-height:1.45;font-size:.92rem}.updsteps li{margin:4px 0}
+.updprog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.updprog span{display:block;height:100%;background:var(--accent);transition:width .2s}
+.upderr{color:var(--warn);font-weight:600}
 /* Pantalla ancha: barra de secciones lateral */
 @media (min-width:1000px){
   body{padding-left:216px}
@@ -1289,7 +1293,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.17.1";
+const APP_VERSION = "3.18.0";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -2908,7 +2912,7 @@ function render() {
   if (state.tab === "history") state.tab = "diary";
   const v = state.actForm ? viewActForm : state.tab === "data" && state.link ? viewLink : { train: viewTrain, routines: viewRoutines, diary: viewDiary, stats: viewStats, data: viewData }[state.tab];
   const mb = document.querySelector(".mbox.dsh"), mbTop = mb ? mb.scrollTop : 0;
-  $("#app").innerHTML = v() + focusView() + welcomeModal() + noticeModal() + planWeekModal() + planMenuModal() + newsModal() + nsBkModal() + pesoModal() + cycAckModal() + savedModal() + shareSessModal() + shareRoutModal() + incomingModal() + profPickModal() + profFormModal() + profEditModal() + profCopyModal() + issueModal() + gpModal() + xpickModal() + ownMatModal() + catAskModal() + updAskModal() + progChangeModal() + aiModal() + aipModal() + csvModal() + swapModal() + dayNoteModal() + nsPostModal() + exInfoModal();
+  $("#app").innerHTML = v() + focusView() + welcomeModal() + noticeModal() + planWeekModal() + planMenuModal() + newsModal() + nsBkModal() + pesoModal() + cycAckModal() + savedModal() + shareSessModal() + shareRoutModal() + incomingModal() + profPickModal() + profFormModal() + profEditModal() + profCopyModal() + issueModal() + gpModal() + xpickModal() + ownMatModal() + catAskModal() + updAskModal() + updSheetModal() + progChangeModal() + aiModal() + aipModal() + csvModal() + swapModal() + dayNoteModal() + nsPostModal() + exInfoModal();
   if (mb) { const nb = document.querySelector(".mbox.dsh"); if (nb) nb.scrollTop = mbTop; }
   if (state.tab === "train" && state.active && !state.actForm) tick();
   if (state.shareSess && SHOPT().img) sessPreview();
@@ -4822,6 +4826,10 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.18.0", [
+    N_("App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium."),
+    N_("Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad.")
+  ]],
   ["3.17.1", [
     N_("Ajustes: el bloque de Usus sale plegado, con una línea que dice qué hay dentro; se abre al tocarlo y se queda como lo dejes."),
     N_("Nostr: Usus usa tus relés, los de tu lista de relés de Nostr, y tus servidores de imágenes (Blossom) si tienes lista. Ajustes › Nostr dice de dónde salen y tiene «Volver a leer de Nostr» por si los cambias en otra app.")
@@ -7034,8 +7042,9 @@ window.addEventListener("hashchange", () => { readMenuHash(); });
 /* ---------- Actualizaciones (USU-015): aviso de versiones nuevas, solo en el APK ----------
    Opcional y de serie en No. Con Sí: como mucho una vez al día, al abrir la app; nunca en segundo plano, con un tiempo
    de espera corto y sin reintentos. Solo pregunta a api.github.com por la última release de su canal (el APK estable,
-   por la estable; el beta, por «usus-beta») y no envía ningún dato. No descarga ni instala nada: el aviso abre la
-   página de la release en el navegador. «Buscar ahora» funciona aunque el aviso esté en No. La PWA se actualiza sola. */
+   por la estable; el beta, por «usus-beta») y no envía ningún dato. «Buscar ahora» funciona aunque el aviso esté en No.
+   El aviso y «Buscar ahora» llevan a «Actualizar a X»: se actualiza dentro de la app, como Mimamori (UsusUpdate, nativo):
+   descarga el APK de la release, comprueba la firma y Android pide confirmación. Nunca se instala sola. La PWA, sola. */
 const UPD_API = BETA ? "https://api.github.com/repos/oluengo/usus/releases/tags/usus-beta" : "https://api.github.com/repos/oluengo/usus/releases/latest";
 const UPD_MS = 6000;
 const updOn = () => LS.get("wk.updOn", false) === true;
@@ -7055,7 +7064,10 @@ async function updFetch() {
     if (!r.ok) throw new Error(String(r.status));
     const j = await r.json(), v = (/(\d+\.\d+\.\d+(?:-beta\.\d+)?)/.exec(`${j.name || ""} ${j.tag_name || ""}`) || [])[1];
     if (!v) throw new Error("sin versión");
-    return { v, url: updSafeUrl(j.html_url) };
+    /* El APK de su canal: usus-X.apk o usus-beta-X-beta.N.apk, solo de las releases de Usus; su tamaño y su SHA-256 (si GitHub lo publica) */
+    const a = (j.assets || []).find(x => x.name === `${BETA ? "usus-beta" : "usus"}-${v}.apk` && /^https:\/\/github\.com\/oluengo\/usus\/releases\/download\//.test(x.browser_download_url || ""));
+    const sha = /^sha256:([0-9a-f]{64})$/i.exec(a?.digest || "")?.[1] || "";
+    return { v, url: updSafeUrl(j.html_url), ...(a ? { apk: a.browser_download_url, size: +a.size || 0, sha } : {}) };
   } finally { clearTimeout(to); }
 }
 const updPlug = () => (isNative() && window.Capacitor?.Plugins?.UsusTimer) || null;
@@ -7095,7 +7107,66 @@ async function updSet(on) {
   if (on) { try { await updPlug()?.ask?.(); } catch {} LS.set("wk.updDay", null); updAuto(); }   // Android 13+: el permiso se pide solo al activarlo
   render();
 }
-const updLink = f => `<a class="btn small primary" href="${esc(f.url)}" target="_blank" rel="noopener">${T("Ver y descargar")} ↗</a>`;
+/* En el APK, «Actualizar a X» (dentro de la app); si la release no trae el APK, su página */
+const updLink = f => f.apk && updNat() ? `<button class="btn small primary" data-act="upd-open">${T("Actualizar a {v}", { v: esc(f.v) })}</button>`
+  : `<a class="btn small primary" href="${esc(f.url)}" target="_blank" rel="noopener">${T("Ver y descargar")} ↗</a>`;
+const updNat = () => (isNative() && window.Capacitor?.Plugins?.UsusUpdate) || null;
+/* «Actualizar a X»: antes de empezar, novedades, tamaño, los 4 pasos; después, la barra de progreso */
+function updOpen() { const f = updFound() || (state.updRes?.k === "new" ? state.updRes : null); if (!f) return; state.updSheet = { f, st: "info" }; render(); }
+async function updGo() {
+  const u = state.updSheet, P = updNat(); if (!u || !P || ["dl", "inst"].includes(u.st)) return;
+  let ok = true; try { ok = !!(await P.canInstall())?.ok; } catch {}
+  if (!ok) { u.st = "perm"; render(); try { await P.settings(); } catch {} return; }   // solo la primera vez: Android abre sus ajustes
+  u.st = "dl"; u.p = 0; u.err = null; render();
+  let r; try { r = await P.install({ url: u.f.apk, sha256: u.f.sha || "" }); } catch { r = { ok: false, err: "fail" }; }
+  if (state.updSheet !== u) return;
+  if (r?.ok) { if (u.st === "dl") u.st = "inst"; } else { u.st = "err"; u.err = r?.err || "fail"; }
+  render();
+}
+/* Al volver de los ajustes de Android con el permiso ya activado, sigue sola */
+document.addEventListener("visibilitychange", async () => {
+  const u = state.updSheet; if (document.visibilityState !== "visible" || !u || u.st !== "perm") return;
+  try { if ((await updNat()?.canInstall())?.ok) updGo(); } catch {}
+});
+function updListen() {
+  const P = updNat(); if (!P?.addListener) return;
+  P.addListener("progress", d => { const u = state.updSheet; if (!u || u.st !== "dl") return; u.p = d.p; const b = $("#updBar"); if (b) { b.style.width = d.p + "%"; $("#updPct").textContent = T("Descargando… {p} %", { p: d.p }); } });
+  P.addListener("status", d => { const u = state.updSheet; if (!u) return;
+    if (d.s === "confirm") u.st = "inst"; else if (d.s === "ok") { u.st = "done"; } else { u.st = "err"; u.err = d.s === "cancel" ? "cancel" : "fail"; } render(); });
+  P.addListener("open", () => updFromNotif());
+  P.pending?.().then(r => { if (r?.open) updFromNotif(); }).catch(() => {});
+}
+/* Al tocar la notificación: «Actualizar a X» */
+function updFromNotif() { const f = updFound(); if (f) { state.tab = "data"; state.setTab = "updates"; state.updSheet = { f, st: "info" }; render(); } }
+const UPD_ERR = { sign: N_("La firma no coincide. No se instala."), sha: N_("El archivo descargado no coincide con el de la release. No se instala."), net: N_("Sin conexión. Prueba más tarde."),
+  old: N_("Ya tienes esta versión o una más nueva."), pkg: N_("El archivo no es Usus. No se instala."), cancel: N_("Instalación cancelada."), fail: N_("No se pudo instalar. Prueba más tarde.") };
+function updSheetModal() {
+  const u = state.updSheet; if (!u) return "";
+  const f = u.f, mb = f.size ? (f.size / 1048576).toLocaleString(LOC(), { maximumFractionDigits: 1 }) : "";
+  const busy = u.st === "dl" || u.st === "inst";
+  const body = u.st === "info" ? `
+      <p style="margin:0"><a href="${esc(f.url)}" target="_blank" rel="noopener">${T("Novedades de la {v}", { v: esc(f.v) })} ↗</a>${mb ? ` · ${T("Tamaño: {n} MB", { n: mb })}` : ""}</p>
+      <ol class="updsteps">
+        <li>${T("Se descarga desde GitHub (mejor con wifi).")}</li>
+        <li>${T("Usus comprueba la firma: solo se instala si es la misma que la de la app que tienes.")}</li>
+        <li>${T("Solo la primera vez: Android pide el permiso «Instalar apps desconocidas». Se abren sus ajustes, lo activas y vuelves.")}</li>
+        <li>${T("Confirmas en Android. Tus datos se conservan.")}</li>
+      </ol>
+      <p class="note" style="margin:0">${T("Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma.")}</p>`
+    : u.st === "perm" ? `<p style="margin:0">${T("Para instalar, Android necesita que actives «Instalar apps desconocidas» para Usus. Actívalo en los ajustes que se abren y vuelve: seguirá sola.")}</p>`
+    : u.st === "dl" ? `<div class="updprog" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${u.p || 0}"><span id="updBar" style="width:${u.p || 0}%"></span></div><p class="muted" id="updPct" role="status" style="margin:6px 0 0">${T("Descargando… {p} %", { p: u.p || 0 })}</p>`
+    : u.st === "inst" ? `<div class="updprog"><span style="width:100%"></span></div><p role="status" style="margin:6px 0 0">${T("Firma comprobada. Confirma la instalación en Android.")}</p>`
+    : u.st === "done" ? `<p role="status" style="margin:0">${T("Actualizada. Si no se ha reiniciado sola, vuelve a abrir Usus.")}</p>`
+    : `<p class="upderr" role="alert" style="margin:0">${T(UPD_ERR[u.err] || UPD_ERR.fail)}</p>`;
+  const btns = u.st === "info" ? `<button class="btn" style="flex:1" data-act="upd-close">${T("Ahora no")}</button><button class="btn primary" style="flex:1" data-act="upd-go">${T("Actualizar")}</button>`
+    : u.st === "perm" ? `<button class="btn" style="flex:1" data-act="upd-close">${T("Ahora no")}</button><button class="btn primary" style="flex:1" data-act="upd-perm">${T("Abrir ajustes")}</button>`
+    : busy ? "" : `<button class="btn" style="flex:1" data-act="upd-close">${T("Cerrar")}</button>${u.st === "err" && !["sign", "sha", "pkg", "old"].includes(u.err) ? `<button class="btn primary" style="flex:1" data-act="upd-go">${T("Reintentar")}</button>` : ""}`;
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="usT"><div class="mbox">
+    ${mHead("usT", T("Actualizar a {v}", { v: esc(f.v) }), busy ? "" : "upd-close")}
+    ${body}
+    ${btns ? `<div class="row" style="margin-top:14px">${btns}</div>` : ""}
+  </div></div>`;
+}
 /* Ajustes → Actualizaciones */
 function updatesView() {
   if (!isNative()) return `<div class="panel"><div class="row" style="justify-content:space-between;align-items:baseline"><b style="font-size:1.05rem">Usus ${APP_VERSION}${BETA ? " beta" : ""}</b></div>
@@ -7136,7 +7207,7 @@ function updBanner() {
 }
 /* Una sola vez, después de instalar o actualizar: ¿te aviso? */
 function updAskModal() {
-  if (!isNative() || !LS.get("wk.welcomed", false) || LS.get("wk.updAsked", false) || state.newsOpen || state.incoming || run || state.pform || state.catAsk) return "";
+  if (!isNative() || !LS.get("wk.welcomed", false) || LS.get("wk.updAsked", false) || state.newsOpen || state.incoming || run || state.pform || state.catAsk || state.updSheet) return "";
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="uaT"><div class="mbox">
     ${mHead("uaT", T("¿Te aviso de versiones nuevas?"), "upd-ask-no")}
     <p class="muted" style="margin:0">${T("Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones.")}</p>
@@ -7152,9 +7223,14 @@ function privacyView() {
     <div class="lgroup">
       ${row("Nostr", c ? T("Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.", { r: nsRelays().map(u => u.replace(/^wss:\/\//, "")).join(", ") }) : T("Solo si conectas tu cuenta en Ajustes › Nostr."), !!c)}
       ${row(T("IA"), T("Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."), false)}
-      ${isNative() ? row("GitHub", T("api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."), updOn())
+      ${isNative() ? row("GitHub", T("api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo."), updOn())
         : `<div class="srow"><span class="t">GitHub<small>${T("La web se descarga y se actualiza desde oluengo.github.io (GitHub Pages). Después funciona sin conexión.")}</small></span></div>`}
     </div>
+    ${isNative() ? `<h2>${T("Permisos")}</h2>
+    <div class="lgroup">
+      <div class="srow"><span class="t">${T("Notificaciones")}<small>${T("Para la cuenta atrás del entreno y, si activas el aviso, para avisar de versiones nuevas. Para el aviso, se piden solo al activarlo.")}</small></span></div>
+      <div class="srow"><span class="t">${T("Instalar apps desconocidas")}<small>${T("Solo se pide al pulsar «Actualizar», para que Usus pueda pasar a Android la versión nueva. Android pide siempre que confirmes: Usus nunca se instala sola.")}</small></span></div>
+    </div>` : ""}
     <p class="note">${T("Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.")}</p>
     <div class="row" style="margin-top:10px"><a class="btn small" href="${REPO}/blob/main/PRIVACY.md" target="_blank" rel="noopener">${T("Política de privacidad")} ↗</a></div>`;
 }
@@ -7479,6 +7555,10 @@ document.addEventListener("click", async ev => {
     case "upd-on": updSet(true); break;
     case "upd-off": updSet(false); break;
     case "upd-check": updCheckNow(); break;
+    case "upd-open": updOpen(); break;
+    case "upd-go": updGo(); break;
+    case "upd-perm": try { updNat()?.settings(); } catch {} break;
+    case "upd-close": state.updSheet = null; render(); break;
     case "upd-x": { const f = LS.get("wk.updFound", null); if (f) LS.set("wk.updFound", { ...f, x: true }); render(); break; }
     case "upd-ask-no": LS.set("wk.updAsked", true); LS.set("wk.updOn", false); render(); break;
     case "upd-ask-yes": updSet(true); break;
@@ -7962,6 +8042,7 @@ const I18N = {
     "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta.": "A, B… = ordre. A1, A2 = supersèrie o circuit: es fan seguits i es repeteix la volta.",
     "Abriendo Amber…": "Obrint Amber…",
     "Abrir": "Obrir",
+    "Abrir ajustes": "Obre els ajustos",
     "Abrir en el Diario": "Obre al Diari",
     "Abrir GitHub": "Obrir GitHub",
     "Abundante": "Abundant",
@@ -7983,7 +8064,9 @@ const I18N = {
     "Activo": "Actiu",
     "actual": "actual",
     "Actualizaciones": "Actualitzacions",
+    "Actualizada. Si no se ha reiniciado sola, vuelve a abrir Usus.": "Actualitzada. Si no s'ha reiniciat sola, torna a obrir Usus.",
     "Actualizar": "Actualitzar",
+    "Actualizar a {v}": "Actualitza a {v}",
     "Actualizar con Zapstore": "Actualitzar amb Zapstore",
     "Agrupar": "Agrupa",
     "Agua": "Aigua",
@@ -8077,13 +8160,14 @@ const I18N = {
     "Añadir rutina para todas las semanas": "Afegir rutina per a totes les setmanes",
     "Añadir serie": "Afegeix sèrie",
     "Añadir suplemento": "Afegeix suplement",
-    "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo.": "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara». No envia cap dada teva.",
+    "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo.": "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara»; i github.com, en prémer «Actualitza», per descarregar l'APK. No envia cap dada teva.",
     "Aplazado a mañana": "Ajornat a demà",
     "Aplazar a mañana": "Ajornar a demà",
     "Apoyar al creador": "Donar suport al creador",
     "Apoyar el proyecto": "Dona suport al projecte",
     "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium.": "App Android: Ajustos → App → Actualitzacions, amb la versió instal·lada, l'enllaç a les versions i com rebre avisos amb Obtainium.",
     "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "App Android: avís de versions noves, opcional (de sèrie, No), a Ajustos › Actualitzacions. Amb Sí, Usus mira GitHub un cop al dia en obrir-la i t'avisa amb una notificació; «Cerca ara» funciona sempre. No envia cap dada teva ni descarrega res. Sense Nostr ni avisos d'actualització, Usus no es connecta a res.",
+    "App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium.": "App Android: s'actualitza dins de l'app. L'avís i «Cerca ara» porten a «Actualitza a X»: Usus descarrega l'APK de GitHub, només l'instal·la si la signatura és la mateixa que la de la teva app i Android et demana confirmar (les teves dades es conserven). Val encara que la instal·lessis des de Zapstore o Obtainium.",
     "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.": "App gratuïta que vigila GitHub i t'avisa o instal·la cada versió nova. És opcional.",
     "App instalada": "App instal·lada",
     "Aprender habilidades": "Aprendre habilitats",
@@ -8279,6 +8363,7 @@ const I18N = {
     "Conectando…": "Connectant…",
     "Conectando… acepta la petición en tu bunker.": "Connectant… accepta la petició al teu bunker.",
     "Conectar": "Connectar",
+    "Confirmas en Android. Tus datos se conservan.": "Confirmes a Android. Les teves dades es conserven.",
     "Conseguido": "Aconseguit",
     "Consejos de la semana": "Consells de la setmana",
     "Constancia": "Constància",
@@ -8380,6 +8465,7 @@ const I18N = {
     "Descarga": "Descàrrega",
     "descarga {w} sem. cada {e}": "descàrrega {w} setm. cada {e}",
     "Descarga esta semana": "Descàrrega aquesta setmana",
+    "Descargando… {p} %": "Descarregant… {p} %",
     "Descargar": "Baixa",
     "Descartar": "Descarta",
     "Descifrando… acepta en tu bunker si lo pide.": "Desxifrant… accepta al teu bunker si t'ho demana.",
@@ -8493,7 +8579,9 @@ const I18N = {
     "Ejercicios y series": "Exercicis i sèries",
     "El {d} comí:": "El {d} vaig menjar:",
     "El APK pide ahora permiso de Internet, que solo se usa con Nostr.": "L'APK demana ara permís d'Internet, que només es fa servir amb Nostr.",
+    "El archivo descargado no coincide con el de la release. No se instala.": "El fitxer descarregat no coincideix amb el de la release. No s'instal·la.",
     "El archivo no es un JSON válido": "El fitxer no és un JSON vàlid",
+    "El archivo no es Usus. No se instala.": "El fitxer no és Usus. No s'instal·la.",
     "el bunker no responde": "el bunker no respon",
     "El catálogo de ejercicios no se copia: las indicaciones llevan el enlace para que la IA lo consulte.": "El catàleg d'exercicis no es copia: les indicacions porten l'enllaç perquè la IA el consulti.",
     "El enlace no es válido o está incompleto": "L'enllaç no és vàlid o està incomplet",
@@ -8641,6 +8729,7 @@ const I18N = {
     "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.": "Fitxes, progressions i Pla guiat. Es pot canviar a Ajustos › Entrenament.",
     "Fin de la regla · {d}": "Final de la regla · {d}",
     "Fin de la regla registrado": "Final de la regla registrat",
+    "Firma comprobada. Confirma la instalación en Android.": "Signatura comprovada. Confirma la instal·lació a Android.",
     "Firma con Amber": "Signa amb Amber",
     "Firma con Amber. Usus no cambia tu perfil de Nostr: solo lo muestra.": "Signa amb Amber. Usus no canvia el teu perfil de Nostr: només el mostra.",
     "Firma con bunker": "Signa amb bunker",
@@ -8778,7 +8867,9 @@ const I18N = {
     "Insomnio": "Insomni",
     "Instala Amber (firmante de Nostr) o usa un bunker.": "Instal·la Amber (signant de Nostr) o fes servir un bunker.",
     "Instala Obtainium.": "Instal·la Obtainium.",
+    "Instalación cancelada.": "Instal·lació cancel·lada.",
     "Instalar ahora": "Instal·la ara",
+    "Instalar apps desconocidas": "Instal·lar aplicacions desconegudes",
     "Instalar en el móvil": "Instal·la-la al mòbil",
     "Intercambiado con {x}": "Intercanviat amb {x}",
     "Intermedio (2–5 años)": "Intermedi (2–5 anys)",
@@ -8804,6 +8895,7 @@ const I18N = {
     "L,M,X,J,V,S,D": "Dl,Dt,Dc,Dj,Dv,Ds,Dg",
     "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio.": "La còpia, a Nostr i en arxiu, porta ara també els ajustos (material, catàleg, temps, progressió, tema, idioma…) i l'historial de pujades d'exercici.",
     "la del plato": "la del plat",
+    "La firma no coincide. No se instala.": "La signatura no coincideix. No s'instal·la.",
     "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca.": "La llista de la compra segueix el menú: en canviar plats o ingredients s'hi afegeix el que és nou i es treu el que ja no fa servir cap plat. El que afegeixes a mà i el que ja has comprat no es treu mai.",
     "La lista está vacía.": "La llista és buida.",
     "La más larga": "La més llarga",
@@ -9022,6 +9114,7 @@ const I18N = {
     "No se pudo entrar con la extensión: {x}": "No s'ha pogut entrar amb l'extensió: {x}",
     "No se pudo guardar la copia en Nostr: {x}": "No s'ha pogut desar la còpia a Nostr: {x}",
     "No se pudo guardar: almacenamiento lleno": "No s'ha pogut desar: emmagatzematge ple",
+    "No se pudo instalar. Prueba más tarde.": "No s'ha pogut instal·lar. Prova-ho més tard.",
     "No se pudo publicar: {x}": "No s'ha pogut publicar: {x}",
     "No se pudo recuperar la copia: {x}": "No s'ha pogut recuperar la còpia: {x}",
     "no se pudo subir la imagen": "no s'ha pogut pujar la imatge",
@@ -9063,6 +9156,7 @@ const I18N = {
     "Notas y etiquetas del diario": "Notes i etiquetes del diari",
     "Notificación con la cuenta atrás": "Notificació amb el compte enrere",
     "Notificación con la cuenta atrás (APK): mientras entrenas, la sesión y el descanso o la serie por tiempo siguen en una notificación, con Pausa y Saltar, y avisa al acabar aunque salgas de Usus o apagues la pantalla. Android te pedirá permiso para notificaciones; se quita en Ajustes → Avisos.": "Notificació amb el compte enrere (APK): mentre entrenes, la sessió i el descans o la sèrie per temps segueixen en una notificació, amb Pausa i Salta, i avisa en acabar encara que surtis d'Usus o apaguis la pantalla. Android et demanarà permís per a notificacions; es treu a Ajustos → Avisos.",
+    "Notificaciones": "Notificacions",
     "Novedades · versión {v}": "Novetats · versió {v}",
     "Novedades de la {v}": "Novetats de la {v}",
     "Nueva estructura: Hoy · Biblioteca · Diario · Progreso · Ajustes. Biblioteca reúne Rutinas, Plan y Ejercicios; Stats pasa a llamarse Progreso.": "Nova estructura: Avui · Biblioteca · Diari · Progrés · Ajustos. Biblioteca aplega Rutines, Pla i Exercicis; Stats passa a dir-se Progrés.",
@@ -9124,6 +9218,8 @@ const I18N = {
     "Para el objetivo ({g})": "Per a l'objectiu ({g})",
     "PARA EL PRÓXIMO MENÚ:": "PER AL PROPER MENÚ:",
     "Para elegir ejercicios al crear rutinas y saber cómo avanzar.": "Per triar exercicis en crear rutines i saber com avançar.",
+    "Para instalar, Android necesita que actives «Instalar apps desconocidas» para Usus. Actívalo en los ajustes que se abren y vuelve: seguirá sola.": "Per instal·lar, Android necessita que activis «Instal·lar aplicacions desconegudes» per a Usus. Activa-ho als ajustos que s'obren i torna: continuarà sola.",
+    "Para la cuenta atrás del entreno y, si activas el aviso, para avisar de versiones nuevas. Para el aviso, se piden solo al activarlo.": "Per al compte enrere de l'entrenament i, si actives l'avís, per avisar de versions noves. Per a l'avís, es demanen només en activar-lo.",
     "Para la IA": "Per a la IA",
     "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).": "Per a les còpies xifrades i el que publiques. Les imatges que publiques van a Blossom ({b}).",
     "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo.": "Per a les preguntes d'àpats del Diari i el pla amb IA. Només en aquest dispositiu.",
@@ -9193,6 +9289,8 @@ const I18N = {
     "Periodo": "Període",
     "Período": "Període",
     "Periodo: del {a} al {b} ({n} semanas, de lunes a domingo).": "Període: del {a} al {b} ({n} setmanes, de dilluns a diumenge).",
+    "Permisos": "Permisos",
+    "Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad.": "Permisos: les notificacions es demanen només en activar l'avís; «Instal·lar aplicacions desconegudes», només en prémer «Actualitza». Usus mai s'instal·la sola. Ho explica Ajustos › Privadesa.",
     "Pesajes": "Pesades",
     "Pescado": "Peix",
     "Pescetariana": "Pescetariana",
@@ -9366,6 +9464,7 @@ const I18N = {
     "Reiniciar": "Reiniciar",
     "Reiniciar el plan": "Reiniciar el pla",
     "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece.": "Reiniciar el pla: al menú ⋯ del pla a Avui o a Biblioteca → Pla, torna a la setmana 1 des d'avui, sense setmana triada ni pauses. Les teves rutines, sessions i historial no es toquen. En acabar un pla, Avui ho ofereix.",
+    "Reintentar": "Torna-ho a provar",
     "Relés": "Relés",
     "Relés al día": "Relés al dia",
     "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.": "Relés de Nostr ({r}) per a les còpies xifrades i el que publiques; Blossom, si publiques una imatge.",
@@ -9444,6 +9543,7 @@ const I18N = {
     "Se cambian en tu cliente de Nostr; Usus los lee al entrar.": "Es canvien al teu client de Nostr; Usus els llegeix en entrar.",
     "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales.": "Es combina amb el que hi ha en aquest perfil, com en importar un arxiu. Els ajustos substitueixen els actuals.",
     "Se comparte sin lo que has marcado (✓ ✗ ⇄). La copia de seguridad, también en Nostr, lo guarda todo.": "Es comparteix sense el que has marcat (✓ ✗ ⇄). La còpia de seguretat, també a Nostr, ho desa tot.",
+    "Se descarga desde GitHub (mejor con wifi).": "Es descarrega des de GitHub (millor amb wifi).",
     "Se evitan los ejercicios que más cargan esa zona.": "S'eviten els exercicis que més carreguen aquesta zona.",
     "Se guarda únicamente en este móvil, dentro de este perfil.": "Es desa únicament en aquest mòbil, dins d'aquest perfil.",
     "Se ha aplicado la regla de tu plan: {x}.": "S'ha aplicat la regla del teu pla: {x}.",
@@ -9594,6 +9694,7 @@ const I18N = {
     "Solo el plan activo cuenta en Hoy. Al cambiar de plan, tus rutinas, sesiones e historial no se tocan.": "Només el pla actiu compta a Avui. En canviar de pla, les teves rutines, sessions i historial no es toquen.",
     "Solo en esta sesión. En lugar de {x}.": "Només en aquesta sessió. En lloc de {x}.",
     "Solo en este dispositivo. La fecha de nacimiento y la altura se usan en el análisis y en el plan con IA.": "Només en aquest dispositiu. La data de naixement i l'alçada es fan servir a l'anàlisi i al pla amb IA.",
+    "Solo la primera vez: Android pide el permiso «Instalar apps desconocidas». Se abren sus ajustes, lo activas y vuelves.": "Només la primera vegada: Android demana el permís «Instal·lar aplicacions desconegudes». S'obren els seus ajustos, l'actives i tornes.",
     "Solo las rutinas de todas las semanas; el plan no avanza": "Només les rutines de totes les setmanes; el pla no avança",
     "Solo las rutinas. Ningún registro.": "Només les rutines. Cap registre.",
     "Solo lectura": "Només lectura",
@@ -9605,6 +9706,7 @@ const I18N = {
     "Solo rutinas": "Només rutines",
     "Solo sale lo que ves aquí. Nunca tu peso, el diario ni el ciclo.": "Només surt el que veus aquí. Mai el teu pes, el diari ni el cicle.",
     "Solo se marca la semana; tú decides qué subir.": "Només es marca la setmana; tu decideixes què pujar.",
+    "Solo se pide al pulsar «Actualizar», para que Usus pueda pasar a Android la versión nueva. Android pide siempre que confirmes: Usus nunca se instala sola.": "Només es demana en prémer «Actualitza», perquè Usus pugui passar a Android la versió nova. Android sempre demana que confirmis: Usus mai s'instal·la sola.",
     "Solo se proponen ejercicios que puedas hacer. Pared siempre hay.": "Només es proposen exercicis que puguis fer. Paret sempre n'hi ha.",
     "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil.": "Només es fan servir en preparar una anàlisi amb IA externa (Progrés → Resum). Van a la còpia de seguretat del perfil.",
     "Solo si conectas tu cuenta en Ajustes › Nostr.": "Només si connectes el teu compte a Ajustos › Nostr.",
@@ -9626,6 +9728,7 @@ const I18N = {
     "Superseries y circuitos también al entrenar: A1 → A2 → descanso entre vueltas, con la vuelta en curso a la vista y la cuenta atrás encadenada.": "Supersèries i circuits també en entrenar: A1 → A2 → descans entre voltes, amb la volta en curs a la vista i el compte enrere encadenat.",
     "Suplementos": "Suplements",
     "Sus datos van aparte de los de la PWA.": "Les seves dades van a part de les de la PWA.",
+    "Tamaño: {n} MB": "Mida: {n} MB",
     "También lleva a": "També porta a",
     "También puedes compartirla con Usus desde la app de la IA: menú Compartir → Usus.": "També la pots compartir amb Usus des de l'app de la IA: menú Compartir → Usus.",
     "También puedes compartirlo con Usus desde la app de la IA: menú Compartir → Usus.": "També el pots compartir amb Usus des de l'app de la IA: menú Compartir → Usus.",
@@ -9748,6 +9851,7 @@ const I18N = {
     "Uno tras otro; descanso entre vueltas: {n} s": "Un darrere l'altre; descans entre voltes: {n} s",
     "Usar el catálogo": "Fes servir el catàleg",
     "Usus {v} disponible": "Usus {v} disponible",
+    "Usus comprueba la firma: solo se instala si es la misma que la de la app que tienes.": "Usus comprova la signatura: només s'instal·la si és la mateixa que la de l'app que tens.",
     "Usus en Zapstore": "Usus a Zapstore",
     "Usus es una app web (PWA): se instala desde el navegador, sin tienda, y funciona sin conexión.": "Usus és una app web (PWA): s'instal·la des del navegador, sense botiga, i funciona sense connexió.",
     "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión.": "Usus inclou un catàleg opcional de {n} exercicis de calistènia, cadascun amb la seva fitxa: per a què serveix, com es fa, errors típics, material i progressió.",
@@ -9763,6 +9867,7 @@ const I18N = {
     "Vacaciones, lesión, un viaje… Las semanas de pausa solo sugieren las rutinas de todas las semanas, y el resto del plan se corre.": "Vacances, lesió, un viatge… Les setmanes de pausa només suggereixen les rutines de totes les setmanes, i la resta del pla es desplaça.",
     "Vacía: añade o arrastra aquí ejercicios.": "Buida: afegeix o arrossega aquí exercicis.",
     "Vacío": "Buit",
+    "Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma.": "Val encara que la instal·lessis des de Zapstore o Obtainium: és el mateix APK i la mateixa signatura.",
     "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia.": "Valora si la finestra de dejuni encaixa amb els meus horaris i entrenaments segons el que va passar, i proposa ajustos (moure-la, ampliar-la, diferent els dies d'entrenament). Si el vaig trencar sovint per gana o per no trobar-me bé, proposa una finestra més àmplia.",
     "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo.": "Valoració 0–12 (índex saludable): 10–12 cada dia, 8–9 habitual, 5–7 normal, 3–4 de tant en tant, 0–2 caprici. Proteïna i verd, amunt; fregit, dolç o embotit, avall.",
     "Valoración:": "Valoració:",
@@ -9841,6 +9946,7 @@ const I18N = {
     "Ya la tienes igual: «{x}»": "Ja la tens igual: «{x}»",
     "Ya la tienes: «{x}»": "Ja la tens: «{x}»",
     "Ya tienes esta rutina, igual.": "Ja tens aquesta rutina, igual.",
+    "Ya tienes esta versión o una más nueva.": "Ja tens aquesta versió o una de més nova.",
     "Ya tienes todas estas rutinas, iguales.": "Ja tens totes aquestes rutines, iguals.",
     "Ya tienes un menú. ¿Sustituirlo por este? (lo comido sigue en el Diario)": "Ja tens un menú. El substitueixes per aquest? (el que has menjat continua al Diari)",
     "Ya tienes una sesión en curso. ¿Descartarla y empezar otra?": "Ja tens una sessió en curs. La vols descartar i començar-ne una altra?",
@@ -9987,6 +10093,7 @@ const I18N = {
     "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta.": "A, B… = order. A1, A2 = superset or circuit: done back to back, then the round repeats.",
     "Abriendo Amber…": "Opening Amber…",
     "Abrir": "Open",
+    "Abrir ajustes": "Open settings",
     "Abrir en el Diario": "Open in Diary",
     "Abrir GitHub": "Open GitHub",
     "Abundante": "Heavy",
@@ -10008,7 +10115,9 @@ const I18N = {
     "Activo": "Active",
     "actual": "current",
     "Actualizaciones": "Updates",
+    "Actualizada. Si no se ha reiniciado sola, vuelve a abrir Usus.": "Updated. If it didn't restart by itself, open Usus again.",
     "Actualizar": "Update",
+    "Actualizar a {v}": "Update to {v}",
     "Actualizar con Zapstore": "Update with Zapstore",
     "Agrupar": "Group",
     "Agua": "Water",
@@ -10102,13 +10211,14 @@ const I18N = {
     "Añadir rutina para todas las semanas": "Add routine for every week",
     "Añadir serie": "Add set",
     "Añadir suplemento": "Add supplement",
-    "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo.": "api.github.com, only with update notices on (once a day) or when you tap “Check now”. It sends none of your data.",
+    "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo.": "api.github.com, only with update notices on (once a day) or when you tap “Check now”; and github.com, when you tap “Update”, to download the APK. It sends none of your data.",
     "Aplazado a mañana": "Moved to tomorrow",
     "Aplazar a mañana": "Move to tomorrow",
     "Apoyar al creador": "Support the creator",
     "Apoyar el proyecto": "Support the project",
     "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium.": "Android app: Settings → App → Updates, with the installed version, a link to releases and how to get alerts with Obtainium.",
     "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada.": "Android app: optional new-version notice (off by default) in Settings › Updates. When on, Usus checks GitHub once a day when you open it and tells you with a notification; “Check now” always works. It sends none of your data and downloads nothing. Without Nostr or update notices, Usus connects to nothing.",
+    "App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium.": "Android app: update inside the app. The notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed like your app, and Android asks you to confirm (your data stays). It works even if you installed from Zapstore or Obtainium.",
     "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional.": "A free app that watches GitHub and notifies you or installs each new version. Optional.",
     "App instalada": "App installed",
     "Aprender habilidades": "Learn skills",
@@ -10304,6 +10414,7 @@ const I18N = {
     "Conectando…": "Connecting…",
     "Conectando… acepta la petición en tu bunker.": "Connecting… accept the request in your bunker.",
     "Conectar": "Connect",
+    "Confirmas en Android. Tus datos se conservan.": "You confirm in Android. Your data stays.",
     "Conseguido": "Reached",
     "Consejos de la semana": "Tips for the week",
     "Constancia": "Consistency",
@@ -10405,6 +10516,7 @@ const I18N = {
     "Descarga": "Deload",
     "descarga {w} sem. cada {e}": "deload {w} wk every {e}",
     "Descarga esta semana": "Deload this week",
+    "Descargando… {p} %": "Downloading… {p}%",
     "Descargar": "Download",
     "Descartar": "Discard",
     "Descifrando… acepta en tu bunker si lo pide.": "Decrypting… accept in your bunker if asked.",
@@ -10518,7 +10630,9 @@ const I18N = {
     "Ejercicios y series": "Exercises and sets",
     "El {d} comí:": "On {d} I ate:",
     "El APK pide ahora permiso de Internet, que solo se usa con Nostr.": "The APK now asks for Internet permission, used only for Nostr.",
+    "El archivo descargado no coincide con el de la release. No se instala.": "The downloaded file doesn't match the release's. It won't be installed.",
     "El archivo no es un JSON válido": "The file isn't valid JSON",
+    "El archivo no es Usus. No se instala.": "The file isn't Usus. It won't be installed.",
     "el bunker no responde": "the bunker isn't responding",
     "El catálogo de ejercicios no se copia: las indicaciones llevan el enlace para que la IA lo consulte.": "The exercise catalogue isn't copied: the instructions include the link for the AI to check it.",
     "El enlace no es válido o está incompleto": "The link is invalid or incomplete",
@@ -10666,6 +10780,7 @@ const I18N = {
     "Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.": "Cards, progressions and Guided plan. You can change it in Settings › Training.",
     "Fin de la regla · {d}": "End of period · {d}",
     "Fin de la regla registrado": "End of period logged",
+    "Firma comprobada. Confirma la instalación en Android.": "Signature checked. Confirm the installation in Android.",
     "Firma con Amber": "Signs with Amber",
     "Firma con Amber. Usus no cambia tu perfil de Nostr: solo lo muestra.": "Signs with Amber. Usus doesn't change your Nostr profile: it only shows it.",
     "Firma con bunker": "Signs with a bunker",
@@ -10803,7 +10918,9 @@ const I18N = {
     "Insomnio": "Insomnia",
     "Instala Amber (firmante de Nostr) o usa un bunker.": "Install Amber (a Nostr signer) or use a bunker.",
     "Instala Obtainium.": "Install Obtainium.",
+    "Instalación cancelada.": "Installation cancelled.",
     "Instalar ahora": "Install now",
+    "Instalar apps desconocidas": "Install unknown apps",
     "Instalar en el móvil": "Install on your phone",
     "Intercambiado con {x}": "Swapped with {x}",
     "Intermedio (2–5 años)": "Intermediate (2–5 years)",
@@ -10829,6 +10946,7 @@ const I18N = {
     "L,M,X,J,V,S,D": "M,T,W,T,F,S,S",
     "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio.": "The backup, on Nostr and as a file, now also carries your settings (equipment, catalogue, timers, progression, theme, language…) and the history of exercise move-ups.",
     "la del plato": "the dish's",
+    "La firma no coincide. No se instala.": "The signature doesn't match. It won't be installed.",
     "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca.": "The shopping list follows the menu: when you change dishes or ingredients, new items are added and those no dish uses any more are removed. What you add by hand and what you've already bought are never removed.",
     "La lista está vacía.": "The list is empty.",
     "La más larga": "Longest",
@@ -11047,6 +11165,7 @@ const I18N = {
     "No se pudo entrar con la extensión: {x}": "Couldn't sign in with the extension: {x}",
     "No se pudo guardar la copia en Nostr: {x}": "Couldn't save the backup to Nostr: {x}",
     "No se pudo guardar: almacenamiento lleno": "Couldn't save: storage full",
+    "No se pudo instalar. Prueba más tarde.": "Couldn't install. Try again later.",
     "No se pudo publicar: {x}": "Couldn't post: {x}",
     "No se pudo recuperar la copia: {x}": "Couldn't restore the backup: {x}",
     "no se pudo subir la imagen": "couldn't upload the image",
@@ -11088,6 +11207,7 @@ const I18N = {
     "Notas y etiquetas del diario": "Diary notes and tags",
     "Notificación con la cuenta atrás": "Countdown notification",
     "Notificación con la cuenta atrás (APK): mientras entrenas, la sesión y el descanso o la serie por tiempo siguen en una notificación, con Pausa y Saltar, y avisa al acabar aunque salgas de Usus o apagues la pantalla. Android te pedirá permiso para notificaciones; se quita en Ajustes → Avisos.": "Countdown notification (APK): while you train, the session and the rest or timed set carry on in a notification, with Pause and Skip, and it alerts you when time is up even if you leave Usus or turn the screen off. Android will ask for notification permission; turn it off in Settings → Alerts.",
+    "Notificaciones": "Notifications",
     "Novedades · versión {v}": "What's new · version {v}",
     "Novedades de la {v}": "What's new in {v}",
     "Nueva estructura: Hoy · Biblioteca · Diario · Progreso · Ajustes. Biblioteca reúne Rutinas, Plan y Ejercicios; Stats pasa a llamarse Progreso.": "New layout: Today · Library · Diary · Progress · Settings. Library brings together Routines, Plan and Exercises; Stats is now called Progress.",
@@ -11149,6 +11269,8 @@ const I18N = {
     "Para el objetivo ({g})": "To target ({g})",
     "PARA EL PRÓXIMO MENÚ:": "FOR THE NEXT MENU:",
     "Para elegir ejercicios al crear rutinas y saber cómo avanzar.": "To pick exercises when building routines and know how to progress.",
+    "Para instalar, Android necesita que actives «Instalar apps desconocidas» para Usus. Actívalo en los ajustes que se abren y vuelve: seguirá sola.": "To install, Android needs you to turn on “Install unknown apps” for Usus. Turn it on in the settings that open and come back: it will carry on by itself.",
+    "Para la cuenta atrás del entreno y, si activas el aviso, para avisar de versiones nuevas. Para el aviso, se piden solo al activarlo.": "For the training countdown and, if you turn the notice on, to tell you about new versions. For the notice, they're asked for only when you turn it on.",
     "Para la IA": "For the AI",
     "Para las copias cifradas y lo que publicas. Las imágenes que publicas van a Blossom ({b}).": "For encrypted backups and what you post. Images you post go to Blossom ({b}).",
     "Para las preguntas de comidas del Diario y el plan con IA. Solo en este dispositivo.": "For the meal questions in the Diary and the AI plan. Only on this device.",
@@ -11218,6 +11340,8 @@ const I18N = {
     "Periodo": "Period",
     "Período": "Period",
     "Periodo: del {a} al {b} ({n} semanas, de lunes a domingo).": "Period: {a} to {b} ({n} weeks, Monday to Sunday).",
+    "Permisos": "Permissions",
+    "Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad.": "Permissions: notifications are asked for only when you turn the notice on; “Install unknown apps” only when you tap “Update”. Usus never installs by itself. Settings › Privacy explains them.",
     "Pesajes": "Weigh-ins",
     "Pescado": "Fish",
     "Pescetariana": "Pescatarian",
@@ -11391,6 +11515,7 @@ const I18N = {
     "Reiniciar": "Restart",
     "Reiniciar el plan": "Restart the plan",
     "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece.": "Restart the plan: from the plan's ⋯ menu in Today or in Library → Plan, it goes back to week 1 from today, with no chosen week or pauses. Your routines, sessions and history are not touched. When a plan ends, Today offers it.",
+    "Reintentar": "Try again",
     "Relés": "Relays",
     "Relés al día": "Relays up to date",
     "Relés de Nostr ({r}) para las copias cifradas y lo que publicas; Blossom, si publicas una imagen.": "Nostr relays ({r}) for encrypted backups and what you post; Blossom, if you post an image.",
@@ -11469,6 +11594,7 @@ const I18N = {
     "Se cambian en tu cliente de Nostr; Usus los lee al entrar.": "You change them in your Nostr client; Usus reads them when you sign in.",
     "Se combina con lo que hay en este perfil, como al importar un archivo. Los ajustes sustituyen a los actuales.": "It's merged with what's in this profile, as when importing a file. Settings replace the current ones.",
     "Se comparte sin lo que has marcado (✓ ✗ ⇄). La copia de seguridad, también en Nostr, lo guarda todo.": "It's shared without what you've marked (✓ ✗ ⇄). The backup, on Nostr too, keeps everything.",
+    "Se descarga desde GitHub (mejor con wifi).": "It downloads from GitHub (Wi-Fi is better).",
     "Se evitan los ejercicios que más cargan esa zona.": "Exercises that load that area most are avoided.",
     "Se guarda únicamente en este móvil, dentro de este perfil.": "It's stored only on this phone, inside this profile.",
     "Se ha aplicado la regla de tu plan: {x}.": "Your plan's rule was applied: {x}.",
@@ -11619,6 +11745,7 @@ const I18N = {
     "Solo el plan activo cuenta en Hoy. Al cambiar de plan, tus rutinas, sesiones e historial no se tocan.": "Only the active plan counts in Today. Switching plans doesn't touch your routines, sessions or history.",
     "Solo en esta sesión. En lugar de {x}.": "This session only. Instead of {x}.",
     "Solo en este dispositivo. La fecha de nacimiento y la altura se usan en el análisis y en el plan con IA.": "Only on this device. Date of birth and height are used in the AI analysis and plan.",
+    "Solo la primera vez: Android pide el permiso «Instalar apps desconocidas». Se abren sus ajustes, lo activas y vuelves.": "Only the first time: Android asks for the “Install unknown apps” permission. Its settings open, you turn it on and come back.",
     "Solo las rutinas de todas las semanas; el plan no avanza": "Only every-week routines; the plan doesn't move on",
     "Solo las rutinas. Ningún registro.": "Routines only. No logs.",
     "Solo lectura": "Read-only",
@@ -11630,6 +11757,7 @@ const I18N = {
     "Solo rutinas": "Routines only",
     "Solo sale lo que ves aquí. Nunca tu peso, el diario ni el ciclo.": "Only what you see here is shared. Never your weight, diary or cycle.",
     "Solo se marca la semana; tú decides qué subir.": "The week is only marked; you decide what to increase.",
+    "Solo se pide al pulsar «Actualizar», para que Usus pueda pasar a Android la versión nueva. Android pide siempre que confirmes: Usus nunca se instala sola.": "Only asked for when you tap “Update”, so Usus can hand the new version to Android. Android always asks you to confirm: Usus never installs by itself.",
     "Solo se proponen ejercicios que puedas hacer. Pared siempre hay.": "Only exercises you can do are suggested. There's always a wall.",
     "Solo se usan al preparar un análisis con IA externa (Progreso → Resumen). Van en la copia de seguridad del perfil.": "Only used when preparing an analysis with an external AI (Progress → Summary). Included in the profile backup.",
     "Solo si conectas tu cuenta en Ajustes › Nostr.": "Only if you connect your account in Settings › Nostr.",
@@ -11651,6 +11779,7 @@ const I18N = {
     "Superseries y circuitos también al entrenar: A1 → A2 → descanso entre vueltas, con la vuelta en curso a la vista y la cuenta atrás encadenada.": "Supersets and circuits while training too: A1 → A2 → rest between rounds, with the current round in view and the countdown chained.",
     "Suplementos": "Supplements",
     "Sus datos van aparte de los de la PWA.": "Its data is kept apart from the PWA's.",
+    "Tamaño: {n} MB": "Size: {n} MB",
     "También lleva a": "Also leads to",
     "También puedes compartirla con Usus desde la app de la IA: menú Compartir → Usus.": "You can also share it with Usus from the AI app: Share menu → Usus.",
     "También puedes compartirlo con Usus desde la app de la IA: menú Compartir → Usus.": "You can also share it with Usus from the AI app: Share menu → Usus.",
@@ -11773,6 +11902,7 @@ const I18N = {
     "Uno tras otro; descanso entre vueltas: {n} s": "One after another; rest between rounds: {n} s",
     "Usar el catálogo": "Use the catalogue",
     "Usus {v} disponible": "Usus {v} available",
+    "Usus comprueba la firma: solo se instala si es la misma que la de la app que tienes.": "Usus checks the signature: it's installed only if it matches the app you have.",
     "Usus en Zapstore": "Usus on Zapstore",
     "Usus es una app web (PWA): se instala desde el navegador, sin tienda, y funciona sin conexión.": "Usus is a web app (PWA): you install it from the browser, no app store, and it works offline.",
     "Usus incluye un catálogo opcional de {n} ejercicios de calistenia, cada uno con su ficha: para qué sirve, cómo se hace, errores típicos, material y progresión.": "Usus includes an optional catalogue of {n} calisthenics exercises, each with its own card: what it's for, how to do it, common mistakes, equipment and progression.",
@@ -11788,6 +11918,7 @@ const I18N = {
     "Vacaciones, lesión, un viaje… Las semanas de pausa solo sugieren las rutinas de todas las semanas, y el resto del plan se corre.": "Holidays, injury, a trip… Pause weeks only suggest every-week routines, and the rest of the plan moves later.",
     "Vacía: añade o arrastra aquí ejercicios.": "Empty: add or drag exercises here.",
     "Vacío": "Empty",
+    "Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma.": "It works even if you installed it from Zapstore or Obtainium: same APK, same signature.",
     "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia.": "Assess whether the fasting window fits my schedule and workouts based on what happened, and suggest adjustments (move it, widen it, different on training days). If I often broke it from hunger or feeling unwell, suggest a wider window.",
     "Valoración 0–12 (índice saludable): 10–12 a diario, 8–9 habitual, 5–7 normal, 3–4 de vez en cuando, 0–2 capricho. Proteína y verde, arriba; frito, dulce o embutido, abajo.": "Score 0–12 (health score): 10–12 daily, 8–9 regular, 5–7 normal, 3–4 now and then, 0–2 treat. Protein and greens, up; fried, sweet or cured meats, down.",
     "Valoración:": "Score:",
@@ -11866,6 +11997,7 @@ const I18N = {
     "Ya la tienes igual: «{x}»": "You already have it: “{x}”",
     "Ya la tienes: «{x}»": "You already have it: “{x}”",
     "Ya tienes esta rutina, igual.": "You already have this routine, identical.",
+    "Ya tienes esta versión o una más nueva.": "You already have this version or a newer one.",
     "Ya tienes todas estas rutinas, iguales.": "You already have all these routines, identical.",
     "Ya tienes un menú. ¿Sustituirlo por este? (lo comido sigue en el Diario)": "You already have a menu. Replace it with this one? (what you ate stays in the Diary)",
     "Ya tienes una sesión en curso. ¿Descartarla y empezar otra?": "You already have a session in progress. Discard it and start another?",
@@ -11894,6 +12026,7 @@ const I18N = {
   await readShareHash(); await readMenuHash();
   readShareTarget(); tmrListen();
   if (NS.cfg()) setTimeout(nsCheckNewer, 1500);
+  updListen();   // «Actualizar a X» (APK): progreso, respuestas de Android y la notificación
   setTimeout(updAuto, 2000);   // APK con el aviso activado: ¿hay versión nueva? (como mucho una vez al día)   // con cuenta de Nostr: ¿hay una copia más nueva?
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 })();

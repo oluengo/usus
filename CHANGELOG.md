@@ -2,6 +2,11 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.18.0] — 2026-12-25
+
+- Android app: update inside the app. The notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed with the same certificate as your app, and Android asks you to confirm (your data stays). It works even if you installed from Zapstore or Obtainium.
+- Permissions: notifications are asked for only when you turn the notice on; “Install unknown apps” only when you tap “Update”. Usus never installs anything by itself. Settings › Privacy explains them.
+
 ## [3.17.1] — 2026-12-25
 
 - Settings: the Usus block starts folded, with a line saying what's inside; tap to open it and it stays as you leave it.

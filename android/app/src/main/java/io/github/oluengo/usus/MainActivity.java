@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(UsusSharePlugin.class);
         registerPlugin(UsusSignerPlugin.class);
         registerPlugin(UsusTimerPlugin.class);
+        registerPlugin(UsusUpdatePlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

@@ -319,6 +319,10 @@ document.addEventListener("click", async ev => {
     case "upd-on": updSet(true); break;
     case "upd-off": updSet(false); break;
     case "upd-check": updCheckNow(); break;
+    case "upd-open": updOpen(); break;
+    case "upd-go": updGo(); break;
+    case "upd-perm": try { updNat()?.settings(); } catch {} break;
+    case "upd-close": state.updSheet = null; render(); break;
     case "upd-x": { const f = LS.get("wk.updFound", null); if (f) LS.set("wk.updFound", { ...f, x: true }); render(); break; }
     case "upd-ask-no": LS.set("wk.updAsked", true); LS.set("wk.updOn", false); render(); break;
     case "upd-ask-yes": updSet(true); break;

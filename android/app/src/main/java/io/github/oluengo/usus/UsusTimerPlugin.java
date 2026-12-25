@@ -63,8 +63,8 @@ public class UsusTimerPlugin extends Plugin {
     private void ok(PluginCall call, boolean g) { JSObject r = new JSObject(); r.put("granted", g); call.resolve(r); }
 
     /**
-     * Aviso de versión nueva (USU-015): notificación que, al tocarla, abre en el navegador la página de la release.
-     * No descarga ni instala nada. Sin permiso de notificaciones devuelve shown=false y la web enseña el aviso dentro.
+     * Aviso de versión nueva (USU-015): notificación que, al tocarla, abre Usus en «Actualizar a X».
+     * No descarga ni instala nada por sí sola. Sin permiso de notificaciones devuelve shown=false y la web enseña el aviso dentro.
      * Solo acepta enlaces a las releases de Usus en GitHub.
      */
     static final String CH_UPD = "usus_update";
@@ -79,7 +79,8 @@ public class UsusTimerPlugin extends Plugin {
         if (!ok || url == null || !url.startsWith("https://github.com/oluengo/usus/releases/")) { r.put("shown", false); call.resolve(r); return; }
         try {
             if (Build.VERSION.SDK_INT >= 26) nm.createNotificationChannel(new NotificationChannel(CH_UPD, call.getString("channel", "Updates"), NotificationManager.IMPORTANCE_DEFAULT));
-            Intent view = new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            // Abre Usus en «Actualizar a X» (antes abría la página de la release)
+            Intent view = new Intent(ctx, MainActivity.class).putExtra(UsusUpdatePlugin.EXTRA_OPEN, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             PendingIntent pi = PendingIntent.getActivity(ctx, ID_UPD, view, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
             String text = call.getString("text", "");
             nm.notify(ID_UPD, new NotificationCompat.Builder(ctx, CH_UPD)

@@ -521,6 +521,9 @@ msgstr "Obrint Amber…"
 msgid "Abrir"
 msgstr "Obrir"
 
+msgid "Abrir ajustes"
+msgstr "Obre els ajustos"
+
 msgid "Abrir en el Diario"
 msgstr "Obre al Diari"
 
@@ -585,8 +588,15 @@ msgstr "actual"
 msgid "Actualizaciones"
 msgstr "Actualitzacions"
 
+msgid "Actualizada. Si no se ha reiniciado sola, vuelve a abrir Usus."
+msgstr "Actualitzada. Si no s'ha reiniciat sola, torna a obrir Usus."
+
 msgid "Actualizar"
 msgstr "Actualitzar"
+
+#, python-brace-format
+msgid "Actualizar a {v}"
+msgstr "Actualitza a {v}"
 
 msgid "Actualizar con Zapstore"
 msgstr "Actualitzar amb Zapstore"
@@ -880,8 +890,8 @@ msgstr "Afegeix sèrie"
 msgid "Añadir suplemento"
 msgstr "Afegeix suplement"
 
-msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
-msgstr "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara». No envia cap dada teva."
+msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo."
+msgstr "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara»; i github.com, en prémer «Actualitza», per descarregar l'APK. No envia cap dada teva."
 
 msgid "Aplazado a mañana"
 msgstr "Ajornat a demà"
@@ -900,6 +910,9 @@ msgstr "App Android: Ajustos → App → Actualitzacions, amb la versió instal�
 
 msgid "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
 msgstr "App Android: avís de versions noves, opcional (de sèrie, No), a Ajustos › Actualitzacions. Amb Sí, Usus mira GitHub un cop al dia en obrir-la i t'avisa amb una notificació; «Cerca ara» funciona sempre. No envia cap dada teva ni descarrega res. Sense Nostr ni avisos d'actualització, Usus no es connecta a res."
+
+msgid "App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium."
+msgstr "App Android: s'actualitza dins de l'app. L'avís i «Cerca ara» porten a «Actualitza a X»: Usus descarrega l'APK de GitHub, només l'instal·la si la signatura és la mateixa que la de la teva app i Android et demana confirmar (les teves dades es conserven). Val encara que la instal·lessis des de Zapstore o Obtainium."
 
 msgid "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional."
 msgstr "App gratuïta que vigila GitHub i t'avisa o instal·la cada versió nova. És opcional."
@@ -1500,6 +1513,9 @@ msgstr "Connectant… accepta la petició al teu bunker."
 msgid "Conectar"
 msgstr "Connectar"
 
+msgid "Confirmas en Android. Tus datos se conservan."
+msgstr "Confirmes a Android. Les teves dades es conserven."
+
 msgid "Conseguido"
 msgstr "Aconseguit"
 
@@ -1815,6 +1831,10 @@ msgstr "descàrrega {w} setm. cada {e}"
 
 msgid "Descarga esta semana"
 msgstr "Descàrrega aquesta setmana"
+
+#, python-brace-format
+msgid "Descargando… {p} %"
+msgstr "Descarregant… {p} %"
 
 msgid "Descargar"
 msgstr "Baixa"
@@ -2172,8 +2192,14 @@ msgstr "El {d} vaig menjar:"
 msgid "El APK pide ahora permiso de Internet, que solo se usa con Nostr."
 msgstr "L'APK demana ara permís d'Internet, que només es fa servir amb Nostr."
 
+msgid "El archivo descargado no coincide con el de la release. No se instala."
+msgstr "El fitxer descarregat no coincideix amb el de la release. No s'instal·la."
+
 msgid "El archivo no es un JSON válido"
 msgstr "El fitxer no és un JSON vàlid"
+
+msgid "El archivo no es Usus. No se instala."
+msgstr "El fitxer no és Usus. No s'instal·la."
 
 msgid "el bunker no responde"
 msgstr "el bunker no respon"
@@ -2627,6 +2653,9 @@ msgstr "Final de la regla · {d}"
 msgid "Fin de la regla registrado"
 msgstr "Final de la regla registrat"
 
+msgid "Firma comprobada. Confirma la instalación en Android."
+msgstr "Signatura comprovada. Confirma la instal·lació a Android."
+
 msgid "Firma con Amber"
 msgstr "Signa amb Amber"
 
@@ -3049,8 +3078,14 @@ msgstr "Instal·la Amber (signant de Nostr) o fes servir un bunker."
 msgid "Instala Obtainium."
 msgstr "Instal·la Obtainium."
 
+msgid "Instalación cancelada."
+msgstr "Instal·lació cancel·lada."
+
 msgid "Instalar ahora"
 msgstr "Instal·la ara"
+
+msgid "Instalar apps desconocidas"
+msgstr "Instal·lar aplicacions desconegudes"
 
 msgid "Instalar en el móvil"
 msgstr "Instal·la-la al mòbil"
@@ -3130,6 +3165,9 @@ msgstr "La còpia, a Nostr i en arxiu, porta ara també els ajustos (material, c
 
 msgid "la del plato"
 msgstr "la del plat"
+
+msgid "La firma no coincide. No se instala."
+msgstr "La signatura no coincideix. No s'instal·la."
 
 msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
 msgstr "La llista de la compra segueix el menú: en canviar plats o ingredients s'hi afegeix el que és nou i es treu el que ja no fa servir cap plat. El que afegeixes a mà i el que ja has comprat no es treu mai."
@@ -3803,6 +3841,9 @@ msgstr "No s'ha pogut desar la còpia a Nostr: {x}"
 msgid "No se pudo guardar: almacenamiento lleno"
 msgstr "No s'ha pogut desar: emmagatzematge ple"
 
+msgid "No se pudo instalar. Prueba más tarde."
+msgstr "No s'ha pogut instal·lar. Prova-ho més tard."
+
 #, python-brace-format
 msgid "No se pudo publicar: {x}"
 msgstr "No s'ha pogut publicar: {x}"
@@ -3930,6 +3971,9 @@ msgstr "Notificació amb el compte enrere"
 
 msgid "Notificación con la cuenta atrás (APK): mientras entrenas, la sesión y el descanso o la serie por tiempo siguen en una notificación, con Pausa y Saltar, y avisa al acabar aunque salgas de Usus o apagues la pantalla. Android te pedirá permiso para notificaciones; se quita en Ajustes → Avisos."
 msgstr "Notificació amb el compte enrere (APK): mentre entrenes, la sessió i el descans o la sèrie per temps segueixen en una notificació, amb Pausa i Salta, i avisa en acabar encara que surtis d'Usus o apaguis la pantalla. Android et demanarà permís per a notificacions; es treu a Ajustos → Avisos."
+
+msgid "Notificaciones"
+msgstr "Notificacions"
 
 #, python-brace-format
 msgid "Novedades · versión {v}"
@@ -4124,6 +4168,12 @@ msgstr "PER AL PROPER MENÚ:"
 
 msgid "Para elegir ejercicios al crear rutinas y saber cómo avanzar."
 msgstr "Per triar exercicis en crear rutines i saber com avançar."
+
+msgid "Para instalar, Android necesita que actives «Instalar apps desconocidas» para Usus. Actívalo en los ajustes que se abren y vuelve: seguirá sola."
+msgstr "Per instal·lar, Android necessita que activis «Instal·lar aplicacions desconegudes» per a Usus. Activa-ho als ajustos que s'obren i torna: continuarà sola."
+
+msgid "Para la cuenta atrás del entreno y, si activas el aviso, para avisar de versiones nuevas. Para el aviso, se piden solo al activarlo."
+msgstr "Per al compte enrere de l'entrenament i, si actives l'avís, per avisar de versions noves. Per a l'avís, es demanen només en activar-lo."
 
 msgid "Para la IA"
 msgstr "Per a la IA"
@@ -4338,6 +4388,12 @@ msgstr "Període"
 #, python-brace-format
 msgid "Periodo: del {a} al {b} ({n} semanas, de lunes a domingo)."
 msgstr "Període: del {a} al {b} ({n} setmanes, de dilluns a diumenge)."
+
+msgid "Permisos"
+msgstr "Permisos"
+
+msgid "Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad."
+msgstr "Permisos: les notificacions es demanen només en activar l'avís; «Instal·lar aplicacions desconegudes», només en prémer «Actualitza». Usus mai s'instal·la sola. Ho explica Ajustos › Privadesa."
 
 msgid "Pesajes"
 msgstr "Pesades"
@@ -4879,6 +4935,9 @@ msgstr "Reiniciar el pla"
 msgid "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece."
 msgstr "Reiniciar el pla: al menú ⋯ del pla a Avui o a Biblioteca → Pla, torna a la setmana 1 des d'avui, sense setmana triada ni pauses. Les teves rutines, sessions i historial no es toquen. En acabar un pla, Avui ho ofereix."
 
+msgid "Reintentar"
+msgstr "Torna-ho a provar"
+
 msgid "Relés"
 msgstr "Relés"
 
@@ -5122,6 +5181,9 @@ msgstr "Es combina amb el que hi ha en aquest perfil, com en importar un arxiu. 
 
 msgid "Se comparte sin lo que has marcado (✓ ✗ ⇄). La copia de seguridad, también en Nostr, lo guarda todo."
 msgstr "Es comparteix sense el que has marcat (✓ ✗ ⇄). La còpia de seguretat, també a Nostr, ho desa tot."
+
+msgid "Se descarga desde GitHub (mejor con wifi)."
+msgstr "Es descarrega des de GitHub (millor amb wifi)."
 
 msgid "Se evitan los ejercicios que más cargan esa zona."
 msgstr "S'eviten els exercicis que més carreguen aquesta zona."
@@ -5600,6 +5662,9 @@ msgstr "Només en aquesta sessió. En lloc de {x}."
 msgid "Solo en este dispositivo. La fecha de nacimiento y la altura se usan en el análisis y en el plan con IA."
 msgstr "Només en aquest dispositiu. La data de naixement i l'alçada es fan servir a l'anàlisi i al pla amb IA."
 
+msgid "Solo la primera vez: Android pide el permiso «Instalar apps desconocidas». Se abren sus ajustes, lo activas y vuelves."
+msgstr "Només la primera vegada: Android demana el permís «Instal·lar aplicacions desconegudes». S'obren els seus ajustos, l'actives i tornes."
+
 msgid "Solo las rutinas de todas las semanas; el plan no avanza"
 msgstr "Només les rutines de totes les setmanes; el pla no avança"
 
@@ -5633,6 +5698,9 @@ msgstr "Només surt el que veus aquí. Mai el teu pes, el diari ni el cicle."
 
 msgid "Solo se marca la semana; tú decides qué subir."
 msgstr "Només es marca la setmana; tu decideixes què pujar."
+
+msgid "Solo se pide al pulsar «Actualizar», para que Usus pueda pasar a Android la versión nueva. Android pide siempre que confirmes: Usus nunca se instala sola."
+msgstr "Només es demana en prémer «Actualitza», perquè Usus pugui passar a Android la versió nova. Android sempre demana que confirmis: Usus mai s'instal·la sola."
 
 msgid "Solo se proponen ejercicios que puedas hacer. Pared siempre hay."
 msgstr "Només es proposen exercicis que puguis fer. Paret sempre n'hi ha."
@@ -5698,6 +5766,10 @@ msgstr "Suplements"
 
 msgid "Sus datos van aparte de los de la PWA."
 msgstr "Les seves dades van a part de les de la PWA."
+
+#, python-brace-format
+msgid "Tamaño: {n} MB"
+msgstr "Mida: {n} MB"
 
 msgid "También lleva a"
 msgstr "També porta a"
@@ -6081,6 +6153,9 @@ msgstr "Fes servir el catàleg"
 msgid "Usus {v} disponible"
 msgstr "Usus {v} disponible"
 
+msgid "Usus comprueba la firma: solo se instala si es la misma que la de la app que tienes."
+msgstr "Usus comprova la signatura: només s'instal·la si és la mateixa que la de l'app que tens."
+
 msgid "Usus en Zapstore"
 msgstr "Usus a Zapstore"
 
@@ -6127,6 +6202,9 @@ msgstr "Buida: afegeix o arrossega aquí exercicis."
 
 msgid "Vacío"
 msgstr "Buit"
+
+msgid "Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma."
+msgstr "Val encara que la instal·lessis des de Zapstore o Obtainium: és el mateix APK i la mateixa signatura."
 
 msgid "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia."
 msgstr "Valora si la finestra de dejuni encaixa amb els meus horaris i entrenaments segons el que va passar, i proposa ajustos (moure-la, ampliar-la, diferent els dies d'entrenament). Si el vaig trencar sovint per gana o per no trobar-me bé, proposa una finestra més àmplia."
@@ -6375,6 +6453,9 @@ msgstr "Ja la tens: «{x}»"
 msgid "Ya tienes esta rutina, igual."
 msgstr "Ja tens aquesta rutina, igual."
 
+msgid "Ya tienes esta versión o una más nueva."
+msgstr "Ja tens aquesta versió o una de més nova."
+
 msgid "Ya tienes todas estas rutinas, iguales."
 msgstr "Ja tens totes aquestes rutines, iguals."
 
@@ -6392,6 +6473,9 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
+#~ msgstr "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara». No envia cap dada teva."
 
 #~ msgid "Añade intolerancias y preferencias en tu perfil"
 #~ msgstr "Afegeix intoleràncies i preferències al teu perfil"

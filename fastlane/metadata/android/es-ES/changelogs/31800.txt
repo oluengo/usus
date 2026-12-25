@@ -1,0 +1,2 @@
+• Android app: update inside the app. The notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed with the same certificate as your app, and Android asks you to confirm. It works even if you installed from Zapstore or Obtainium.
+• Permissions: notifications are asked for only when you turn the notice on; “Install unknown apps” only when you tap “Update”. Usus never installs anything by itself. Settings › Privacy explains them.

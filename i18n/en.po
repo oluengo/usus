@@ -521,6 +521,9 @@ msgstr "Opening Amber…"
 msgid "Abrir"
 msgstr "Open"
 
+msgid "Abrir ajustes"
+msgstr "Open settings"
+
 msgid "Abrir en el Diario"
 msgstr "Open in Diary"
 
@@ -585,8 +588,15 @@ msgstr "current"
 msgid "Actualizaciones"
 msgstr "Updates"
 
+msgid "Actualizada. Si no se ha reiniciado sola, vuelve a abrir Usus."
+msgstr "Updated. If it didn't restart by itself, open Usus again."
+
 msgid "Actualizar"
 msgstr "Update"
+
+#, python-brace-format
+msgid "Actualizar a {v}"
+msgstr "Update to {v}"
 
 msgid "Actualizar con Zapstore"
 msgstr "Update with Zapstore"
@@ -880,8 +890,8 @@ msgstr "Add set"
 msgid "Añadir suplemento"
 msgstr "Add supplement"
 
-msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
-msgstr "api.github.com, only with update notices on (once a day) or when you tap “Check now”. It sends none of your data."
+msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo."
+msgstr "api.github.com, only with update notices on (once a day) or when you tap “Check now”; and github.com, when you tap “Update”, to download the APK. It sends none of your data."
 
 msgid "Aplazado a mañana"
 msgstr "Moved to tomorrow"
@@ -900,6 +910,9 @@ msgstr "Android app: Settings → App → Updates, with the installed version, a
 
 msgid "App Android: aviso de versiones nuevas, opcional (de serie, No), en Ajustes › Actualizaciones. Con Sí, Usus mira GitHub una vez al día al abrirla y te avisa con una notificación; «Buscar ahora» funciona siempre. No envía ningún dato tuyo ni descarga nada. Sin Nostr ni avisos de actualización, Usus no se conecta a nada."
 msgstr "Android app: optional new-version notice (off by default) in Settings › Updates. When on, Usus checks GitHub once a day when you open it and tells you with a notification; “Check now” always works. It sends none of your data and downloads nothing. Without Nostr or update notices, Usus connects to nothing."
+
+msgid "App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium."
+msgstr "Android app: update inside the app. The notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed like your app, and Android asks you to confirm (your data stays). It works even if you installed from Zapstore or Obtainium."
 
 msgid "App gratuita que vigila GitHub y te avisa o instala cada versión nueva. Es opcional."
 msgstr "A free app that watches GitHub and notifies you or installs each new version. Optional."
@@ -1500,6 +1513,9 @@ msgstr "Connecting… accept the request in your bunker."
 msgid "Conectar"
 msgstr "Connect"
 
+msgid "Confirmas en Android. Tus datos se conservan."
+msgstr "You confirm in Android. Your data stays."
+
 msgid "Conseguido"
 msgstr "Reached"
 
@@ -1815,6 +1831,10 @@ msgstr "deload {w} wk every {e}"
 
 msgid "Descarga esta semana"
 msgstr "Deload this week"
+
+#, python-brace-format
+msgid "Descargando… {p} %"
+msgstr "Downloading… {p}%"
 
 msgid "Descargar"
 msgstr "Download"
@@ -2172,8 +2192,14 @@ msgstr "On {d} I ate:"
 msgid "El APK pide ahora permiso de Internet, que solo se usa con Nostr."
 msgstr "The APK now asks for Internet permission, used only for Nostr."
 
+msgid "El archivo descargado no coincide con el de la release. No se instala."
+msgstr "The downloaded file doesn't match the release's. It won't be installed."
+
 msgid "El archivo no es un JSON válido"
 msgstr "The file isn't valid JSON"
+
+msgid "El archivo no es Usus. No se instala."
+msgstr "The file isn't Usus. It won't be installed."
 
 msgid "el bunker no responde"
 msgstr "the bunker isn't responding"
@@ -2627,6 +2653,9 @@ msgstr "End of period · {d}"
 msgid "Fin de la regla registrado"
 msgstr "End of period logged"
 
+msgid "Firma comprobada. Confirma la instalación en Android."
+msgstr "Signature checked. Confirm the installation in Android."
+
 msgid "Firma con Amber"
 msgstr "Signs with Amber"
 
@@ -3049,8 +3078,14 @@ msgstr "Install Amber (a Nostr signer) or use a bunker."
 msgid "Instala Obtainium."
 msgstr "Install Obtainium."
 
+msgid "Instalación cancelada."
+msgstr "Installation cancelled."
+
 msgid "Instalar ahora"
 msgstr "Install now"
+
+msgid "Instalar apps desconocidas"
+msgstr "Install unknown apps"
 
 msgid "Instalar en el móvil"
 msgstr "Install on your phone"
@@ -3130,6 +3165,9 @@ msgstr "The backup, on Nostr and as a file, now also carries your settings (equi
 
 msgid "la del plato"
 msgstr "the dish's"
+
+msgid "La firma no coincide. No se instala."
+msgstr "The signature doesn't match. It won't be installed."
 
 msgid "La lista de la compra sigue al menú: al cambiar platos o ingredientes se añade lo nuevo y se quita lo que ya no usa ningún plato. Lo que añades a mano y lo ya comprado no se quita nunca."
 msgstr "The shopping list follows the menu: when you change dishes or ingredients, new items are added and those no dish uses any more are removed. What you add by hand and what you've already bought are never removed."
@@ -3803,6 +3841,9 @@ msgstr "Couldn't save the backup to Nostr: {x}"
 msgid "No se pudo guardar: almacenamiento lleno"
 msgstr "Couldn't save: storage full"
 
+msgid "No se pudo instalar. Prueba más tarde."
+msgstr "Couldn't install. Try again later."
+
 #, python-brace-format
 msgid "No se pudo publicar: {x}"
 msgstr "Couldn't post: {x}"
@@ -3930,6 +3971,9 @@ msgstr "Countdown notification"
 
 msgid "Notificación con la cuenta atrás (APK): mientras entrenas, la sesión y el descanso o la serie por tiempo siguen en una notificación, con Pausa y Saltar, y avisa al acabar aunque salgas de Usus o apagues la pantalla. Android te pedirá permiso para notificaciones; se quita en Ajustes → Avisos."
 msgstr "Countdown notification (APK): while you train, the session and the rest or timed set carry on in a notification, with Pause and Skip, and it alerts you when time is up even if you leave Usus or turn the screen off. Android will ask for notification permission; turn it off in Settings → Alerts."
+
+msgid "Notificaciones"
+msgstr "Notifications"
 
 #, python-brace-format
 msgid "Novedades · versión {v}"
@@ -4124,6 +4168,12 @@ msgstr "FOR THE NEXT MENU:"
 
 msgid "Para elegir ejercicios al crear rutinas y saber cómo avanzar."
 msgstr "To pick exercises when building routines and know how to progress."
+
+msgid "Para instalar, Android necesita que actives «Instalar apps desconocidas» para Usus. Actívalo en los ajustes que se abren y vuelve: seguirá sola."
+msgstr "To install, Android needs you to turn on “Install unknown apps” for Usus. Turn it on in the settings that open and come back: it will carry on by itself."
+
+msgid "Para la cuenta atrás del entreno y, si activas el aviso, para avisar de versiones nuevas. Para el aviso, se piden solo al activarlo."
+msgstr "For the training countdown and, if you turn the notice on, to tell you about new versions. For the notice, they're asked for only when you turn it on."
 
 msgid "Para la IA"
 msgstr "For the AI"
@@ -4338,6 +4388,12 @@ msgstr "Period"
 #, python-brace-format
 msgid "Periodo: del {a} al {b} ({n} semanas, de lunes a domingo)."
 msgstr "Period: {a} to {b} ({n} weeks, Monday to Sunday)."
+
+msgid "Permisos"
+msgstr "Permissions"
+
+msgid "Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad."
+msgstr "Permissions: notifications are asked for only when you turn the notice on; “Install unknown apps” only when you tap “Update”. Usus never installs by itself. Settings › Privacy explains them."
 
 msgid "Pesajes"
 msgstr "Weigh-ins"
@@ -4879,6 +4935,9 @@ msgstr "Restart the plan"
 msgid "Reiniciar el plan: en el menú ⋯ del plan en Hoy o en Biblioteca → Plan, vuelve a la semana 1 desde hoy, sin semana elegida ni pausas. Tus rutinas, sesiones e historial no se tocan. Al terminar un plan, Hoy lo ofrece."
 msgstr "Restart the plan: from the plan's ⋯ menu in Today or in Library → Plan, it goes back to week 1 from today, with no chosen week or pauses. Your routines, sessions and history are not touched. When a plan ends, Today offers it."
 
+msgid "Reintentar"
+msgstr "Try again"
+
 msgid "Relés"
 msgstr "Relays"
 
@@ -5122,6 +5181,9 @@ msgstr "It's merged with what's in this profile, as when importing a file. Setti
 
 msgid "Se comparte sin lo que has marcado (✓ ✗ ⇄). La copia de seguridad, también en Nostr, lo guarda todo."
 msgstr "It's shared without what you've marked (✓ ✗ ⇄). The backup, on Nostr too, keeps everything."
+
+msgid "Se descarga desde GitHub (mejor con wifi)."
+msgstr "It downloads from GitHub (Wi-Fi is better)."
 
 msgid "Se evitan los ejercicios que más cargan esa zona."
 msgstr "Exercises that load that area most are avoided."
@@ -5600,6 +5662,9 @@ msgstr "This session only. Instead of {x}."
 msgid "Solo en este dispositivo. La fecha de nacimiento y la altura se usan en el análisis y en el plan con IA."
 msgstr "Only on this device. Date of birth and height are used in the AI analysis and plan."
 
+msgid "Solo la primera vez: Android pide el permiso «Instalar apps desconocidas». Se abren sus ajustes, lo activas y vuelves."
+msgstr "Only the first time: Android asks for the “Install unknown apps” permission. Its settings open, you turn it on and come back."
+
 msgid "Solo las rutinas de todas las semanas; el plan no avanza"
 msgstr "Only every-week routines; the plan doesn't move on"
 
@@ -5633,6 +5698,9 @@ msgstr "Only what you see here is shared. Never your weight, diary or cycle."
 
 msgid "Solo se marca la semana; tú decides qué subir."
 msgstr "The week is only marked; you decide what to increase."
+
+msgid "Solo se pide al pulsar «Actualizar», para que Usus pueda pasar a Android la versión nueva. Android pide siempre que confirmes: Usus nunca se instala sola."
+msgstr "Only asked for when you tap “Update”, so Usus can hand the new version to Android. Android always asks you to confirm: Usus never installs by itself."
 
 msgid "Solo se proponen ejercicios que puedas hacer. Pared siempre hay."
 msgstr "Only exercises you can do are suggested. There's always a wall."
@@ -5698,6 +5766,10 @@ msgstr "Supplements"
 
 msgid "Sus datos van aparte de los de la PWA."
 msgstr "Its data is kept apart from the PWA's."
+
+#, python-brace-format
+msgid "Tamaño: {n} MB"
+msgstr "Size: {n} MB"
 
 msgid "También lleva a"
 msgstr "Also leads to"
@@ -6081,6 +6153,9 @@ msgstr "Use the catalogue"
 msgid "Usus {v} disponible"
 msgstr "Usus {v} available"
 
+msgid "Usus comprueba la firma: solo se instala si es la misma que la de la app que tienes."
+msgstr "Usus checks the signature: it's installed only if it matches the app you have."
+
 msgid "Usus en Zapstore"
 msgstr "Usus on Zapstore"
 
@@ -6127,6 +6202,9 @@ msgstr "Empty: add or drag exercises here."
 
 msgid "Vacío"
 msgstr "Empty"
+
+msgid "Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma."
+msgstr "It works even if you installed it from Zapstore or Obtainium: same APK, same signature."
 
 msgid "Valora si la ventana de ayuno encaja con mis horarios y entrenos según lo que pasó, y propón ajustes (moverla, ampliarla, distinta los días de entreno). Si lo rompí a menudo por hambre o por encontrarme mal, propón una ventana más amplia."
 msgstr "Assess whether the fasting window fits my schedule and workouts based on what happened, and suggest adjustments (move it, widen it, different on training days). If I often broke it from hunger or feeling unwell, suggest a wider window."
@@ -6375,6 +6453,9 @@ msgstr "You already have it: “{x}”"
 msgid "Ya tienes esta rutina, igual."
 msgstr "You already have this routine, identical."
 
+msgid "Ya tienes esta versión o una más nueva."
+msgstr "You already have this version or a newer one."
+
 msgid "Ya tienes todas estas rutinas, iguales."
 msgstr "You already have all these routines, identical."
 
@@ -6392,6 +6473,9 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#~ msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
+#~ msgstr "api.github.com, only with update notices on (once a day) or when you tap “Check now”. It sends none of your data."
 
 #~ msgid "Añade intolerancias y preferencias en tu perfil"
 #~ msgstr "Add intolerances and preferences in your profile"

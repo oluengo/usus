@@ -29,11 +29,10 @@
 <td width="25%"><img src="screenshots/06-progress.jpg" alt="Progress"></td>
 </tr></table>
 
-## Latest version: 3.17.1
+## Latest version: 3.18.0
 
-- Settings: the Usus block starts folded, with a line saying what's inside; it remembers whether you left it open.
-- Nostr: Usus uses your own relays (your Nostr relay list) and your Blossom servers; Settings › Nostr shows where they come from and can read them again.
-- Also new in 3.17: Settings in blocks, in the same order as the other apps; on Android, an optional new-version notice (off by default) that only asks GitHub and sends none of your data.
+- Android: update inside the app. The new-version notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed with the same certificate as yours, and Android asks you to confirm (your data stays). It works even if you installed from Zapstore or Obtainium.
+- Permissions: notifications are asked for only when you turn the notice on; “Install unknown apps” only when you tap “Update”. Usus never installs anything by itself.
 
 All versions: [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/oluengo/usus/releases)
 
@@ -53,6 +52,7 @@ The web app and the APK keep separate data: move it with a backup (Settings → 
 
 - Everything is stored **only on your device**. No accounts, servers, analytics, ads or trackers.
 - Only what you export or share leaves. Without Nostr or update notices, Usus connects to nothing.
+- Android permissions: notifications (session countdown; for update notices, only when you turn them on) and “Install unknown apps” (only when you tap “Update”; Android always asks you to confirm). Details: [PRIVACY.md](PRIVACY.md).
 - With Nostr, the backup is encrypted so only you can read it, and Usus never sees your private key.
 
 Details: [PRIVACY.md](PRIVACY.md).

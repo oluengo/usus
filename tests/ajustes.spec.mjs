@@ -165,3 +165,86 @@ test("APK beta: compara con la release «usus-beta» y su número de compilació
   await expect(page.locator(".updres a")).toHaveAttribute("href", "https://github.com/oluengo/usus/releases/tag/usus-beta");
   expect(errors).toEqual([]);
 });
+
+/* «Actualizar a X» dentro de la app (como Mimamori): UsusUpdate simulado */
+const UPD = () => { window.__can = true; window.__set = 0; window.__inst = []; window.__res = { ok: true }; window.__lis = {}; window.__open = false;
+  window.Capacitor = { isNativePlatform: () => true, Plugins: {
+    UsusTimer: { show: async () => {}, hide: async () => {}, addListener: () => {}, ask: async () => ({ granted: true }), update: async () => ({ shown: true }) },
+    UsusUpdate: { addListener: (n, f) => { window.__lis[n] = f; }, pending: async () => ({ open: window.__open }), canInstall: async () => ({ ok: window.__can }),
+      settings: async () => { window.__set++; }, install: async o => { window.__inst.push(o); window.__lis.progress?.({ p: 42 }); await new Promise(r => setTimeout(r, 300)); return window.__res; } } } }; };
+const REL = { name: "Usus 3.99.0", tag_name: "v3.99.0", html_url: "https://github.com/oluengo/usus/releases/tag/v3.99.0",
+  assets: [{ name: "usus-3.99.0.apk", size: 3828744, digest: "sha256:" + "ab".repeat(32), browser_download_url: "https://github.com/oluengo/usus/releases/download/v3.99.0/usus-3.99.0.apk" }] };
+async function ghRel(page) { await page.route("https://api.github.com/**", r => r.fulfill({ contentType: "application/json", body: JSON.stringify(REL) })); }
+async function toSheet(page) {
+  await nav(page, "data"); await page.locator('[data-stab="updates"]').click(); await page.locator('[data-act="upd-check"]').click();
+  await page.locator('.updres [data-act="upd-open"]').click();
+  return page.locator(".modal:has(#usT)");
+}
+
+test("Actualizar dentro de la app: antes de empezar, novedades, tamaño y los 4 pasos; firma igual, sigue (USU-015)", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.addInitScript(UPD); await ghRel(page);
+  const errors = await openApp(page, {});
+  const m = await toSheet(page);
+  await expect(m.locator("#usT")).toHaveText("Actualizar a 3.99.0");
+  await expect(m.locator('a[href="https://github.com/oluengo/usus/releases/tag/v3.99.0"]')).toHaveText("Novedades de la 3.99.0 ↗");
+  await expect(m).toContainText("Tamaño: 3,7 MB");
+  await expect(m.locator(".updsteps li")).toHaveText([/descarga desde GitHub \(mejor con wifi\)/, /comprueba la firma/, /Instalar apps desconocidas/, /Confirmas en Android. Tus datos se conservan./]);
+  await expect(m).toContainText("Vale aunque la instalaras desde Zapstore u Obtainium: es el mismo APK y la misma firma.");
+  await expect(m.locator(".row button")).toHaveText(["Ahora no", "Actualizar"]);
+  expect(await noHScroll(page)).toBe(true);
+  await m.locator('[data-act="upd-go"]').click();
+  await expect(m.locator(".updprog")).toBeVisible(); await expect(m.locator("#updPct")).toHaveText("Descargando… 42 %");
+  expect(await page.evaluate(() => window.__inst)).toEqual([{ url: REL.assets[0].browser_download_url, sha256: "ab".repeat(32) }]);
+  await expect(m).toContainText("Firma comprobada. Confirma la instalación en Android.");
+  expect(await page.evaluate(() => window.__set)).toBe(0);                                 // con el permiso ya dado, no abre ajustes
+  expect(errors).toEqual([]);
+});
+
+test("Actualizar: firma distinta, se para; sin conexión, se puede reintentar (USU-015)", async ({ page }) => {
+  await page.addInitScript(UPD); await ghRel(page);
+  const errors = await openApp(page, {});
+  await page.evaluate(() => { window.__res = { ok: false, err: "sign" }; });
+  let m = await toSheet(page);
+  await m.locator('[data-act="upd-go"]').click();
+  await expect(m.locator(".upderr")).toHaveText("La firma no coincide. No se instala.");
+  await expect(m.locator('[data-act="upd-go"]')).toHaveCount(0);                            // no se reintenta
+  await m.locator('.row [data-act="upd-close"]').click(); await expect(m).toHaveCount(0);
+  await page.evaluate(() => { window.__res = { ok: false, err: "net" }; });
+  await page.locator('.updres [data-act="upd-open"]').click(); m = page.locator(".modal:has(#usT)");
+  await m.locator('[data-act="upd-go"]').click();
+  await expect(m.locator(".upderr")).toHaveText("Sin conexión. Prueba más tarde.");
+  await page.evaluate(() => { window.__res = { ok: true }; });
+  await m.locator('[data-act="upd-go"]').click();                                           // Reintentar
+  await expect(m).toContainText("Confirma la instalación en Android.");
+  expect(await page.evaluate(() => window.__inst.length)).toBe(3);
+  expect(errors).toEqual([]);
+});
+
+test("Actualizar: sin permiso, lo explica y abre los ajustes de Android; al volver con él, sigue (USU-015)", async ({ page }) => {
+  await page.addInitScript(UPD); await ghRel(page);
+  const errors = await openApp(page, {});
+  await page.evaluate(() => { window.__can = false; });
+  const m = await toSheet(page);
+  await m.locator('[data-act="upd-go"]').click();
+  await expect(m).toContainText("Android necesita que actives «Instalar apps desconocidas» para Usus");
+  expect(await page.evaluate(() => window.__set)).toBe(1);
+  expect(await page.evaluate(() => window.__inst.length)).toBe(0);
+  await m.locator('[data-act="upd-perm"]').click(); expect(await page.evaluate(() => window.__set)).toBe(2);
+  await page.evaluate(() => { window.__can = true; document.dispatchEvent(new Event("visibilitychange")); });
+  await expect(m).toContainText("Confirma la instalación en Android.");
+  expect(await page.evaluate(() => window.__inst.length)).toBe(1);
+  expect(errors).toEqual([]);
+});
+
+test("Actualizar: al tocar la notificación, Usus abre «Actualizar a X» (USU-015)", async ({ page }) => {
+  await page.addInitScript(UPD); await page.addInitScript(() => { window.__open = true; });
+  const errors = await openApp(page, { data: { "wk.updFound": { v: "3.99.0", url: REL.html_url, apk: REL.assets[0].browser_download_url, size: 3828744, sha: "" } } });
+  await expect(page.locator("#usT")).toHaveText("Actualizar a 3.99.0");
+  await page.locator('.modal [data-act="upd-close"]').first().click();
+  // Y el aviso en Hoy (sin permiso de notificaciones) también lleva a «Actualizar a X»
+  await page.evaluate(() => { const k = Object.keys(localStorage).find(k => k.endsWith("wk.updFound")); const f = JSON.parse(localStorage[k]); f.inApp = true; localStorage[k] = JSON.stringify(f); });
+  await nav(page, "data"); await nav(page, "train");
+  await page.locator('.prow [data-act="upd-open"]').click(); await expect(page.locator("#usT")).toHaveText("Actualizar a 3.99.0");
+  expect(errors).toEqual([]);
+});
