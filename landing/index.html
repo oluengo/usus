@@ -335,7 +335,7 @@ const I = {
 		shotsTitle: "Take a look", shotsLead: "The app is in English, Spanish and Catalan.",
 		shots: [["03-session", "Training"], ["14-countdown", "Countdown"], ["02-routines", "Routines"], ["04-plan", "Plan"], ["05-diary", "Diary"], ["06-progress", "Progress"], ["13-exercise-card", "Exercise card"], ["15-menu", "Weekly menu, marked as you go"], ["11-cycle-today", "Cycle"]],
 		installTitle: "Install", installLead: "Choose how to use it. It's free everywhere.",
-		androidSteps: ["<img class='opt-logo' src='img/zapstore.png' alt=''><b>Zapstore</b>: install Usus from the Nostr app store. Updates arrive there.", "<img class='opt-logo' src='img/obtainium.png' alt=''><b>Obtainium</b>: add <code>github.com/oluengo/usus</code> to get updates from GitHub.", "<svg class='opt-logo dl' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg><b>APK</b>: download it below and open it. Allow installing from that source if Android asks."],
+		androidSteps: ["<img class='opt-logo' src='img/zapstore.png' alt=''><a href='https://zapstore.dev'><b>Zapstore</b></a>: install Usus from the Nostr app store. Updates arrive there.", "<img class='opt-logo' src='img/obtainium.png' alt=''><a href='https://github.com/ImranR98/Obtainium'><b>Obtainium</b></a>: add <code>github.com/oluengo/usus</code> to get updates from GitHub.", "<svg class='opt-logo dl' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11M7 10l5 5 5-5M5 20h14'/></svg><b>APK</b>: download it below and open it. Allow installing from that source if Android asks."],
 		apk: "Download APK",
 		webTitle: "iPhone or computer",
 		webSteps: ["Open Usus in your browser.", "iPhone (Safari): Share → “Add to Home Screen”.", "Chrome or Edge: the install icon in the address bar."],
@@ -373,18 +373,22 @@ const ICONS = {
 };
 const root = document.documentElement;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Projects we use or mention: the first mention in each text links to it (WEB-010).
+const LINKS = {"Amber": "https://github.com/greenart7c3/Amber", "Citrine": "https://github.com/greenart7c3/Citrine", "Tailscale": "https://tailscale.com", "Radio Browser": "https://www.radio-browser.info", "VLC": "https://www.videolan.org/vlc/", "Android Auto": "https://www.android.com/auto/", "NWC": "https://nwc.dev", "WebLN": "https://www.webln.guide", "Habla": "https://habla.news", "Yakihonne": "https://yakihonne.com", "Primal": "https://primal.net", "Damus": "https://damus.io", "Obtainium": "https://github.com/ImranR98/Obtainium", "Zapstore": "https://zapstore.dev", "Wavestr": "https://oluengo.github.io/wavestr/", "Tansu": "https://oluengo.github.io/tansu/", "Mado": "https://oluengo.github.io/mado/", "Mimamori": "https://oluengo.github.io/mimamori/"};
+const LINK_RE = new RegExp("(^|[^\\w/>])(" + Object.keys(LINKS).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")(?![\\w<])", "g");
+const lk = s => { const seen = new Set(); return esc(s).replace(LINK_RE, (m, a, n) => seen.has(n) ? m : (seen.add(n), `${a}<a href="${LINKS[n]}">${n}</a>`)); };
 let L;
 function render(lang) {
 	L = lang; const t = I[lang]; root.lang = lang;
-	document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t[el.dataset.i]; });
+	document.querySelectorAll("[data-i]").forEach(el => { const v = t[el.dataset.i]; if (el.closest("a, button, title, summary, option, h1, h2")) el.textContent = v; else el.innerHTML = lk(v); });
 	document.querySelectorAll("[data-i-aria]").forEach(el => { el.setAttribute("aria-label", t[el.dataset.iAria]); el.title = t[el.dataset.iAria]; });
 	document.querySelectorAll("[data-i-alt]").forEach(el => { el.alt = t[el.dataset.iAlt]; });
-	document.querySelectorAll("[data-list]").forEach(el => { el.innerHTML = t[el.dataset.list].map(x => "<li>" + (el.dataset.list.endsWith("Steps") ? x : esc(x)) + "</li>").join(""); });
+	document.querySelectorAll("[data-list]").forEach(el => { el.innerHTML = t[el.dataset.list].map(x => "<li>" + (el.dataset.list.endsWith("Steps") ? x : lk(x)) + "</li>").join(""); });
 	document.getElementById("features-list").innerHTML = t.features.map(([ic, h, p, opt]) =>
-		`<div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[ic]}</svg></div><h3>${esc(h)}${opt ? `<span class="opt">${lang === "en" ? "optional" : "opcional"}</span>` : ""}</h3><p>${esc(p)}</p></div>`).join("");
+		`<div class="feature"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[ic]}</svg></div><h3>${esc(h)}${opt ? `<span class="opt">${lang === "en" ? "optional" : "opcional"}</span>` : ""}</h3><p>${lk(p)}</p></div>`).join("");
 	document.getElementById("gallery").innerHTML = t.shots.map(([f, c]) =>
 		`<figure><img src="app/screenshots/${f}.webp" width="540" height="1170" loading="lazy" alt="${esc(c)}"><figcaption>${esc(c)}</figcaption></figure>`).join("");
-	document.getElementById("faq-list").innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("");
+	document.getElementById("faq-list").innerHTML = t.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${lk(a)}</p></details>`).join("");
 	document.getElementById("changelog").href = "https://github.com/oluengo/usus/blob/main/CHANGELOG.md#english";
 }
 try { const th = localStorage.getItem("theme"); if (th) root.dataset.theme = th; } catch (e) {}
