@@ -20,7 +20,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
-const item = (t, d, act, label, primary) => `<div class="data-item"><div style="flex:1"><div class="t">${t}</div><div class="d">${d}</div></div><button class="btn small${primary ? " primary" : ""}" data-act="${act}">${label}</button></div>`;
+const item = (t, d, act, label, primary) => `<div class="data-item"><div style="flex:1"><div class="t">${t}</div><div class="d">${d}</div></div><button class="btn small${primary ? " primary" : ""}" data-act="${esc(act)}">${label}</button></div>`;
 function viewData() {
   const lastBk = LS.get("wk.lastBackup", 0), sel = SET_GROUPS.some(g => g[0] === state.setTab) ? state.setTab : null, cur = sel || "entreno";
   const P = {
@@ -55,7 +55,7 @@ function viewData() {
     </div>
     <h2>${T("Mi material")}</h2>
     <div class="panel"><p class="muted" style="font-size:.85rem;margin:0">${T("Marca lo que tienes. En el catálogo, lo demás se ve en naranja y se puede ocultar. Sin nada marcado, no se filtra.")}</p>
-      <div class="matsel">${MAT_SEL().map(([k, [n]]) => `<label><input type="checkbox" data-myeq="${k}" ${myEquip()?.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div></div>` : ""}
+      <div class="matsel">${MAT_SEL().map(([k, [n]]) => `<label><input type="checkbox" data-myeq="${esc(k)}" ${myEquip()?.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div></div>` : ""}
     <h2>${T("Catálogo de ejercicios")}</h2>
     <div class="lgroup">
       ${srowS("catChk", T("Usar el catálogo"), catOn(), catOn() ? (CAT ? T("{n} ejercicios con ficha y progresión", { n: CAT.exercises.length }) : T("Cargando…")) : T("Desactivado: solo tus ejercicios"))}
@@ -80,11 +80,11 @@ function viewData() {
     <h2>${T("Idioma")}</h2>
     <div class="lgroup"><div class="srow"><label class="t" for="langSel">${T("Idioma de la app")}</label><select id="langSel"><option value="auto" ${LS.get("wk.lang", null) ? "" : "selected"}>${T("Del dispositivo")}</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${LS.get("wk.lang", null) === k ? "selected" : ""}>${v.name}</option>`).join("")}</select></div></div>
     <h2>${T("Tema")}</h2>
-    <div class="seg" role="group" aria-label="${T("Tema")}">${THEMES.map(([k, n, d]) => `<button data-theme-set="${k}" class="${curTheme() === k ? "on" : ""}" aria-pressed="${curTheme() === k}">${T(n)}<small>${T(d)}</small></button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="${T("Tema")}">${THEMES.map(([k, n, d]) => `<button data-theme-set="${esc(k)}" class="${curTheme() === k ? "on" : ""}" aria-pressed="${curTheme() === k}">${T(n)}<small>${T(d)}</small></button>`).join("")}</div>
 `,
     avisos: `
     <p class="muted" style="margin:0 0 12px">${T("Avisos durante el entreno")}</p>
-    <div class="panel"><div class="seg" role="group" aria-label="${T("Avisos durante el entreno")}">${FX.map(([k, n]) => `<button data-fx="${k}" class="${fxMode() === k ? "on" : ""}" aria-pressed="${fxMode() === k}">${T(n)}</button>`).join("")}</div>
+    <div class="panel"><div class="seg" role="group" aria-label="${T("Avisos durante el entreno")}">${FX.map(([k, n]) => `<button data-fx="${esc(k)}" class="${fxMode() === k ? "on" : ""}" aria-pressed="${fxMode() === k}">${T(n)}</button>`).join("")}</div>
       <p class="muted" style="font-size:.85rem;margin:10px 0 0">${fxMode() === "off" ? T("Sin pitidos ni vibración: solo la cuenta atrás y el destello en pantalla.") : fxMode() === "vib" ? T("Útil con auriculares o si entrenas con gente al lado. Si no vibra, revisa No molestar y la vibración del sistema.") : T("El pitido usa el volumen multimedia. Si no vibra, revisa No molestar y la vibración del sistema.")}</p>
       ${fxMode() === "off" ? "" : `<button class="btn small" style="margin-top:10px" data-act="testfx">${T("Probar")}</button>`}</div>
     ${isNative() ? `<div class="panel" style="margin-top:12px"><label class="shopt" style="border:0;padding:0"><span>${T("Notificación con la cuenta atrás")}<small class="muted" style="display:block;font-size:.8rem;font-weight:400">${T("Mientras entrenas, la sesión y la cuenta atrás siguen en una notificación, con Pausa y Saltar, y avisa al acabar aunque salgas de Usus o apagues la pantalla.")}</small></span><input type="checkbox" role="switch" id="tmrNotif" ${LS.get("wk.tmrNotif", true) !== false ? "checked" : ""}></label></div>` : ""}
@@ -126,7 +126,7 @@ function viewData() {
   };
   const G = SET_GROUPS.find(g => g[0] === cur);
   return `<div class="ssplit${sel ? " hasdet" : ""}"><div class="slist"><div class="phead"><h1>${T("Ajustes")}</h1></div>
-    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${i ? "" : setFoldBtn(b)}${!i && !setFoldOpen() ? "" : b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
+    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${i ? "" : setFoldBtn(b)}${!i && !setFoldOpen() ? "" : b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${esc(k)}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
     <p class="sub" style="margin:12px 4px 0">${TN(state.routines.length, "{n} rutina", "{n} rutinas")} · ${TN(state.sessions.length, "{n} sesión", "{n} sesiones")}</p></div>
     <section class="sdet" aria-labelledby="sdT"><button class="back" data-back="set">‹ ${T("Ajustes")}</button><h2 class="sdh" id="sdT">${T(G[1])}</h2>${P[cur]}</section></div>`;
 }

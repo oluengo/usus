@@ -1348,7 +1348,7 @@ function plansBlock() {
   return `<details class="panel" style="margin-top:12px"${state.plansOpen ? " open" : ""} data-plans><summary style="cursor:pointer;font-weight:600">${T("Mis planes")} · ${(a ? 1 : 0) + l.length}</summary>
     ${a ? `<div class="plr"><div style="flex:1;min-width:0"><b>${esc(planName(a))}</b> <span class="tagb">${T("Activo")}</span><div class="muted" style="font-size:.8rem">${planSpan(a)}</div></div></div>` : ""}
     ${l.map(p => `<div class="plr"><div style="flex:1;min-width:0"><b>${esc(planName(p))}</b><div class="muted" style="font-size:.8rem">${planSpan(p)}</div></div>
-      <button class="btn small" data-pact="${p.id}">${T("Activar")}</button><button class="x" data-pdel="${p.id}" aria-label="${T("Eliminar")} ${esc(planName(p))}">×</button></div>`).join("")}
+      <button class="btn small" data-pact="${esc(p.id)}">${T("Activar")}</button><button class="x" data-pdel="${esc(p.id)}" aria-label="${T("Eliminar")} ${esc(planName(p))}">×</button></div>`).join("")}
     <div class="row" style="margin-top:10px;flex-wrap:wrap">${a ? `<button class="btn small" data-act="plan-dup">${T("Duplicar el activo")}</button>` : ""}<button class="btn small" data-act="plan-new">${T("Nuevo plan")}</button><button class="btn small" data-act="gp-open">${T("Plan guiado")}</button><button class="btn small aibtn" data-act="aip-open">✦ ${T("Crear plan con IA")}</button></div>
     <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("Solo el plan activo cuenta en Hoy. Al cambiar de plan, tus rutinas, sesiones e historial no se tocan.")}</p></details>`;
 }
@@ -1504,13 +1504,13 @@ function pendingBlock(w) {
   const sun = !pw.order && new Date().getDay() === 0;
   return `<div class="pend"><b>${pw.order ? T("Esta semana del plan") : T("Pendientes esta semana")}</b> <span class="muted">(${pw.total - pw.pend.length}/${pw.total})</span>
     ${sun ? `<p class="muted" style="font-size:.8rem;margin:2px 0 0">${T("Hoy es el último día: lo que falte contará como saltado.")}</p>` : ""}
-    ${pw.pend.map(r => `<div class="sugr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}</span><button class="btn small" data-start="${r.id}">${T("Empezar")}</button></div>`).join("")}</div>`;
+    ${pw.pend.map(r => `<div class="sugr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}</span><button class="btn small" data-start="${esc(r.id)}">${T("Empezar")}</button></div>`).join("")}</div>`;
 }
 /* Tarjeta "Toca hoy": con plan, según la semana; sin plan, rutinas con hoy en sus días */
 function todayCard() {
   const today = new Date().getDay(), todayK = dayKey(Date.now()), pn = planNow();
   const row = r => { const done = state.sessions.some(s => dayKey(s.start) === todayK && s.routine === r.name);
-    return `<div class="sugr pri">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}${done ? ` <span style="color:var(--ok)">✓</span>` : ""}<small>${TN(r.exercises.length, "{n} ejercicio", "{n} ejercicios")} · ≈ ${routineMins(normRoutine(JSON.parse(JSON.stringify(r))))} min</small></span><button class="btn ${done ? "" : "primary"} small" data-start="${r.id}">${done ? T("Repetir") : T("Empezar")}</button></div>`; };
+    return `<div class="sugr pri">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}${done ? ` <span style="color:var(--ok)">✓</span>` : ""}<small>${TN(r.exercises.length, "{n} ejercicio", "{n} ejercicios")} · ≈ ${routineMins(normRoutine(JSON.parse(JSON.stringify(r))))} min</small></span><button class="btn ${done ? "" : "primary"} small" data-start="${esc(r.id)}">${done ? T("Repetir") : T("Empezar")}</button></div>`; };
   const list = rs => rs.length ? rs.map(row).join("") : `<p class="muted" style="margin:6px 0 0">${T("Hoy no hay ninguna rutina prevista.")}</p>`;
   if (pn?.status === "on") {
     const w = pn.w, next = pn.ws.slice(pn.i + 1).find(x => weekLabel(x) !== weekLabel(w));
@@ -1521,8 +1521,8 @@ function todayCard() {
       ${w.pause ? `<p class="muted" style="margin:6px 0 0">${T("Plan en pausa: solo rutinas de todas las semanas (p. ej. Diaria). Sigue el {d}.", { d: new Date((pn.ws.slice(pn.i).find(x => !x.pause) || { t: addDays(w.t, 7) }).t).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }) })}</p>`
         : w.deload ? `<p class="muted" style="margin:6px 0 0">${T("Semana de descarga: solo rutinas sin variante (p. ej. Diaria).")}</p>` : ""}
       <div class="muted" style="font-size:.85rem;margin-top:10px">${T("Toca hoy:")}</div>${L}
-      ${tp.pend.length ? `<div class="muted" style="font-size:.85rem;margin-top:12px">${T("Pendientes de la semana:")}</div>${tp.pend.map(r => `<div class="sugr pendr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}<small>${WEEK_ORDER.filter(d => (r.days || []).includes(d)).map(d => DIAS[d]).join(", ")}</small></span><button class="btn small" data-start="${r.id}">${T("Empezar")}</button></div>`).join("")}` : ""}
-      ${w.seq && !w.deload ? `<button class="weekline" data-pweek="${pn.i}"><span>${T("Esta semana del plan")}</span><span class="wdots" aria-hidden="true">${w.seq.map(r => `<i class="${w.done.has(r.name) ? "on" : ""}"></i>`).join("")}</span><b>${w.done.size}/${w.seq.length}</b><span aria-hidden="true">›</span></button>` : ""}
+      ${tp.pend.length ? `<div class="muted" style="font-size:.85rem;margin-top:12px">${T("Pendientes de la semana:")}</div>${tp.pend.map(r => `<div class="sugr pendr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}<small>${WEEK_ORDER.filter(d => (r.days || []).includes(d)).map(d => DIAS[d]).join(", ")}</small></span><button class="btn small" data-start="${esc(r.id)}">${T("Empezar")}</button></div>`).join("")}` : ""}
+      ${w.seq && !w.deload ? `<button class="weekline" data-pweek="${esc(pn.i)}"><span>${T("Esta semana del plan")}</span><span class="wdots" aria-hidden="true">${w.seq.map(r => `<i class="${w.done.has(r.name) ? "on" : ""}"></i>`).join("")}</span><b>${w.done.size}/${w.seq.length}</b><span aria-hidden="true">›</span></button>` : ""}
       ${next ? `<p class="muted" style="font-size:.8rem;margin:10px 0 0">${next.t ? T("Siguiente: {x} desde el {d}", { x: weekLabel(next), d: new Date(next.t).toLocaleDateString(LOC(), { day: "numeric", month: "short" }) }) : T("Después: {x}", { x: weekLabel(next) })}</p>` : ""}
     </div>`;
   }
@@ -1573,7 +1573,7 @@ function planMenuModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pmT"><div class="mbox">
     ${mHead("pmT", esc(planName(PL.get())), "plm-close")}
     <div class="lgroup" style="margin-top:10px">
-      ${it(`data-pweek="${pn.i}"`, T("Ver esta semana"), T("Rutinas hechas y pendientes"))}
+      ${it(`data-pweek="${esc(pn.i)}"`, T("Ver esta semana"), T("Rutinas hechas y pendientes"))}
       ${it('data-act="plan-open"', T("Ver el plan"), T("Todas las semanas"))}
       ${pn.w.deload ? "" : it('data-act="pl-deload"', T("Descarga esta semana"), T("Solo las rutinas de todas las semanas; el plan no avanza"))}
       ${it('data-act="pl-pausego"', T("Pausar el plan"), T("Vacaciones, lesión, un viaje…"))}
@@ -1589,7 +1589,7 @@ function planPauseBlock(p) {
     <div class="row" style="gap:8px;flex-wrap:wrap"><select id="pzW" aria-label="${T("Semanas de pausa")}">${[1, 2, 3, 4].map(n => `<option value="${n}">${TN(n, "{n} semana", "{n} semanas")}</option>`).join("")}</select>
       <select id="pzF" aria-label="${T("Desde")}"><option value="0">${T("desde esta semana")}</option><option value="1">${T("desde la próxima")}</option></select>
       <button class="btn small" data-act="pl-pause">${T("Pausar")}</button></div>
-    ${ps.length ? `<div style="margin-top:10px">${ps.map((x, i) => `<div class="plr"><div style="flex:1">${x.kind === "pause" ? T("Pausa") : T("Descarga")} · ${TN(x.weeks, "{n} semana", "{n} semanas")} · ${T("desde el {d}", { d: fmt(x.from) })}</div><button class="x" data-pzdel="${i}" aria-label="${T("Quitar")}">×</button></div>`).join("")}</div>` : ""}</details>`;
+    ${ps.length ? `<div style="margin-top:10px">${ps.map((x, i) => `<div class="plr"><div style="flex:1">${x.kind === "pause" ? T("Pausa") : T("Descarga")} · ${TN(x.weeks, "{n} semana", "{n} semanas")} · ${T("desde el {d}", { d: fmt(x.from) })}</div><button class="x" data-pzdel="${esc(i)}" aria-label="${T("Quitar")}">×</button></div>`).join("")}</div>` : ""}</details>`;
 }
 /* Bloque del plan en Hoy: calendario, rutinas por variante y Editar */
 function planSection() {
@@ -1606,7 +1606,7 @@ function planSection() {
     ${ws.length ? `<p class="sub">${p.order ? `${T("Desde el {d}", { d: fmt(keyTime(p.start)) })} · ${T("en orden")}` : `${fmt(ws[0].t)} → ${fmt(addDays(ws[ws.length - 1].t, 6))}`}${p.review ? ` · ${T("revisión desde el {d}", { d: fmt(keyTime(p.review)) })}` : ""}</p>
     <div class="legend" style="margin-top:6px">${vs.map(v => `<span>${vChip(v)}</span>`).join("")}<span><span class="vchip vd">${T("Descarga")}</span></span><span>${T("↑ = subir reps · barra = días de fuerza hechos")}</span></div>
     <div class="pgrid">${(p.order && pn ? pn.ws : ws).map((w, i) => { const ord = !!p.order, pd = ord ? (w.seq?.length || 0) : plannedDays(w), dd = ord ? (w.done?.size || 0) : doneDays(w), cur = pn?.status === "on" && pn.i === i, past = ord ? (pn?.status === "done" || i < (pn?.i ?? -1)) : addDays(w.t, 7) <= now;
-      return `<button class="pwk${past ? " past" : ""}${cur ? " now" : ""}${w.deload ? " dl" : ""}${w.pause ? " pz" : ""}" style="${w.deload ? "" : `background:${varColor(w.variant, p)}`}" data-pweek="${i}" aria-label="${T("Semana {n} de {m}", { n: w.n, m: ws.length })} · ${weekLabel(w)}">
+      return `<button class="pwk${past ? " past" : ""}${cur ? " now" : ""}${w.deload ? " dl" : ""}${w.pause ? " pz" : ""}" style="${w.deload ? "" : `background:${varColor(w.variant, p)}`}" data-pweek="${esc(i)}" aria-label="${T("Semana {n} de {m}", { n: w.n, m: ws.length })} · ${weekLabel(w)}">
         <b>${T("S{n}", { n: w.n })} · ${w.pause ? T("Pausa") : w.deload ? T("Desc.") : esc(w.variant)}</b><span>${w.t ? fmt(w.t) : "&nbsp;"}</span>${w.up ? `<i class="up">↑</i>` : ""}
         ${pd ? `<span class="pbar2"><i style="width:${Math.min(100, dd / pd * 100)}%"></i></span>` : ""}</button>`; }).join("")}</div>
     <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Toca una semana para ver sus rutinas.")}</p>${planPauseBlock(p)}`
@@ -1644,9 +1644,9 @@ function viewPlanEdit() {
       <h2 style="margin:18px 0 4px;font-size:1rem">${T("Fases (se repiten en orden)")}</h2>
       ${d.phases.map((x, i) => `<div class="phr">
         <span class="muted" style="font-size:.8rem">${i + 1}</span>
-        <label class="fld"><span>${T("Variante")}</span><input type="text" value="${esc(x.variant)}" data-pv="${i}" maxlength="6" placeholder="A" style="text-transform:uppercase"></label>
-        <label class="fld"><span>${T("Semanas")}</span><input type="number" min="1" max="12" value="${esc(x.weeks)}" data-pw="${i}" inputmode="numeric"></label>
-        <span class="phbtn"><button class="mv" data-pmv="${i}:-1" aria-label="${T("Subir")}" ${i === 0 ? "disabled" : ""}>↑</button><button class="mv" data-pmv="${i}:1" aria-label="${T("Bajar")}" ${i === d.phases.length - 1 ? "disabled" : ""}>↓</button><button class="x" data-prm="${i}" aria-label="${T("Quitar fase")}">×</button></span>
+        <label class="fld"><span>${T("Variante")}</span><input type="text" value="${esc(x.variant)}" data-pv="${esc(i)}" maxlength="6" placeholder="A" style="text-transform:uppercase"></label>
+        <label class="fld"><span>${T("Semanas")}</span><input type="number" min="1" max="12" value="${esc(x.weeks)}" data-pw="${esc(i)}" inputmode="numeric"></label>
+        <span class="phbtn"><button class="mv" data-pmv="${i}:-1" aria-label="${T("Subir")}" ${i === 0 ? "disabled" : ""}>↑</button><button class="mv" data-pmv="${i}:1" aria-label="${T("Bajar")}" ${i === d.phases.length - 1 ? "disabled" : ""}>↓</button><button class="x" data-prm="${esc(i)}" aria-label="${T("Quitar fase")}">×</button></span>
       </div>`).join("")}
       <button class="btn small" style="margin-top:10px" data-act="plan-addph">${T("Añadir fase")}</button>
       ${planRoutinesEd(d)}
@@ -1675,13 +1675,13 @@ function planRmap(d) {
 function planRoutinesEd(d) {
   const rm = planRmap(d), R = state.routines, vs = [...new Set(d.phases.map(x => normVar(x.variant)).filter(Boolean))];
   if (!R.length) return `<h2 style="margin:18px 0 4px;font-size:1rem">${T("Rutinas y días")}</h2><p class="muted" style="font-size:.85rem;margin:0">${T("Aún no tienes rutinas. Créalas en Biblioteca → Rutinas y vuelve aquí.")}</p>`;
-  const days = r => `<div class="pdays" role="group" aria-label="${T("Días de {x}", { x: esc(r.name) })}">${WEEK_ORDER.map(x => { const on = rm[r.id].days.includes(x); return `<button data-prd="${r.id}:${x}" class="${on ? "on" : ""}" aria-pressed="${on}" aria-label="${DIAS[x]}">${dayShort(x)}</button>`; }).join("")}</div>`;
+  const days = r => `<div class="pdays" role="group" aria-label="${T("Días de {x}", { x: esc(r.name) })}">${WEEK_ORDER.map(x => { const on = rm[r.id].days.includes(x); return `<button data-prd="${esc(r.id)}:${x}" class="${on ? "on" : ""}" aria-pressed="${on}" aria-label="${DIAS[x]}">${dayShort(x)}</button>`; }).join("")}</div>`;
   return `<h2 style="margin:18px 0 4px;font-size:1rem">${T("Rutinas y días")}</h2>
     <p class="muted" style="font-size:.8rem;margin:0 0 8px">${T("Qué rutinas entran en cada variante y qué días tocan. «Todas las semanas» se sugiere siempre, también en descarga (como la Diaria).")}</p>
     ${[...vs, ""].map(v => { const l = R.filter(r => rm[r.id].on && rm[r.id].variant === v), others = R.filter(r => !l.includes(r));
       return `<div class="pvar"><div class="pvh">${v ? `${vChip(v)} ${T("Variante {v}", { v: esc(v) })}` : T("Todas las semanas")}</div>
-        ${l.map(r => `<div class="prr"><span class="n">${esc(r.name)}</span><button class="x" data-prx="${r.id}" aria-label="${T("Quitar {x}", { x: esc(r.name) })}">×</button>${days(r)}${rm[r.id].days.length ? "" : `<small class="dupw">${T("Elige al menos un día")}</small>`}</div>`).join("")}
-        ${others.length ? `<select data-padd="${esc(v)}" aria-label="${v ? T("Añadir rutina a la variante {v}", { v: esc(v) }) : T("Añadir rutina para todas las semanas")}"><option value="">+ ${T("Añadir rutina")}</option>${others.map(r => `<option value="${r.id}">${esc(r.name)}${rm[r.id].on && rm[r.id].variant ? ` (${esc(rm[r.id].variant)})` : ""}</option>`).join("")}</select>` : ""}</div>`; }).join("")}`;
+        ${l.map(r => `<div class="prr"><span class="n">${esc(r.name)}</span><button class="x" data-prx="${esc(r.id)}" aria-label="${T("Quitar {x}", { x: esc(r.name) })}">×</button>${days(r)}${rm[r.id].days.length ? "" : `<small class="dupw">${T("Elige al menos un día")}</small>`}</div>`).join("")}
+        ${others.length ? `<select data-padd="${esc(v)}" aria-label="${v ? T("Añadir rutina a la variante {v}", { v: esc(v) }) : T("Añadir rutina para todas las semanas")}"><option value="">+ ${T("Añadir rutina")}</option>${others.map(r => `<option value="${esc(r.id)}">${esc(r.name)}${rm[r.id].on && rm[r.id].variant ? ` (${esc(rm[r.id].variant)})` : ""}</option>`).join("")}</select>` : ""}</div>`; }).join("")}`;
 }
 function planRmapSave(d) {
   const rm = d.rmap; delete d.rmap; if (!rm) return;
@@ -1700,7 +1700,7 @@ function readPlan() {
   if (v("pOrderAt")) d.orderAt = +v("pOrderAt").value;
   if (v("pUp")) d.up = v("pUp").checked; if (v("pUpRule")) d.upRule = v("pUpRule").value;
   d.deload = { weeks: Math.max(0, Math.round(+v("pDlW")?.value || 0)), every: Math.max(0, Math.round(+v("pDlE")?.value || 0)) };
-  d.phases.forEach((x, i) => { const a = document.querySelector(`[data-pv="${i}"]`), b = document.querySelector(`[data-pw="${i}"]`); if (a) x.variant = normVar(a.value); if (b) x.weeks = Math.max(1, Math.min(12, Math.round(+b.value || 1))); });
+  d.phases.forEach((x, i) => { const a = document.querySelector(`[data-pv="${esc(i)}"]`), b = document.querySelector(`[data-pw="${esc(i)}"]`); if (a) x.variant = normVar(a.value); if (b) x.weeks = Math.max(1, Math.min(12, Math.round(+b.value || 1))); });
 }
 function weekStart(ts) { const d = new Date(ts); d.setHours(0,0,0,0); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return d.getTime(); }
 
@@ -1763,7 +1763,7 @@ const canDo = x => (x.equip || []).every(haveMat);
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const xMatches = (x, q) => !q || [x.name.es, x.name.en, x.name.ca, ...(x.alias || [])].some(n => n && norm(n).includes(q));
 /* Fila del selector con su ficha al lado (no se puede anidar un botón dentro de otro) */
-const xRowI = (x, attr) => `<div class="xrw">${xRow(x, attr)}<button class="xri" data-xinfo="${x.id}" aria-label="${T("Ver la ficha de {x}", { x: esc(xName(x)) })}">${II}</button></div>`;
+const xRowI = (x, attr) => `<div class="xrw">${xRow(x, attr)}<button class="xri" data-xinfo="${esc(x.id)}" aria-label="${T("Ver la ficha de {x}", { x: esc(xName(x)) })}">${II}</button></div>`;
 const xRow = (x, attr, chev) => `<button class="xrow" ${attr}><span class="t"><b>${esc(xName(x))}</b>${xMeta(x)}</span>${matsOf(x.equip)}${chev ? `<span class="chev" aria-hidden="true">›</span>` : ""}</button>`;
 /* Propuesta del catálogo para un nombre propio. strict: solo si coincide un nombre o alias (sin tildes ni mayúsculas) */
 const STOP = new Set(["en", "de", "con", "a", "la", "el", "al", "del", "las", "los", "the", "on", "with", "of"]);
@@ -1792,12 +1792,12 @@ function catListHTML() {
   const l = CAT.exercises.filter(x => (!pat || x.pattern === pat) && (!only || canDo(x)) && xMatches(x, q));
   return PATS.map(([p, n]) => {
     const g = l.filter(x => x.pattern === p).sort((a, b) => a.family.localeCompare(b.family) || a.level - b.level);
-    return g.length ? `<div class="xgrp">${T(n)} · ${g.length}</div><div class="xlist">${g.map(x => xRow(x, `data-xinfo="${x.id}"`, true)).join("")}</div>` : "";
+    return g.length ? `<div class="xgrp">${T(n)} · ${g.length}</div><div class="xlist">${g.map(x => xRow(x, `data-xinfo="${esc(x.id)}"`, true)).join("")}</div>` : "";
   }).join("") || `<div class="empty" style="margin-top:14px">${T("Sin resultados.")}</div>`;
 }
 function viewCatalog() {
   return `<input type="search" id="catQ" class="xsearch" placeholder="${T("Buscar (también en inglés o por alias)")}" value="${esc(state.catQ || "")}" aria-label="${T("Buscar ejercicio")}">
-    <div class="chips xchips" role="group" aria-label="${T("Tipo de movimiento")}"><button data-catpat="" class="${state.catPat ? "" : "on"}">${T("Todos")}</button>${PATS.map(([p, n]) => `<button data-catpat="${p}" class="${state.catPat === p ? "on" : ""}">${T(n)}</button>`).join("")}</div>
+    <div class="chips xchips" role="group" aria-label="${T("Tipo de movimiento")}"><button data-catpat="" class="${state.catPat ? "" : "on"}">${T("Todos")}</button>${PATS.map(([p, n]) => `<button data-catpat="${esc(p)}" class="${state.catPat === p ? "on" : ""}">${T(n)}</button>`).join("")}</div>
     ${myEquip() ? `<label class="xtog"><span>${T("Solo con mi material")}</span><input type="checkbox" role="switch" id="catOnly" ${state.catOnly ? "checked" : ""}></label>` : ""}
     <div id="catList">${catListHTML()}</div>
     <p class="muted" style="font-size:.78rem;margin:14px 2px 0">${T("Barras = nivel dentro de su progresión (1 fácil, 5 difícil). Iconos = material; en naranja, lo que no tienes marcado en Ajustes → Entreno.")}</p>`;
@@ -1811,12 +1811,12 @@ function exInfoModal() {
   const base = CAT.variants?.[x.id], main = CHAIN[x.id]?.[0] || (base && CHAIN[base]?.[0]), cur = CHAIN[x.id] ? x.id : base;
   const sib = base ? [base, ...(VARS[base] || []).filter(v => v !== x.id)] : (VARS[x.id] || []);
   const more = (CHAIN[x.id] || []).slice(1).map(o => o.c[o.i + 1]).filter(Boolean);
-  const link = id => `<button data-xinfo="${id}">${esc(xName(CATBY[id]))}</button>`;
+  const link = id => `<button data-xinfo="${esc(id)}">${esc(xName(CATBY[id]))}</button>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="xiT"><div class="mbox dsh full">${mHead("xiT", esc(xName(x)), "xi-close")}
     <p class="muted" style="margin:2px 0 0;font-size:.85rem">${esc(LANG === "en" ? x.name.es : x.name.en)}</p>
     <div class="xmeta" style="margin-top:8px;font-size:.8rem"><span class="otag">${T(pat?.[1] || "")}</span>${LV(x.level)}<span>${x.type === "time" ? T("por tiempo") : T("repeticiones")}</span>${x.sides ? `<span class="otag">${T("por lado")}</span>` : ""}${x.impact ? `<span class="otag">${T("impacto")}</span>` : ""}</div>
     ${main || sib.length ? `<div class="xcard"><h4>${T("Progresión")}</h4>
-      ${main ? `<div class="xchain">${main.c.map(id => `<button class="${id === cur ? "cur" : ""}" data-xinfo="${id}"><i></i><span>${esc(xName(CATBY[id]))}</span>${LV(CATBY[id].level)}</button>`).join("")}</div>` : ""}
+      ${main ? `<div class="xchain">${main.c.map(id => `<button class="${id === cur ? "cur" : ""}" data-xinfo="${esc(id)}"><i></i><span>${esc(xName(CATBY[id]))}</span>${LV(CATBY[id].level)}</button>`).join("")}</div>` : ""}
       ${base ? `<p class="muted" style="font-size:.85rem;margin-top:6px">${T("Variante de {x}: se puede alternar con él.", { x: esc(xName(CATBY[base])) })}</p>` : ""}
       ${sib.length ? `<p class="muted" style="font-size:.85rem;margin-top:8px">${base ? T("Otras opciones del mismo nivel") : T("Variantes del mismo nivel")}</p><div class="xlinks">${sib.map(link).join("")}</div>` : ""}
       ${more.length ? `<p class="muted" style="font-size:.85rem;margin-top:8px">${T("También lleva a")}</p><div class="xlinks">${more.map(link).join("")}</div>` : ""}</div>` : ""}
@@ -1828,7 +1828,7 @@ function exInfoModal() {
     ${inf.errors?.length ? `<div class="xcard"><h4>${T("Errores típicos")}</h4><ul>${inf.errors.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
     ${inf.alt?.length ? `<div class="xcard"><h4>${T("Alternativas")}</h4><ul>${inf.alt.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
     ${state.exInfoFrom === "ed" ? "" : state.exInfoAdd
-      ? `<div class="xcard"><h4>${T("Añadir a una rutina")}</h4>${state.routines.length ? `<div class="xlinks">${state.routines.map(r => `<button data-xaddr="${r.id}">${esc(r.name)}</button>`).join("")}</div>` : `<p class="muted">${T("Aún no tienes rutinas.")}</p>`}</div>`
+      ? `<div class="xcard"><h4>${T("Añadir a una rutina")}</h4>${state.routines.length ? `<div class="xlinks">${state.routines.map(r => `<button data-xaddr="${esc(r.id)}">${esc(r.name)}</button>`).join("")}</div>` : `<p class="muted">${T("Aún no tienes rutinas.")}</p>`}</div>`
       : `<button class="btn primary" style="width:100%;margin-top:12px" data-act="xi-add">${T("Añadir a una rutina")}</button>`}
   </div></div>`;
 }
@@ -1836,13 +1836,13 @@ function exInfoModal() {
 /* Selector: añadir del catálogo (editor de rutina, sesión) o elegir otro al vincular. state.xpick = {mode: "ed"|"sess"|"link", q, k} */
 function xpListHTML() {
   const p = state.xpick, q = norm(p.q || "");
-  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRowI(x, `data-xpadd="${x.id}"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
+  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRowI(x, `data-xpadd="${esc(x.id)}"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
   const sx = p.mode === "swap" && CATBY[state.active?.exercises[p.ei]?.from?.xid || state.active?.exercises[p.ei]?.xid];
   const all = (sx ? [PATS.find(z => z[0] === sx.pattern), ...PATS.filter(z => z[0] !== sx.pattern)] : PATS).map(([pt, n]) => { const g = CAT.exercises.filter(x => x.pattern === pt).sort((a, b) => a.family.localeCompare(b.family) || a.level - b.level);
-    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRowI(x, `data-xpadd="${x.id}"`)).join("")}</div>`; }).join("");
+    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRowI(x, `data-xpadd="${esc(x.id)}"`)).join("")}</div>`; }).join("");
   if (!sx) return all;
   // Cambiar ejercicio: primero lo que tiene sentido (su progresión y movimientos parecidos); el catálogo entero, plegado
-  const sg = swapSugs(sx), grp = (t, l) => l.length ? `<div class="xgrp">${t}</div><div class="xlist">${l.map(x => xRowI(x, `data-xpadd="${x.id}"`)).join("")}</div>` : "";
+  const sg = swapSugs(sx), grp = (t, l) => l.length ? `<div class="xgrp">${t}</div><div class="xlist">${l.map(x => xRowI(x, `data-xpadd="${esc(x.id)}"`)).join("")}</div>` : "";
   return grp(T("Más difícil (su progresión)"), sg.harder) + grp(T("Más fácil (su progresión)"), sg.easier) + grp(T("Movimiento parecido"), sg.near)
     + `<details class="xall"><summary>${T("Todo el catálogo")}</summary>${all}</details>`;
 }
@@ -1877,7 +1877,7 @@ function ownMatModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="omT"><div class="mbox">
     ${mHead("omT", T("Material"), "om-cancel")}
     <p class="muted" style="margin:0;font-size:.85rem">${esc(state.editing?.exercises[o.i]?.name || "")}</p>
-    <div class="matsel">${(state.ownMat ? Object.entries(MAT) : MAT_SEL()).map(([k, [n]]) => `<label><input type="checkbox" data-omat="${k}" ${o.equip.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div>
+    <div class="matsel">${(state.ownMat ? Object.entries(MAT) : MAT_SEL()).map(([k, [n]]) => `<label><input type="checkbox" data-omat="${esc(k)}" ${o.equip.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div>
     <label class="muted" for="omOther" style="font-size:.85rem;display:block;margin-top:12px">${T("Otro material (sin icono)")}</label>
     <input type="text" id="omOther" maxlength="40" value="${esc(o.other || "")}" placeholder="${T("Ej. mochila, toalla, escalón")}">
     <p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Nada marcado = solo suelo.")}</p>
@@ -1931,10 +1931,10 @@ function viewLink() {
     <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:.85rem">${T("{a} de {b} revisados", { a: rev, b: n })}</span>${sug ? `<button class="btn small" data-act="ln-all">${T("Aceptar las {n} propuestas", { n: sug })}</button>` : ""}</div>
     ${L.items.map((it, i) => { const done = L.done[it.k], isOwn = own.has(it.k), x = CATBY[done || it.to];
       return `<div class="lk${done ? " ok" : ""}${isOwn ? " own" : ""}"><div class="muted" style="font-size:.85rem">${T("Tu nombre")}: <b style="color:var(--ink)">${esc(it.name)}</b> · ${it.n === 1 ? T("1 uso") : T("{n} usos", { n: it.n })}</div>
-        ${isOwn ? `<div class="to">${T("Se queda como ejercicio propio")} <span class="pill">${T("propio")}</span></div><button class="btn small" data-lnundo="${i}">${T("Deshacer")}</button>`
-        : done ? `<div class="to">→ ${esc(xName(x))} ${matsOf(x.equip)} <span class="pill ok">${T("vinculado")}</span></div><button class="btn small" data-lnundo="${i}">${T("Deshacer")}</button>`
+        ${isOwn ? `<div class="to">${T("Se queda como ejercicio propio")} <span class="pill">${T("propio")}</span></div><button class="btn small" data-lnundo="${esc(i)}">${T("Deshacer")}</button>`
+        : done ? `<div class="to">→ ${esc(xName(x))} ${matsOf(x.equip)} <span class="pill ok">${T("vinculado")}</span></div><button class="btn small" data-lnundo="${esc(i)}">${T("Deshacer")}</button>`
         : `<div class="to">${x ? `→ ${esc(xName(x))} ${LV(x.level)} ${matsOf(x.equip)} <small>${T("propuesta")}</small>` : `<small>${T("Sin propuesta en el catálogo")}</small>`}</div>
-          <div class="row">${x ? `<button class="btn small primary" data-lnok="${i}">${T("Vincular")}</button>` : ""}<button class="btn small" data-lnpick="${i}">${T("Elegir otro")}</button><button class="btn small" data-lnown="${i}">${T("Dejar como propio")}</button></div>`}</div>`; }).join("")}`
+          <div class="row">${x ? `<button class="btn small primary" data-lnok="${esc(i)}">${T("Vincular")}</button>` : ""}<button class="btn small" data-lnpick="${esc(i)}">${T("Elegir otro")}</button><button class="btn small" data-lnown="${esc(i)}">${T("Dejar como propio")}</button></div>`}</div>`; }).join("")}`
     : `<div class="empty" style="margin-top:14px">${T("No hay ejercicios por vincular.")}</div>`}
     <button class="btn primary" style="width:100%;margin-top:16px;padding:12px" data-act="ln-close">${!n || rev === n ? T("Terminar") : T("Seguir más tarde")}</button>`;
 }
@@ -1988,10 +1988,10 @@ const isWarmSec = n => /calent|escalf|warm|calma|cool/i.test(n || "");
 /* Editor de rutina: nombre del ejercicio (del catálogo: fijo, con ficha; propio: editable, con material) */
 function edNameCell(e, i) {
   const x = e.xid && CATBY[e.xid];
-  if (x) return `<div class="xname"><span><b>${esc(xName(x))}</b><span class="xmeta">${LV(x.level)}${matsOf(x.equip)}</span></span><button class="xinfo" data-xinfo="${x.id}" aria-label="${T("Ver ficha")}">i</button></div>
-    <label class="fld" style="grid-column:1/-1"><span>${T("Técnica (opcional)")}</span><input type="text" data-etech="${i}" maxlength="60" value="${esc(techOf(e))}" placeholder="${T("Ej. bajada 3 s, pausa abajo, agarre ancho")}"></label>`;
-  return `<input type="text" value="${esc(e.name)}" data-en="${i}" list="exNames2" placeholder="${T("Ejercicio")}" aria-label="${T("Ejercicio {n}", { n: i + 1 })}">`
-    + (catOn() && !e.xid ? `<div class="exmat">${matsOf(e.equip, e.other)}<button class="btn small" data-ownmat="${i}">${e.equip?.length || e.other ? T("Material") : "+ " + T("Material")}</button><span class="otag">${T("propio")}</span></div>` : "");
+  if (x) return `<div class="xname"><span><b>${esc(xName(x))}</b><span class="xmeta">${LV(x.level)}${matsOf(x.equip)}</span></span><button class="xinfo" data-xinfo="${esc(x.id)}" aria-label="${T("Ver ficha")}">i</button></div>
+    <label class="fld" style="grid-column:1/-1"><span>${T("Técnica (opcional)")}</span><input type="text" data-etech="${esc(i)}" maxlength="60" value="${esc(techOf(e))}" placeholder="${T("Ej. bajada 3 s, pausa abajo, agarre ancho")}"></label>`;
+  return `<input type="text" value="${esc(e.name)}" data-en="${esc(i)}" list="exNames2" placeholder="${T("Ejercicio")}" aria-label="${T("Ejercicio {n}", { n: i + 1 })}">`
+    + (catOn() && !e.xid ? `<div class="exmat">${matsOf(e.equip, e.other)}<button class="btn small" data-ownmat="${esc(i)}">${e.equip?.length || e.other ? T("Material") : "+ " + T("Material")}</button><span class="otag">${T("propio")}</span></div>` : "");
 }
 /* ---------- Asistente de progresión (2.0) ----------
    A) Propuestas por rendimiento (con el catálogo: usa sus cadenas de pasos). Al terminar una sesión, para cada ejercicio vinculado de la rutina:
@@ -2053,8 +2053,8 @@ function progCards() {
       <p>${up ? T("{x}: objetivo cumplido {n} sesiones seguidas.", { x: `<b>${esc(xName(fx))}</b>`, n: p.hist.length }) : T("{x}: por debajo del {p} % del objetivo {n} sesiones seguidas.", { x: `<b>${esc(xName(fx))}</b>`, p: PROG().down.split("-")[0], n: p.hist.length })}</p>
       <div class="pgh2">${p.hist.map((v, j) => `${setChips(v, re)}<small>${j === 0 ? T("hoy") : T("antes")}</small>`).join("")}<small>${T("objetivo {n}", { n: re.reps + u })}</small></div>
       ${up ? "" : `<p class="muted" style="font-size:.82rem">${T("Es normal al empezar un paso nuevo. Volver unas semanas al anterior suele hacer avanzar antes.")}</p>`}
-      <div class="pgft"><button class="xl" data-xinfo="${fx.id}">${esc(xName(fx))}</button> ${LV(fx.level)} → <b><button class="xl" data-xinfo="${tx.id}">${esc(xName(tx))}</button></b> ${LV(tx.level)}</div>
-      <div class="row"><button class="btn small primary" data-pgch="${k}">${T("Cambiar en la rutina")}</button><button class="btn small" data-pglater="${k}">${up ? T("Más tarde") : T("Seguir intentándolo")}</button><button class="btn small ghost" data-pgmute="${k}">${T("No proponer")}</button></div>
+      <div class="pgft"><button class="xl" data-xinfo="${esc(fx.id)}">${esc(xName(fx))}</button> ${LV(fx.level)} → <b><button class="xl" data-xinfo="${esc(tx.id)}">${esc(xName(tx))}</button></b> ${LV(tx.level)}</div>
+      <div class="row"><button class="btn small primary" data-pgch="${esc(k)}">${T("Cambiar en la rutina")}</button><button class="btn small" data-pglater="${esc(k)}">${up ? T("Más tarde") : T("Seguir intentándolo")}</button><button class="btn small ghost" data-pgmute="${esc(k)}">${T("No proponer")}</button></div>
     </div>`; }).join("")}</div>`;
 }
 function progChangeModal() {
@@ -2064,9 +2064,9 @@ function progChangeModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pcT"><div class="mbox">
     ${mHead("pcT", up ? T("Subir de paso") : T("Volver al paso anterior"), "pg-cancel")}
     <p class="muted" style="margin:0;font-size:.85rem">${T("En «{x}». Las demás rutinas no cambian.", { x: esc(r.name) })}</p>
-    <div class="pcg"><div class="pcc"><small>${T("Ahora")}</small><b><button class="xl" data-xinfo="${fx.id}">${esc(xName(fx))}</button></b>${LV(fx.level)}<span class="muted">${re.sets} × ${re.reps}${isTime(re) ? " s" : ""}${re.sides ? " " + T("por lado") : ""}</span></div>
+    <div class="pcg"><div class="pcc"><small>${T("Ahora")}</small><b><button class="xl" data-xinfo="${esc(fx.id)}">${esc(xName(fx))}</button></b>${LV(fx.level)}<span class="muted">${re.sets} × ${re.reps}${isTime(re) ? " s" : ""}${re.sides ? " " + T("por lado") : ""}</span></div>
       <span class="pca">→</span>
-      <div class="pcc new"><small>${T("Nuevo")}</small><b><button class="xl" data-xinfo="${tx.id}">${esc(xName(tx))}</button></b>${LV(tx.level)}<span class="pcn">${re.sets}&nbsp;× <button data-pgn="${tx.type === "time" ? -5 : -1}" aria-label="${T("Menos")}">−</button><b>${c.tgt}${tu}</b><button data-pgn="${tx.type === "time" ? 5 : 1}" aria-label="${T("Más")}">+</button></span></div></div>
+      <div class="pcc new"><small>${T("Nuevo")}</small><b><button class="xl" data-xinfo="${esc(tx.id)}">${esc(xName(tx))}</button></b>${LV(tx.level)}<span class="pcn">${re.sets}&nbsp;× <button data-pgn="${tx.type === "time" ? -5 : -1}" aria-label="${T("Menos")}">−</button><b>${c.tgt}${tu}</b><button data-pgn="${tx.type === "time" ? 5 : 1}" aria-label="${T("Más")}">+</button></span></div></div>
     <p class="muted" style="font-size:.82rem;margin:10px 0 0">${up ? T("Objetivo de inicio más bajo: el paso nuevo es más difícil. Tu historial de {x} se conserva.", { x: esc(xName(fx)) }) : T("Objetivo de inicio asequible para consolidar. Tu historial de {x} se conserva.", { x: esc(xName(fx)) })}</p>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" data-act="pg-cancel">${T("Cancelar")}</button><button class="btn primary" data-act="pg-ok">${T("Cambiar")}</button></div>
   </div></div>`;
@@ -2131,7 +2131,7 @@ function chainBlock(xid) {
   return `<div class="pchain"><p class="pgh">${T("Tu progresión")}</p>${st.chain.map((id, j) => {
     const x = CATBY[id], up = log.filter(l => l.from === id && l.dir === "up").pop();
     const cls = j < ci ? "done" : j === ci ? "cur" : "", note = j < ci ? (up ? T("superado el {d}", { d: new Date(up.t).toLocaleDateString(LOC(), { day: "numeric", month: "short" }) }) : used.has(id) ? T("hecho") : "") : j === ci ? T("actual") : j === ci + 1 ? T("siguiente") : j === st.chain.length - 1 ? T("meta") : "";
-    return `<div class="pst ${cls}"><button data-xinfo="${id}">${esc(xName(x))}</button>${LV(x.level)}${note ? `<small>${note}</small>` : ""}</div>`; }).join("")}</div>`;
+    return `<div class="pst ${cls}"><button data-xinfo="${esc(id)}">${esc(xName(x))}</button>${LV(x.level)}${note ? `<small>${note}</small>` : ""}</div>`; }).join("")}</div>`;
 }
 /* Textos de las exportaciones (análisis con IA y CSV), por idioma. Van aparte de I18N porque son el contenido de un archivo, no la interfaz. */
 const XT = {
@@ -2417,7 +2417,7 @@ function aiModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="mbox dsh full">${mHead("aiT", `✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span>`, "ai-close")}
     ${mSteps([T("Datos"), T("Exportar")], 0)}
     <h3 class="wh">${T("Período")}</h3>
-    <div class="chips">${[4, 8, 12, 26, 0].map(w => `<button data-aiw="${w}" class="${a.weeks === w ? "on" : ""}" aria-pressed="${a.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
+    <div class="chips">${[4, 8, 12, 26, 0].map(w => `<button data-aiw="${esc(w)}" class="${a.weeks === w ? "on" : ""}" aria-pressed="${a.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
     <h3 class="wh">${T("Incluir")}</h3>
     ${AI_INC.filter(([k]) => k !== "cycle" || cycAvail()).map(([k, n]) => `<label class="chk aichk"><input type="checkbox" id="aiInc_${k}" ${a.inc[k] ? "checked" : ""}> ${T(n)}</label>`).join("")}
     <h3 class="wh">${T("Sobre ti (para interpretar los datos)")}</h3>
@@ -2550,7 +2550,7 @@ function aipModal() {
   const inp = (k, lab, ph = "", t = "text", tag = "") => `<label class="muted" for="aip_${k}">${T(lab)}${tag ? ` <span class="aitag">${T(tag)}</span>` : ""}</label><input type="${t}" id="aip_${k}" value="${v(k)}" ${ph ? `placeholder="${T(ph)}"` : ""} ${t === "number" ? 'inputmode="numeric"' : ""} maxlength="200">`;
   const ta = (k, lab, ph = "") => `<label class="muted" for="aip_${k}">${T(lab)}</label><textarea class="autofit" id="aip_${k}" rows="2" maxlength="400" ${ph ? `placeholder="${T(ph)}"` : ""}>${v(k)}</textarea>`;
   const sel = (k, lab, opts) => `<label class="muted" for="aip_${k}">${T(lab)}</label><select id="aip_${k}">${opts.map(([o, n]) => `<option value="${o}" ${String(f[k]) === String(o) ? "selected" : ""}>${T(n)}</option>`).join("")}</select>`;
-  const ch = (k, opts, multi) => `<div class="chips">${opts.map(([o, n]) => { const on = multi ? (f[k] || []).includes(o) : f[k] === o; return `<button data-aipc="${k}" data-v="${o}" class="${on ? "on" : ""}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>`;
+  const ch = (k, opts, multi) => `<div class="chips">${opts.map(([o, n]) => { const on = multi ? (f[k] || []).includes(o) : f[k] === o; return `<button data-aipc="${esc(k)}" data-v="${esc(o)}" class="${on ? "on" : ""}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>`;
   const STEPS = [N_("Sobre ti"), N_("Qué buscas"), N_("Tu semana"), N_("Para la IA")];
   let body = "";
   if (st === 0) body = `<div class="aiwarn"><b>${T("Antes de empezar")}</b>${T("Una IA no es un entrenador ni un profesional sanitario. Si tienes lesiones, dolor, una condición de salud, estás embarazada o hace tiempo que no entrenas, consulta antes con un profesional. Todo es opcional.")}</div>
@@ -2722,7 +2722,7 @@ function csvModal() {
     ${mHead("cxT", T("Datos en CSV"), "cx-close")}
     <p class="muted" style="margin:0;font-size:.88rem">${T("Un archivo .zip con una tabla por tipo de dato (sesiones, rutinas, diario, suplementos, peso, actividades y ciclo) y un archivo que explica cada columna. Para analizarlos a tu manera en una hoja de cálculo.")}</p>
     <h3 class="wh">${T("Período")}</h3>
-    <div class="chips">${[0, 4, 8, 12, 26].map(w => `<button data-cxw="${w}" class="${c.weeks === w ? "on" : ""}" aria-pressed="${c.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
+    <div class="chips">${[0, 4, 8, 12, 26].map(w => `<button data-cxw="${esc(w)}" class="${c.weeks === w ? "on" : ""}" aria-pressed="${c.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
     <p class="muted" style="font-size:.8rem;margin:10px 0 0">${LANG === "en" ? T("Formato: separador «,» y punto decimal.") : T("Formato: separador «;» y coma decimal, para abrirlo directamente en Excel en castellano o català.")}</p>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" data-act="cx-close">${T("Cancelar")}</button><button class="btn primary" data-act="cx-go">${T("Exportar .zip")}</button></div>
   </div></div>`;
@@ -2744,7 +2744,7 @@ const sLoad = s => +s.pem > 0 ? +s.pem * sMin(s) : 0;
 const pemChip = s => +s.pem > 0 ? `<span class="pemchip" style="background:${PEM_C[s.pem - 1]}" title="${T(PEM_L[s.pem - 1][0])}">${T("PEM")} ${s.pem}</span>` : "";
 function pemPicker(s, attr) {
   const p = +s.pem || 0;
-  return `<div class="pemrow${p ? "" : " none"}" role="group" aria-label="${T("Esfuerzo de la sesión (PEM)")}">${PEM_C.map((c, i) => `<button style="background:${c}" class="${p === i + 1 ? "on" : ""}" data-${attr}="${s.id}:${i + 1}" aria-pressed="${p === i + 1}" aria-label="${i + 1} · ${T(PEM_L[i][0])}">${i + 1}</button>`).join("")}</div>
+  return `<div class="pemrow${p ? "" : " none"}" role="group" aria-label="${T("Esfuerzo de la sesión (PEM)")}">${PEM_C.map((c, i) => `<button style="background:${c}" class="${p === i + 1 ? "on" : ""}" data-${attr}="${esc(s.id)}:${i + 1}" aria-pressed="${p === i + 1}" aria-label="${i + 1} · ${T(PEM_L[i][0])}">${i + 1}</button>`).join("")}</div>
     <div class="pemends"><span>${T("Muy fácil")}</span><span>${T("Máximo")}</span></div>
     <div class="pemsel">${p ? `<b style="color:${PEM_C[p - 1]}">${p} · ${T(PEM_L[p - 1][0])}</b><br><span class="muted">${T(PEM_L[p - 1][1])}</span><br><span class="muted" style="font-size:.8rem">${T("Carga: {m} min × {p} = {c}", { m: sMin(s), p, c: sLoad(s) })}</span>` : `<span class="muted">${T("Opcional. Ayuda a ver si una semana ha sido demasiado dura.")}</span>`}</div>`;
 }
@@ -2762,7 +2762,7 @@ function rirAsk() {
   const e = a.exercises[q.ei], x = e?.sets[q.si]; if (!x || !x.done || x.miss !== undefined) return "";
   const tm = isTime(e), max = Math.min(+x.r || 0, sideReps(e) ? +R2(x) || 0 : Infinity), opts = (tm ? [0, 5, 10, 15, 20, 30] : [0, 1, 2, 3, 4, 5]).filter(n => n < max || n === 0);
   return `<div class="rirbar"><span>${tm ? T("¿Cuántos segundos te faltaron?") : T("¿Cuántas te faltaron?")} <small>${esc(exName(e))} · ${T("serie {n}", { n: q.si + 1 })}</small></span>
-    <div class="rirb">${opts.map(n => `<button data-rir="${n}" aria-label="${n === 0 ? T("Ninguna: serie completa") : tm ? n + " s" : n}">${n}</button>`).join("")}<button class="x" data-rir="-1" aria-label="${T("No contestar")}">×</button></div></div>`;
+    <div class="rirb">${opts.map(n => `<button data-rir="${esc(n)}" aria-label="${n === 0 ? T("Ninguna: serie completa") : tm ? n + " s" : n}">${n}</button>`).join("")}<button class="x" data-rir="-1" aria-label="${T("No contestar")}">×</button></div></div>`;
 }
 /* Lo que faltó se resta de lo hecho (y se devuelve si se desmarca la serie) */
 function setMiss(e, x, n) {
@@ -2904,7 +2904,7 @@ const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>';
 function renderTabs() {
   const items = [["train",T("Hoy")],["diary",T("Diario")],["stats",T("Progreso")],["routines",T("Biblioteca")],["data",T("Ajustes")]]  // 3.10.0: por uso diario;
   $("#tabs").innerHTML = items.map(([k, l]) =>
-    `<button data-tab="${k}" ${state.tab === k ? 'aria-current="page"' : ""}>${ICON[k]}<span>${l}</span></button>`).join("");
+    `<button data-tab="${esc(k)}" ${state.tab === k ? 'aria-current="page"' : ""}>${ICON[k]}<span>${l}</span></button>`).join("");
 }
 
 function render() {
@@ -2934,7 +2934,7 @@ document.addEventListener("toggle", ev => { if (ev.target.open) fitAreas(ev.targ
 const II = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';   // ficha (información)
 const XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', LI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function mHead(id, title, close, o = {}) {
-  return `<div class="mhead">${o.back ? `<button class="mic" data-act="${o.back}" aria-label="${T("Atrás")}">${LI}</button>` : ""}<h2 id="${id}">${title}</h2>${close ? `<button class="mic" data-act="${close}" aria-label="${T("Cerrar")}">${XI}</button>` : ""}</div>${o.sub ? `<p class="msub">${o.sub}</p>` : ""}`;
+  return `<div class="mhead">${o.back ? `<button class="mic" data-act="${esc(o.back)}" aria-label="${T("Atrás")}">${LI}</button>` : ""}<h2 id="${id}">${title}</h2>${close ? `<button class="mic" data-act="${esc(close)}" aria-label="${T("Cerrar")}">${XI}</button>` : ""}</div>${o.sub ? `<p class="msub">${o.sub}</p>` : ""}`;
 }
 /* Pasos de un proceso: barra por segmentos y «Paso n de m · nombre» */
 const mSteps = (names, cur) => `<div class="msteps" aria-label="${T("Paso {n} de {m}", { n: cur + 1, m: names.length })}"><div class="msegs">${names.map((_, i) => `<i class="${i < cur ? "done" : i === cur ? "on" : ""}"></i>`).join("")}</div><small>${T("Paso {n} de {m}", { n: cur + 1, m: names.length })} · ${names[cur]}</small></div>`;
@@ -3038,7 +3038,7 @@ function grpBar(a, ei) {
   const mem = grpIdx(e.grp), keys = exKeys(a.exercises), rounds = Math.max(...mem.map(i => a.exercises[i].sets.length));
   const r = Math.min(...mem.map(i => { const k = a.exercises[i].sets.findIndex(x => !x.done); return k < 0 ? a.exercises[i].sets.length : k; }));
   return `<div class="gbar"><div><b>${grpLabel(g)}</b> · ${r >= rounds ? T("completada") : T("vuelta {n} de {m}", { n: r + 1, m: rounds })}</div>
-    <div class="gseq">${mem.map(i => `<button class="${i === ei ? "on" : ""}" data-goex="${i}">${keys[i]} · ${esc(exName(a.exercises[i]))}</button>`).join('<span aria-hidden="true">→</span>')}</div>
+    <div class="gseq">${mem.map(i => `<button class="${i === ei ? "on" : ""}" data-goex="${esc(i)}">${keys[i]} · ${esc(exName(a.exercises[i]))}</button>`).join('<span aria-hidden="true">→</span>')}</div>
     <small>${T("Uno tras otro; descanso entre vueltas: {n} s", { n: +g.rest || 0 })}</small></div>`;
 }
 /* Ejercicio que se muestra: el elegido, o el primero con series pendientes */
@@ -3052,12 +3052,12 @@ function exCard(e, ei) {
   const prev = lastSetsFor(e), tm = isTime(e), lx = lastExFor(e), lsw = !e.from && lastSwapFor(e, state.active?.rid), nOpen = state.noteOpen === ei;
   return `<div class="ex">
     <div class="ex-head"><strong>${esc(exLabel(e))}</strong>
-      <div class="exacts"><button class="exb" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}"><span aria-hidden="true">⇄</span>${T("Cambiar")}</button><button class="exb${e.note || nOpen ? " on" : ""}" data-enote="${ei}" aria-label="${T("Nota")}" aria-pressed="${!!(e.note || nOpen)}" title="${T("Nota")}"><span aria-hidden="true">✎</span>${T("Nota")}</button>${e.xid && CATBY[e.xid] ? `<button class="exb" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}" title="${T("Ver ficha")}"><span class="exi" aria-hidden="true">i</span>${T("Ficha")}</button>` : ""}
-        <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
-        <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
+      <div class="exacts"><button class="exb" data-swap="${esc(ei)}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}"><span aria-hidden="true">⇄</span>${T("Cambiar")}</button><button class="exb${e.note || nOpen ? " on" : ""}" data-enote="${esc(ei)}" aria-label="${T("Nota")}" aria-pressed="${!!(e.note || nOpen)}" title="${T("Nota")}"><span aria-hidden="true">✎</span>${T("Nota")}</button>${e.xid && CATBY[e.xid] ? `<button class="exb" data-xinfo="${esc(e.xid)}" aria-label="${T("Ver ficha")}" title="${T("Ver ficha")}"><span class="exi" aria-hidden="true">i</span>${T("Ficha")}</button>` : ""}
+        <span class="spacer"></span><button class="type-t" data-type="${esc(ei)}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
+        <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${esc(ei)}">×</button></div>
       <span class="hint">${prev ? T("Anterior") + ": " + prev.map(p => fmtSet(p, tm, sideReps(e)) + (rirTxt(p, e) ? ` (${rirTxt(p, e)})` : "")).join(", ") : e.from ? T("Primera vez con este ejercicio") : ""}${lx?.e.note ? `<span class="hint2">✎ ${esc(lx.e.note)}</span>` : ""}${lsw ? `<span class="hint2">${T("La última vez lo cambiaste por {x}", { x: esc(exName(lsw)) })}${lsw.note ? `: ✎ ${esc(lsw.note)}` : ""}</span>` : ""}</span>
-      ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${ei}">${T("Deshacer")}</button></span>` : ""}
-      ${nOpen ? `<textarea class="exnote autofit" data-enotet="${ei}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
+      ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${esc(ei)}">${T("Deshacer")}</button></span>` : ""}
+      ${nOpen ? `<textarea class="exnote autofit" data-enotet="${esc(ei)}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
 </div>
     <div class="sets${sideReps(e) ? " two" : ""}">
       <span class="h">#</span><span class="h">${T("lastre kg")}</span>${sideReps(e) ? `<span class="h">${T("izq.")}</span><span class="h">${T("der.")}</span>` : `<span class="h">${tm ? T("seg") : T("reps")}</span>`}<span></span><span></span>
@@ -3071,7 +3071,7 @@ function exCard(e, ei) {
           : `<button class="check ${s.done ? "on" : ""}" data-done="${ei}:${si}" aria-label="${T("Completar serie {n}", { n: si + 1 })}" aria-pressed="${!!s.done}">${CHECK}</button>`}
         <button class="x" data-rmset="${ei}:${si}" aria-label="${T("Quitar serie")}">×</button>`).join("")}
     </div>
-    <button class="btn small" style="margin-top:10px" data-addset="${ei}">${T("Añadir serie")}</button>
+    <button class="btn small" style="margin-top:10px" data-addset="${esc(ei)}">${T("Añadir serie")}</button>
   </div>`;
 }
 /* Lista de ejercicios, añadir ejercicio y terminar (hoja «Sesión») */
@@ -3079,7 +3079,7 @@ function sessionPanel(a, sheet) {
   const cur = curEx(a);
   return `${sheet ? mHead("seT", T("Sesión"), "sheet-close") : ""}
     <div class="list" style="margin-top:12px">${a.exercises.map((e, ei, all) => { const d = e.sets.filter(x => x.done).length, ks = a.groups ? exKeys(all) : null;
-      return `<button class="btn exrow${ei === cur ? " now" : ""}${grpOf(e) ? " ing" : ""}" data-goex="${ei}"><span style="flex:1;text-align:left;min-width:0">${ks ? `<b class="ekey">${ks[ei]}</b> ` : ""}${esc(exLabel(e))}</span><span class="muted">${d}/${e.sets.length}${d && d === e.sets.length ? " ✓" : ""}</span></button>`; }).join("")}</div>
+      return `<button class="btn exrow${ei === cur ? " now" : ""}${grpOf(e) ? " ing" : ""}" data-goex="${esc(ei)}"><span style="flex:1;text-align:left;min-width:0">${ks ? `<b class="ekey">${ks[ei]}</b> ` : ""}${esc(exLabel(e))}</span><span class="muted">${d}/${e.sets.length}${d && d === e.sets.length ? " ✓" : ""}</span></button>`; }).join("")}</div>
     <div class="row" style="margin-top:14px">
       <input type="text" id="newEx" placeholder="${T("Nombre del ejercicio")}" list="exNames" style="flex:1">
       <button class="btn" data-act="addex">${T("Añadir ejercicio")}</button>
@@ -3475,7 +3475,7 @@ function viewRoutines() {
         <datalist id="rVarList">${planVariants(PL.get()).map(v => `<option value="${esc(v)}">`).join("")}</datalist>
         <p class="muted ehint" style="font-size:.78rem;margin:4px 0 0">${T("Ej. A, B, C. Vacío = se sugiere en cualquier semana, también en descarga (como la Diaria).")}</p></div>
         <div class="ehf ehd"><span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Días en que se sugiere")}</span>
-        <div class="chips" style="margin-top:6px" role="group" aria-label="${T("Días en que se sugiere")}">${WEEK_ORDER.map(x => `<button data-rday="${x}" class="${(ed.days || []).includes(x) ? "on" : ""}" aria-pressed="${(ed.days || []).includes(x)}" aria-label="${DIAS[x]}">${dayShort(x)}</button>`).join("")}
+        <div class="chips" style="margin-top:6px" role="group" aria-label="${T("Días en que se sugiere")}">${WEEK_ORDER.map(x => `<button data-rday="${esc(x)}" class="${(ed.days || []).includes(x) ? "on" : ""}" aria-pressed="${(ed.days || []).includes(x)}" aria-label="${DIAS[x]}">${dayShort(x)}</button>`).join("")}
           <button data-rday="all" class="ghostc">${T("Todos")}</button><button data-rday="none" class="ghostc">${T("Ninguno")}</button></div></div>
         </div>
       <div class="panel" style="margin-top:12px">
@@ -3525,7 +3525,7 @@ function routGroups() {
 }
 function routRow(r, cur) {
   const v = normVar(r.variant), d = daysTxt(r);
-  return `<button class="lrow rrow${cur ? " cur" : ""}" data-ropen="${r.id}" aria-current="${cur && !!state.routOpen}">${v ? vChip(v) : `<span class="vchip vd">·</span>`}
+  return `<button class="lrow rrow${cur ? " cur" : ""}" data-ropen="${esc(r.id)}" aria-current="${cur && !!state.routOpen}">${v ? vChip(v) : `<span class="vchip vd">·</span>`}
     <span class="t"><b>${esc(r.name)}</b><small>${T(CAT_NAME[r.block] || "Otro")}${d ? ` · ${d}` : ""} · ${TN(r.exercises.length, "{n} ejercicio", "{n} ejercicios")}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
 }
 /* La rutina: pantalla propia en el móvil (con Atrás) y panel a la derecha de la lista en pantalla ancha */
@@ -3546,8 +3546,8 @@ function routDetail(r) {
     <button class="back" data-back="rout">‹ ${T("Rutinas")}</button>
     <div class="rdh">${v ? vChip(v) : ""}<h2>${esc(r.name)}</h2></div>
     <p class="sub">${T(CAT_NAME[r.block] || "Otro")}${d ? ` · ${d}` : ""} · ${TN(L.length, "{n} ejercicio", "{n} ejercicios")} · ≈ ${routineMins(normRoutine(JSON.parse(JSON.stringify(r))))} min</p>
-    <div class="rdact"><button class="btn primary" data-start="${r.id}">${PLAY}${T("Empezar")}</button><button class="btn" data-edit="${r.id}">${T("Editar")}</button><span class="spacer"></span>
-      <button class="btn icon" data-rprint="${r.id}" aria-label="${T("Imprimir")} ${esc(r.name)}" title="${T("Imprimir")}">${PRINT_ICO}</button><button class="btn icon" data-rshare="${r.id}" aria-label="${T("Compartir")} ${esc(r.name)}" title="${T("Compartir")}">${SHARE_ICO}</button><button class="btn icon" data-dup="${r.id}" aria-label="${T("Duplicar")} ${esc(r.name)}" title="${T("Duplicar")}">${MORE_ICO}</button></div>
+    <div class="rdact"><button class="btn primary" data-start="${esc(r.id)}">${PLAY}${T("Empezar")}</button><button class="btn" data-edit="${esc(r.id)}">${T("Editar")}</button><span class="spacer"></span>
+      <button class="btn icon" data-rprint="${esc(r.id)}" aria-label="${T("Imprimir")} ${esc(r.name)}" title="${T("Imprimir")}">${PRINT_ICO}</button><button class="btn icon" data-rshare="${esc(r.id)}" aria-label="${T("Compartir")} ${esc(r.name)}" title="${T("Compartir")}">${SHARE_ICO}</button><button class="btn icon" data-dup="${esc(r.id)}" aria-label="${T("Duplicar")} ${esc(r.name)}" title="${T("Duplicar")}">${MORE_ICO}</button></div>
     ${L.length ? `<table class="rdtab onlyw"><thead><tr><th></th><th>${T("Ejercicio")}</th><th class="n">${T("Objetivo")}</th><th class="n">${T("Descanso (s)")}</th><th class="n">${T("Al terminar (s)")}</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="rbody onlyn">${items}</div>` : `<p class="muted">${T("Sin ejercicios")}</p>`}
   </section>`;
@@ -3555,34 +3555,34 @@ function routDetail(r) {
 const edCurSec = ed => { const secs = ed.secs || []; return secs.some(x => x.id === state.edSec) ? state.edSec : secs[Math.min(1, secs.length - 1)]?.id || ""; };
 function edCatHTML() {
   const q = norm(state.edQ || "");
-  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRow(x, `data-edadd="${x.id}" draggable="true"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
+  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRow(x, `data-edadd="${esc(x.id)}" draggable="true"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
   return PATS.map(([pt, n]) => { const g = CAT.exercises.filter(x => x.pattern === pt).sort((a, b) => a.family.localeCompare(b.family) || a.level - b.level);
-    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRow(x, `data-edadd="${x.id}" draggable="true"`)).join("")}</div>`; }).join("");
+    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRow(x, `data-edadd="${esc(x.id)}" draggable="true"`)).join("")}</div>`; }).join("");
 }
 function edExRow(ed, e, i, key) {
   const g = e.grp && ed.groups?.[e.grp], on = !!state.edSel?.has(i), nm = exName(e) || T("Ejercicio {n}", { n: i + 1 }), open = state.edOpen === i || !exName(e);
   const sum = `${g ? "" : `${esc(e.sets)} × `}${esc(e.reps)}${isTime(e) ? " s" : ""}${e.sides ? ` · ${T("por lado")}` : ""}${techOf(e) ? ` · ${esc(techOf(e))}` : ""}`;
-  return `<div class="ex-edit${g ? " ing" : ""}${on ? " sel" : ""}${open ? "" : " cmp"}" data-dex="${i}">
-    <div class="exh2"><span class="hdl" draggable="true" aria-hidden="true" title="${T("Arrastrar")}">⋮⋮</span><label class="ek"><input type="checkbox" data-esel="${i}" ${on ? "checked" : ""} aria-label="${T("Marcar {x}", { x: esc(nm) })}"><b>${key}</b></label><span class="spacer"></span>
-      <button class="ico" data-emv="${i}:-1" aria-label="${T("Subir {x}", { x: esc(nm) })}">↑</button><button class="ico" data-emv="${i}:1" aria-label="${T("Bajar {x}", { x: esc(nm) })}">↓</button><button class="x" data-rmre="${i}" aria-label="${T("Quitar ejercicio")}">×</button></div>
+  return `<div class="ex-edit${g ? " ing" : ""}${on ? " sel" : ""}${open ? "" : " cmp"}" data-dex="${esc(i)}">
+    <div class="exh2"><span class="hdl" draggable="true" aria-hidden="true" title="${T("Arrastrar")}">⋮⋮</span><label class="ek"><input type="checkbox" data-esel="${esc(i)}" ${on ? "checked" : ""} aria-label="${T("Marcar {x}", { x: esc(nm) })}"><b>${key}</b></label><span class="spacer"></span>
+      <button class="ico" data-emv="${i}:-1" aria-label="${T("Subir {x}", { x: esc(nm) })}">↑</button><button class="ico" data-emv="${i}:1" aria-label="${T("Bajar {x}", { x: esc(nm) })}">↓</button><button class="x" data-rmre="${esc(i)}" aria-label="${T("Quitar ejercicio")}">×</button></div>
     ${edNameCell(e, i)}
-    <button class="exsum" data-eopen="${i}" aria-expanded="${open}" aria-label="${T("Detalles de {x}", { x: esc(nm) })}"><span>${sum}</span><span class="exchev${open ? " up" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>
-    <label class="fld"><span>${g ? T("Vueltas") : T("Series")}</span><input type="number" min="1" value="${esc(g ? g.rounds : e.sets)}" data-es="${i}" inputmode="numeric" ${g ? "disabled" : ""}></label>
-    <label class="fld"><span>${T("Objetivo")}</span><input type="number" min="1" value="${esc(e.reps)}" data-er="${i}" inputmode="numeric"></label>
-    <label class="fld"><span>${T("Tipo")}</span><select data-et="${i}"><option value="reps" ${isTime(e) ? "" : "selected"}>${T("reps")}</option><option value="time" ${isTime(e) ? "selected" : ""}>${T("seg")}</option></select></label>
-    ${g ? `<label class="fld"><span>${T("Descanso tras él (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="0" data-erest="${i}"></label>`
-      : `<label class="fld"><span>${T("Descanso entre series (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="${defRest()}" data-erest="${i}"></label>
-    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${e.restAfter !== null && e.restAfter !== undefined && e.restAfter !== "" ? e.restAfter : ""}" placeholder="${defRestX()}" data-erestx="${i}"></label>`}
-    <label class="chk"><input type="checkbox" data-eside="${i}" ${e.sides ? "checked" : ""}> <span style="white-space:nowrap">${T("Por lado")}</span></label>
+    <button class="exsum" data-eopen="${esc(i)}" aria-expanded="${open}" aria-label="${T("Detalles de {x}", { x: esc(nm) })}"><span>${sum}</span><span class="exchev${open ? " up" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <label class="fld"><span>${g ? T("Vueltas") : T("Series")}</span><input type="number" min="1" value="${esc(g ? g.rounds : e.sets)}" data-es="${esc(i)}" inputmode="numeric" ${g ? "disabled" : ""}></label>
+    <label class="fld"><span>${T("Objetivo")}</span><input type="number" min="1" value="${esc(e.reps)}" data-er="${esc(i)}" inputmode="numeric"></label>
+    <label class="fld"><span>${T("Tipo")}</span><select data-et="${esc(i)}"><option value="reps" ${isTime(e) ? "" : "selected"}>${T("reps")}</option><option value="time" ${isTime(e) ? "selected" : ""}>${T("seg")}</option></select></label>
+    ${g ? `<label class="fld"><span>${T("Descanso tras él (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="0" data-erest="${esc(i)}"></label>`
+      : `<label class="fld"><span>${T("Descanso entre series (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="${defRest()}" data-erest="${esc(i)}"></label>
+    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${e.restAfter !== null && e.restAfter !== undefined && e.restAfter !== "" ? e.restAfter : ""}" placeholder="${defRestX()}" data-erestx="${esc(i)}"></label>`}
+    <label class="chk"><input type="checkbox" data-eside="${esc(i)}" ${e.sides ? "checked" : ""}> <span style="white-space:nowrap">${T("Por lado")}</span></label>
   </div>`;
 }
 function edGroup(ed, gid, inner) {
   const g = ed.groups[gid];
-  return `<div class="egrp"><div class="egh"><select data-gkind="${gid}" aria-label="${T("Tipo de grupo")}">${Object.entries(GKIND).map(([k, n]) => `<option value="${k}" ${g.kind === k ? "selected" : ""}>${T(n)}</option>`).join("")}</select>
-    <label class="fld"><span>${T("Vueltas")}</span><input type="number" min="1" max="20" inputmode="numeric" data-grounds="${gid}" value="${g.rounds}"></label>
-    <label class="fld"><span>${T("Descanso entre vueltas (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-grest="${gid}" value="${+g.rest || 0}"></label>
-    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-gafter="${gid}" value="${g.restAfter ?? ""}" placeholder="${defRestX()}"></label>
-    <button class="btn small" data-gsplit="${gid}">${T("Separar")}</button></div>${inner}</div>`;
+  return `<div class="egrp"><div class="egh"><select data-gkind="${esc(gid)}" aria-label="${T("Tipo de grupo")}">${Object.entries(GKIND).map(([k, n]) => `<option value="${k}" ${g.kind === k ? "selected" : ""}>${T(n)}</option>`).join("")}</select>
+    <label class="fld"><span>${T("Vueltas")}</span><input type="number" min="1" max="20" inputmode="numeric" data-grounds="${esc(gid)}" value="${g.rounds}"></label>
+    <label class="fld"><span>${T("Descanso entre vueltas (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-grest="${esc(gid)}" value="${+g.rest || 0}"></label>
+    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-gafter="${esc(gid)}" value="${g.restAfter ?? ""}" placeholder="${defRestX()}"></label>
+    <button class="btn small" data-gsplit="${esc(gid)}">${T("Separar")}</button></div>${inner}</div>`;
 }
 function edList(ed) {
   const L = ed.exercises, keys = exKeys(L), secs = ed.secs || [], cur = edCurSec(ed);
@@ -3594,10 +3594,10 @@ function edList(ed) {
   const cols = `<div class="edcols" aria-hidden="true"><span></span><span>${T("Ejercicio")}</span><span>${T("Series")}</span><span>${T("Objetivo")}</span><span>${T("Tipo")}</span><span>${T("Descanso (s)")}</span><span>${T("Al terminar (s)")}</span><span></span></div>`;
   if (!secs.length) return cols + `<div class="dropz" data-dsec="">${body(L.map((_, i) => i)) || `<p class="muted dz">${T("Sin ejercicios")}</p>`}</div>`;
   return secs.map((x, si) => { const idxs = L.map((e, i) => e.sec === x.id ? i : -1).filter(i => i >= 0), on = x.id === cur;
-    return `<section class="esec"><div class="sech"><input type="text" data-secn="${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="${T("Nombre de la sección")}">
-      <button class="btn small${on ? " primary" : ""}" data-seccur="${x.id}" aria-pressed="${on}">${on ? T("Añadiendo aquí") : T("Añadir aquí")}</button>
-      <button class="ico" data-secmv="${x.id}:-1" ${si ? "" : "disabled"} aria-label="${T("Subir sección")}">↑</button><button class="ico" data-secmv="${x.id}:1" ${si < secs.length - 1 ? "" : "disabled"} aria-label="${T("Bajar sección")}">↓</button><button class="x" data-secdel="${x.id}" aria-label="${T("Quitar sección")}">×</button></div>
-      ${idxs.length ? cols : ""}<div class="dropz" data-dsec="${x.id}">${body(idxs) || `<p class="muted dz">${T("Vacía: añade o arrastra aquí ejercicios.")}</p>`}</div></section>`; }).join("");
+    return `<section class="esec"><div class="sech"><input type="text" data-secn="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="${T("Nombre de la sección")}">
+      <button class="btn small${on ? " primary" : ""}" data-seccur="${esc(x.id)}" aria-pressed="${on}">${on ? T("Añadiendo aquí") : T("Añadir aquí")}</button>
+      <button class="ico" data-secmv="${esc(x.id)}:-1" ${si ? "" : "disabled"} aria-label="${T("Subir sección")}">↑</button><button class="ico" data-secmv="${esc(x.id)}:1" ${si < secs.length - 1 ? "" : "disabled"} aria-label="${T("Bajar sección")}">↓</button><button class="x" data-secdel="${esc(x.id)}" aria-label="${T("Quitar sección")}">×</button></div>
+      ${idxs.length ? cols : ""}<div class="dropz" data-dsec="${esc(x.id)}">${body(idxs) || `<p class="muted dz">${T("Vacía: añade o arrastra aquí ejercicios.")}</p>`}</div></section>`; }).join("");
 }
 /* Mover un ejercicio con ↑ ↓: dentro de su sección (salta grupos enteros), al cambiar de sección pasa a la vecina, y en el borde de un grupo sale de él */
 function edMove(i, dir) {
@@ -3618,9 +3618,9 @@ function edAdd(item) {
 }
 function readEditor() {
   const ed = state.editing; if (!ed) return;
-  (ed.secs || []).forEach(x => { const i = document.querySelector(`[data-secn="${x.id}"]`); if (i) x.name = i.value.trim().slice(0, 40) || x.name; });
+  (ed.secs || []).forEach(x => { const i = document.querySelector(`[data-secn="${esc(x.id)}"]`); if (i) x.name = i.value.trim().slice(0, 40) || x.name; });
   Object.entries(ed.groups || {}).forEach(([id, g]) => {
-    const k = document.querySelector(`[data-gkind="${id}"]`), r = document.querySelector(`[data-grounds="${id}"]`), rs = document.querySelector(`[data-grest="${id}"]`), ra = document.querySelector(`[data-gafter="${id}"]`);
+    const k = document.querySelector(`[data-gkind="${esc(id)}"]`), r = document.querySelector(`[data-grounds="${esc(id)}"]`), rs = document.querySelector(`[data-grest="${esc(id)}"]`), ra = document.querySelector(`[data-gafter="${esc(id)}"]`);
     if (k) g.kind = GKIND[k.value] ? k.value : "sup"; if (r) g.rounds = Math.max(1, Math.min(20, Math.round(+r.value || 1))); if (rs) g.rest = Math.max(0, Math.round(+rs.value || 0));
     if (ra) g.restAfter = ra.value === "" ? null : Math.max(0, Math.round(+ra.value || 0));
   });
@@ -3628,12 +3628,12 @@ function readEditor() {
   const bl = $("#rBlock"); if (bl) ed.block = bl.value;
   const rv = $("#rVariant"); if (rv) ed.variant = normVar(rv.value);
   ed.exercises.forEach((e, i) => {
-    const a = document.querySelector(`[data-en="${i}"]`), b = document.querySelector(`[data-es="${i}"]`), c = document.querySelector(`[data-er="${i}"]`), t = document.querySelector(`[data-et="${i}"]`);
+    const a = document.querySelector(`[data-en="${esc(i)}"]`), b = document.querySelector(`[data-es="${esc(i)}"]`), c = document.querySelector(`[data-er="${esc(i)}"]`), t = document.querySelector(`[data-et="${esc(i)}"]`);
     if (a) e.name = a.value; if (b) e.sets = b.value; if (c) e.reps = c.value; if (t) e.type = t.value;
-    const sd = document.querySelector(`[data-eside="${i}"]`); if (sd) e.sides = sd.checked;
-    const tq = document.querySelector(`[data-etech="${i}"]`); if (tq) e.tech = tq.value.trim().slice(0, 60);
-    const rs = document.querySelector(`[data-erest="${i}"]`); if (rs) e.rest = rs.value === "" ? null : Math.max(0, +rs.value || 0);
-    const rx = document.querySelector(`[data-erestx="${i}"]`); if (rx) e.restAfter = rx.value === "" ? null : Math.max(0, Math.round(+rx.value || 0));
+    const sd = document.querySelector(`[data-eside="${esc(i)}"]`); if (sd) e.sides = sd.checked;
+    const tq = document.querySelector(`[data-etech="${esc(i)}"]`); if (tq) e.tech = tq.value.trim().slice(0, 60);
+    const rs = document.querySelector(`[data-erest="${esc(i)}"]`); if (rs) e.rest = rs.value === "" ? null : Math.max(0, +rs.value || 0);
+    const rx = document.querySelector(`[data-erestx="${esc(i)}"]`); if (rx) e.restAfter = rx.value === "" ? null : Math.max(0, Math.round(+rx.value || 0));
   });
 }
 
@@ -3776,7 +3776,7 @@ function cycEndOn(k) {
 function cycCard() {
   if (!cycOn()) return "";
   const c = CYC.cfg(), r = cycCalc(), today = r.today;
-  const head = `<div class="row" style="align-items:center"><b style="flex:1">${T("Ciclo")}</b><button class="btn ghost small" data-cyc-open="${today}">${T("Calendario")} →</button></div>`;
+  const head = `<div class="row" style="align-items:center"><b style="flex:1">${T("Ciclo")}</b><button class="btn ghost small" data-cyc-open="${esc(today)}">${T("Calendario")} →</button></div>`;
   if (!r.last) return `<div class="panel" style="margin-top:12px">${head}
     <p class="muted" style="margin:6px 0 10px;font-size:.9rem">${T("Registra el primer día de tu última regla para empezar a calcular.")}</p>
     <div class="row"><input type="date" id="cycFirst" max="${today}" value="${today}" aria-label="${T("Primer día de la regla")}" style="flex:1"><button class="btn cycb small" data-act="cyc-first">${T("Guardar")}</button></div></div>`;
@@ -3800,7 +3800,7 @@ function cycCard() {
         ${c.pause ? "" : `<text x="50" y="66" text-anchor="middle" font-size="10" style="fill:var(--muted)">${T("de ~{n}", { n: r.L })}</text>`}</svg>
       <div style="display:grid;gap:4px;min-width:0"><div><b>${r.ongoing ? T("Regla · día {n}", { n: r.day }) : T("Día {n} del ciclo", { n: r.day })}</b>${ph && !r.ongoing ? ` · ${ph}` : ""}</div>${info}</div>
     </div>
-    <div class="row" style="margin-top:10px">${btn}<button class="btn small" data-cyc-open="${today}">${T("Síntomas")}</button></div>
+    <div class="row" style="margin-top:10px">${btn}<button class="btn small" data-cyc-open="${esc(today)}">${T("Síntomas")}</button></div>
     ${c.pause ? "" : `<p class="cyc-note">${cycDisclaimer(true)}</p>`}</div>`;
 }
 /* Aviso en Hoy unos días antes de la regla prevista (solo al abrir la app: no hay notificaciones) */
@@ -3821,16 +3821,16 @@ function cycSheet(k) {
   const allD = DY.all(), today = dayKey(Date.now());
   let cal = ["L", "M", "X", "J", "V", "S", "D"].map(h => `<span class="h">${T(h)}</span>`).join("") + "<span></span>".repeat(off);
   for (let d = 1; d <= n; d++) { const dk = `${m}-${String(d).padStart(2, "0")}`, kd = cycKind(dk, r), sy = (allD[dk]?.cyc?.sym || []).length;
-    cal += `<button class="${kd}${dk === k ? " sel" : ""}${sy ? " sym" : ""}" data-cyc-day="${dk}" ${dk > today ? "disabled" : ""} aria-label="${kFmt(dk, { day: "numeric", month: "long" })}">${d}</button>`; }
+    cal += `<button class="${kd}${dk === k ? " sel" : ""}${sy ? " sym" : ""}" data-cyc-day="${esc(dk)}" ${dk > today ? "disabled" : ""} aria-label="${kFmt(dk, { day: "numeric", month: "long" })}">${d}</button>`; }
   const mName = first.toLocaleDateString(LOC(), { month: "long", year: "numeric" });
   const manage = !!state.cycSymEdit;
   return `<div class="panel"><b>${T("Regla")}</b>
       <div class="row" style="margin-top:8px">${rec ? `<span class="chip" style="border-color:var(--cyc);color:var(--cyc)">${T("Primer día")}</span><button class="btn small" data-act="cyc-del-start">${T("Quitar")}</button>`
         : inPer ? `<button class="btn small" data-act="cyc-end-day">${T("Termina este día")}</button>` : `<button class="btn cycb small" data-act="cyc-start-day">${T("Empieza este día")}</button>`}</div>
-      ${inPer ? `<div class="muted" style="font-size:.85rem;margin-top:10px">${T("Cantidad")}</div><div class="chips" style="margin-top:6px">${[["l", "Leve"], ["m", "Moderada"], ["h", "Abundante"]].map(([v, l]) => `<button class="cy${e.flow === v ? " on" : ""}" data-cyc-flow="${v}" aria-pressed="${e.flow === v}">${T(l)}</button>`).join("")}</div>` : ""}
+      ${inPer ? `<div class="muted" style="font-size:.85rem;margin-top:10px">${T("Cantidad")}</div><div class="chips" style="margin-top:6px">${[["l", "Leve"], ["m", "Moderada"], ["h", "Abundante"]].map(([v, l]) => `<button class="cy${e.flow === v ? " on" : ""}" data-cyc-flow="${esc(v)}" aria-pressed="${e.flow === v}">${T(l)}</button>`).join("")}</div>` : ""}
     </div>
     <div class="panel" style="margin-top:10px"><div class="row" style="align-items:center"><b style="flex:1">${T("Síntomas")}</b><button class="btn ghost small" data-act="cyc-sym-edit">${manage ? T("Hecho") : T("Gestionar")}</button></div>
-      ${manage ? `${syms.map((x, i) => `<div class="csym"><input type="text" value="${esc(T(x))}" data-cyc-sname="${i}" aria-label="${T("Nombre")}" maxlength="28"><button class="x" data-cyc-sdel="${i}" aria-label="${T("Quitar")}">×</button></div>`).join("")}
+      ${manage ? `${syms.map((x, i) => `<div class="csym"><input type="text" value="${esc(T(x))}" data-cyc-sname="${esc(i)}" aria-label="${T("Nombre")}" maxlength="28"><button class="x" data-cyc-sdel="${esc(i)}" aria-label="${T("Quitar")}">×</button></div>`).join("")}
           <div class="csym"><input type="text" id="cycNewSym" placeholder="${T("Nuevo síntoma")}" maxlength="28"><button class="btn small" data-act="cyc-sym-add">${T("Añadir")}</button></div>
           <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("Quitar un síntoma lo oculta de la lista; los días ya anotados lo conservan.")}</p>`
         : `<div class="chips">${[...new Set([...syms, ...(e.sym || [])])].map(x => `<button class="cy${(e.sym || []).includes(x) ? " on" : ""}" data-cyc-sym="${esc(x)}" aria-pressed="${(e.sym || []).includes(x)}">${esc(T(x))}</button>`).join("")}</div>`}
@@ -3939,7 +3939,7 @@ function actPreview(f) {
 }
 function viewActForm() {
   const f = state.actForm, types = ACT.types(), now = Date.now();
-  const when = [[0, T("Hoy")], [1, T("Ayer")], [2, T("Anteayer")]].map(([i, l]) => { const k = dayKey(addDays(now, -i)); return `<button data-awhen="${k}" class="${f.date === k ? "on" : ""}" aria-pressed="${f.date === k}">${l}</button>`; }).join("");
+  const when = [[0, T("Hoy")], [1, T("Ayer")], [2, T("Anteayer")]].map(([i, l]) => { const k = dayKey(addDays(now, -i)); return `<button data-awhen="${esc(k)}" class="${f.date === k ? "on" : ""}" aria-pressed="${f.date === k}">${l}</button>`; }).join("");
   return `<div class="row"><button class="btn small" data-act="act-cancel">← ${T("Cancelar")}</button></div>
     <h1 style="margin-top:12px">${T("Registrar actividad")}</h1>
     <h2 style="font-size:.95rem;margin:16px 0 0">${T("Tipo")}</h2>
@@ -3957,7 +3957,7 @@ function viewActForm() {
 }
 function actCard(a) {
   return `<div class="panel actc"><div style="flex:1;min-width:0"><b>${esc(a.type)}</b><div class="muted" style="font-size:.9rem">${actDetail(a)}</div>${a.note ? `<div class="muted" style="font-size:.82rem;margin-top:2px">${esc(a.note)}</div>` : ""}</div>
-    <button class="x" data-adel="${a.id}" aria-label="${T("Eliminar")}">×</button></div>`;
+    <button class="x" data-adel="${esc(a.id)}" aria-label="${T("Eliminar")}">×</button></div>`;
 }
 function sbActividad(now) {
   const all = ACT.list(), dd = DY.all(), stepsOf = k => +dd[k]?.steps || 0, hasSteps = Object.keys(dd).some(k => stepsOf(k) > 0);
@@ -4023,12 +4023,12 @@ function sessionCard(s) {
       <div class="muted" style="font-size:.875rem">${d.toLocaleTimeString(LOC(), { hour: "numeric", minute: "2-digit" })} · ${mins} min · ${doneSets(s)} ${T("series")} · ${fmtWork(sessionWork(s))}</div></div></summary>
     <div class="body">
       <table>${s.exercises.map(e => `<tr><td>${xLink(e, esc(exLabel(e)))}${e.from ? `<span class="hint2">${T("en lugar de {x}", { x: esc(e.from) })}</span>` : ""}${e.note ? `<span class="hint2">✎ ${esc(e.note)}</span>` : ""}</td><td class="muted">${e.sets.map(x => fmtSet(x, isTime(e), sideReps(e)) + (rirTxt(x, e) ? ` (${rirTxt(x, e)})` : "")).join(", ")}${sideReps(e) ? ` <span style="font-size:.75rem">(${T("izq/der")})</span>` : ""}${e.sets.some(x => rirTxt(x, e)) ? ` <span style="font-size:.75rem">(${T("RIR")})</span>` : ""}</td></tr>`).join("")}</table>
-      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${s.id}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea class="autofit" id="ssn_${s.id}" data-ssnote="${s.id}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
-        ${s.exercises.map((e, i) => `<label class="muted" style="font-size:.85rem;display:block;margin-top:8px" for="sxn_${s.id}_${i}">✎ ${esc(exLabel(e))}</label><input type="text" id="sxn_${s.id}_${i}" data-sxnote="${s.id}:${i}" maxlength="140" value="${esc(e.note || "")}">`).join("")}
+      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${esc(s.id)}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea class="autofit" id="ssn_${esc(s.id)}" data-ssnote="${esc(s.id)}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
+        ${s.exercises.map((e, i) => `<label class="muted" style="font-size:.85rem;display:block;margin-top:8px" for="sxn_${esc(s.id)}_${i}">✎ ${esc(exLabel(e))}</label><input type="text" id="sxn_${esc(s.id)}_${i}" data-sxnote="${esc(s.id)}:${i}" maxlength="140" value="${esc(e.note || "")}">`).join("")}
         <button class="btn small primary" style="margin-top:10px" data-act="snote-done">${T("Hecho")}</button></div>`
         : `${s.note ? `<p style="margin:10px 0 0">✎ ${esc(s.note)}</p>` : ""}`}
       ${EFF().pem ? `<div style="margin-top:10px"><span class="muted" style="font-size:.85rem">${T("Esfuerzo de la sesión (PEM)")}</span>${pemPicker(s, "spem")}</div>` : ""}
-      <div class="row" style="margin-top:10px">${ed ? "" : `<button class="btn small" data-snote="${s.id}">✎ ${T("Notas")}</button>`}<button class="btn small shbtn" data-shsess="${s.id}">${SHARE_ICO}${T("Compartir")}</button><span class="spacer"></span><button class="btn small danger" data-delsess="${s.id}">${T("Eliminar sesión")}</button></div>
+      <div class="row" style="margin-top:10px">${ed ? "" : `<button class="btn small" data-snote="${esc(s.id)}">✎ ${T("Notas")}</button>`}<button class="btn small shbtn" data-shsess="${esc(s.id)}">${SHARE_ICO}${T("Compartir")}</button><span class="spacer"></span><button class="btn small danger" data-delsess="${esc(s.id)}">${T("Eliminar sesión")}</button></div>
     </div></details>`;
 }
 /* Iconos para añadir al día */
@@ -4063,9 +4063,9 @@ function viewDiary() {
   const strip = Array.from({ length: 7 }, (_, i) => { const dt = addDays(ws, i), kk = dayKey(dt), x = allD[kk] || {};
     const dots = [sleepMin(x.sleep) !== null, DY.supps().some(z => !z.archived && x.supp?.[z.id]?.taken), state.sessions.some(z => dayKey(z.start) === kk) || allA.some(z => z.k === kk), +x.steps > 0, !!(x.note || "").trim()];
     if (cycOn()) dots.push(cycKind(kk, cr) === "per" || !!(x.cyc?.sym || []).length);
-    return `<button data-dsel="${kk}" ${kk > today ? "disabled" : ""} aria-pressed="${kk === k}" aria-label="${new Date(dt).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}"><span class="wd">${new Date(dt).toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${new Date(dt).getDate()}</b><span class="dots">${dots.map(v => `<i class="${v ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("");
+    return `<button data-dsel="${esc(kk)}" ${kk > today ? "disabled" : ""} aria-pressed="${kk === k}" aria-label="${new Date(dt).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}"><span class="wd">${new Date(dt).toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${new Date(dt).getDate()}</b><span class="dots">${dots.map(v => `<i class="${v ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("");
   const miss = [], tile = (key, label, v, dsc, on, wide, keep) => { if (!on && !keep) { miss.push([key, label]); return ""; }
-    return `<button class="srow drow${on ? " on" : ""}" data-dsh="${key}" aria-label="${esc(label)}${v ? ": " + esc(v) : ""}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[key] || DICO.note}</svg></span><span class="t">${label}${dsc ? `<small>${dsc}</small>` : ""}</span>${v ? `<b class="dv">${v}</b>` : ""}<span class="chev" aria-hidden="true">›</span></button>`; };
+    return `<button class="srow drow${on ? " on" : ""}" data-dsh="${esc(key)}" aria-label="${esc(label)}${v ? ": " + esc(v) : ""}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[key] || DICO.note}</svg></span><span class="t">${label}${dsc ? `<small>${dsc}</small>` : ""}</span>${v ? `<b class="dv">${v}</b>` : ""}<span class="chev" aria-hidden="true">›</span></button>`; };
   const q = sl.q ? "★".repeat(sl.q) + "☆".repeat(5 - sl.q) : "";
   const actTxt = acts.map(a => esc(a.type) + (a.km ? " · " + fmtKm(a.km) : "") + (a.min ? " · " + fmtActDur(a.min) : "")).join("  ·  ");
   const SHN = { sleep: "Sueño", sup: "Suplementos", ses: "Entrenos del día", steps: "Pasos", peso: "Peso", act: "Actividad", note: "Notas del día", cyc: "Ciclo", food: "Comidas", menu: "Menú de la semana" };
@@ -4075,26 +4075,26 @@ function viewDiary() {
       <div class="wrow2"><label class="muted" for="slBed">${T("Acostarse")}</label><input type="time" id="slBed" value="${esc(sl.bed || "")}">
         <label class="muted" for="slWake">${T("Levantarse")}</label><input type="time" id="slWake" value="${esc(sl.wake || "")}"></div>
       <div class="row" style="margin-top:10px;align-items:center"><span class="muted" style="font-size:.85rem">${T("Calidad")}</span>
-        <div class="stars" role="group" aria-label="${T("Calidad")}">${[1, 2, 3, 4, 5].map(q => `<button data-slq="${q}" class="${(sl.q || 0) >= q ? "on" : ""}" aria-label="${q}/5" aria-pressed="${sl.q === q}"></button>`).join("")}</div>
+        <div class="stars" role="group" aria-label="${T("Calidad")}">${[1, 2, 3, 4, 5].map(q => `<button data-slq="${esc(q)}" class="${(sl.q || 0) >= q ? "on" : ""}" aria-label="${q}/5" aria-pressed="${sl.q === q}"></button>`).join("")}</div>
         <span class="spacer"></span><b>${dur !== null ? fmtHM(dur) : ""}</b></div>
       <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("La noche que termina este día.")}</p>
     </div>`,
     sup: `    <div class="sb-head"><span style="flex:1"></span><button class="btn ghost small" data-act="suppedit">${manage ? T("Hecho") : T("Gestionar")}</button></div>
     <div class="panel">
       ${manage ? `${DY.supps().map(x => `<div class="supm${x.archived ? " arch" : ""}">
-          <input type="text" value="${esc(x.name)}" data-sn="${x.id}" aria-label="${T("Nombre")}" placeholder="${T("Nombre")}">
-          <input type="text" value="${esc(x.dose ?? "")}" data-sd="${x.id}" aria-label="${T("Dosis")}" placeholder="${T("Dosis")}" inputmode="decimal">
-          <input type="text" value="${esc(x.unit || "")}" data-su="${x.id}" aria-label="${T("Unidad")}" placeholder="${T("Unidad")}">
-          <input type="text" value="${esc(x.when || "")}" data-sw="${x.id}" aria-label="${T("Momento")}" placeholder="${T("Momento (opcional)")}">
-          <button class="btn small" data-sarch="${x.id}">${x.archived ? T("Reactivar") : T("Pausar")}</button>
-          <button class="x" data-sdel="${x.id}" aria-label="${T("Eliminar")}">×</button></div>`).join("")}
+          <input type="text" value="${esc(x.name)}" data-sn="${esc(x.id)}" aria-label="${T("Nombre")}" placeholder="${T("Nombre")}">
+          <input type="text" value="${esc(x.dose ?? "")}" data-sd="${esc(x.id)}" aria-label="${T("Dosis")}" placeholder="${T("Dosis")}" inputmode="decimal">
+          <input type="text" value="${esc(x.unit || "")}" data-su="${esc(x.id)}" aria-label="${T("Unidad")}" placeholder="${T("Unidad")}">
+          <input type="text" value="${esc(x.when || "")}" data-sw="${esc(x.id)}" aria-label="${T("Momento")}" placeholder="${T("Momento (opcional)")}">
+          <button class="btn small" data-sarch="${esc(x.id)}">${x.archived ? T("Reactivar") : T("Pausar")}</button>
+          <button class="x" data-sdel="${esc(x.id)}" aria-label="${T("Eliminar")}">×</button></div>`).join("")}
         <button class="btn small" style="margin-top:10px" data-act="suppadd">${T("Añadir suplemento")}</button>
         <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("Pausar lo oculta del diario sin borrar su historial.")}</p>`
       : sp.length ? sp.map(x => { const v = taken[x.id] || {}; return `<div class="supr">
-          <button class="check ${v.taken ? "on" : ""}" data-stake="${x.id}" aria-pressed="${!!v.taken}" aria-label="${T("Tomado")}: ${esc(x.name)}">${CHECK}</button>
+          <button class="check ${v.taken ? "on" : ""}" data-stake="${esc(x.id)}" aria-pressed="${!!v.taken}" aria-label="${T("Tomado")}: ${esc(x.name)}">${CHECK}</button>
           <div style="flex:1;min-width:0"><div>${esc(x.name)}${x.when ? ` <span class="muted" style="font-size:.8rem">· ${esc(x.when)}</span>` : ""}</div>
-            <input type="text" class="snote" data-snote="${x.id}" value="${esc(v.note || "")}" placeholder="${T("Nota")}" aria-label="${T("Nota")}: ${esc(x.name)}"></div>
-          <input type="text" class="samt" data-samt="${x.id}" value="${esc(v.amount ?? x.dose ?? "")}" inputmode="decimal" aria-label="${T("Cantidad")}: ${esc(x.name)}"><span class="muted" style="font-size:.8rem;min-width:28px">${esc(x.unit || "")}</span>
+            <input type="text" class="snote" data-snote="${esc(x.id)}" value="${esc(v.note || "")}" placeholder="${T("Nota")}" aria-label="${T("Nota")}: ${esc(x.name)}"></div>
+          <input type="text" class="samt" data-samt="${esc(x.id)}" value="${esc(v.amount ?? x.dose ?? "")}" inputmode="decimal" aria-label="${T("Cantidad")}: ${esc(x.name)}"><span class="muted" style="font-size:.8rem;min-width:28px">${esc(x.unit || "")}</span>
         </div>`; }).join("")
       : `<p class="muted" style="margin:0">${T("Aún no tienes suplementos. Añádelos con Gestionar.")}</p>`}
     </div>`,
@@ -4106,21 +4106,21 @@ function viewDiary() {
     peso: `    <div class="panel">
       <input type="hidden" id="wDate" value="${k}">
       <div class="wrow"><label class="muted" for="wKg" style="font-size:.85rem">${T("Peso en kg")}</label><input id="wKg" type="text" inputmode="decimal" value="${dayW ? fmtNum(dayW.kg) : ""}" placeholder="${lastW ? fmtNum(lastW.kg) : "kg"}"><button class="btn primary small" data-act="w-add">${T("Guardar")}</button></div>
-      ${dayW ? `<button class="btn ghost small danger" style="margin-top:8px" data-wdel="${dayW.id}">${T("Borrar registro")}</button>` : ""}
+      ${dayW ? `<button class="btn ghost small danger" style="margin-top:8px" data-wdel="${esc(dayW.id)}">${T("Borrar registro")}</button>` : ""}
       <p class="muted" style="font-size:.8rem;margin:12px 0 0">${W.goal() ? `${T("Objetivo")}: ${fmtW(W.goal())} · ` : ""}<button class="verb" data-act="go-perfil">${T("Objetivo y recordatorio, en tu perfil")}</button></p>
-            ${W.list().length ? `<div style="margin-top:12px">${W.list().slice(-6).reverse().map(x => `<div class="rowx" style="padding:6px 0;border-top:1px solid var(--line);align-items:center"><span>${new Date(x.t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" })} · <b>${fmtW(x.kg)}</b></span><button class="x" data-wdel="${x.id}" aria-label="${T("Borrar registro")}">×</button></div>`).join("")}</div>` : ""}
+            ${W.list().length ? `<div style="margin-top:12px">${W.list().slice(-6).reverse().map(x => `<div class="rowx" style="padding:6px 0;border-top:1px solid var(--line);align-items:center"><span>${new Date(x.t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" })} · <b>${fmtW(x.kg)}</b></span><button class="x" data-wdel="${esc(x.id)}" aria-label="${T("Borrar registro")}">×</button></div>`).join("")}</div>` : ""}
     </div>`,
     food: foodSheet(k, e),
     menu: menuSheet(k),
     note: `    <div class="panel">
       <textarea class="autofit" id="dNote" rows="3" placeholder="${T("Cómo ha ido, por qué no se ha podido entrenar, molestias…")}">${esc(e.note || "")}</textarea>
-      <div class="chips">${TAGS.map(([tk, tn]) => `<button data-dtag="${tk}" class="${(e.tags || []).includes(tk) ? "on" : ""}" aria-pressed="${(e.tags || []).includes(tk)}">${T(tn)}</button>`).join("")}</div>
+      <div class="chips">${TAGS.map(([tk, tn]) => `<button data-dtag="${esc(tk)}" class="${(e.tags || []).includes(tk) ? "on" : ""}" aria-pressed="${(e.tags || []).includes(tk)}">${T(tn)}</button>`).join("")}</div>
     </div>`
   };
   const sh = state.dsheet && SHB[state.dsheet] ? `<div class="modal" role="dialog" aria-modal="true" aria-label="${T(SHN[state.dsheet])}"><div class="mbox dsh">
       ${mHead("dshT", T(SHN[state.dsheet]), "dsheet-close")}
       ${SHB[state.dsheet]}
-      ${state.dsheet === "food" || state.dsheet === "menu" ? "" : `<button class="dlink" data-dgo="${state.dsheet}">${T("Ver en Progreso")} →</button>`}</div></div>` : "";
+      ${state.dsheet === "food" || state.dsheet === "menu" ? "" : `<button class="dlink" data-dgo="${esc(state.dsheet)}">${T("Ver en Progreso")} →</button>`}</div></div>` : "";
   return `
     <div class="dnav">
       <button class="mv" data-dmove="-1" aria-label="${T("Día anterior")}">‹</button>
@@ -4144,7 +4144,7 @@ function viewDiary() {
       ${tile("food", T("Comidas"), ...foodTile(e))}
       ${tile("note", T("Notas del día"), "", [(e.note || "").trim() ? esc(e.note.trim().slice(0, 60)) + (e.note.trim().length > 60 ? "…" : "") : "", (e.tags || []).map(x => T((TAGS.find(z => z[0] === x) || [0, x])[1])).join(" · ")].filter(Boolean).join(" · "), !!(e.note || "").trim() || !!(e.tags || []).length)}`;
       return `${tl.trim() ? `<div class="lgroup dlist">${tl}</div>` : `<p class="muted" style="margin:14px 4px 0">${T("Nada anotado este día")}</p>`}
-      ${miss.length ? `<p class="addh">${T("Añadir a este día")}</p><div class="lgroup dlist dadd" role="group" aria-label="${T("Añadir a este día")}">${miss.map(([kk, l]) => `<button class="srow drow" data-dsh="${kk}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[kk] || DICO.note}</svg></span><span class="t">${l}</span><span class="dplus" aria-hidden="true">+</span></button>`).join("")}</div>` : ""}`; })()}
+      ${miss.length ? `<p class="addh">${T("Añadir a este día")}</p><div class="lgroup dlist dadd" role="group" aria-label="${T("Añadir a este día")}">${miss.map(([kk, l]) => `<button class="srow drow" data-dsh="${esc(kk)}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[kk] || DICO.note}</svg></span><span class="t">${l}</span><span class="dplus" aria-hidden="true">+</span></button>`).join("")}</div>` : ""}`; })()}
     ${sh}${state.dsheet === "menu" && state.menuEd ? menuEditor() : ""}`;
 }
 
@@ -4411,7 +4411,7 @@ function suplLog(now) {
     const cells = days.map(t => { const k = dayKey(t), v = all[k]?.supp?.[x.id], lbl = new Date(t).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" });
       if (t < since && !v?.taken) return `<span class="sd na" aria-hidden="true"></span>`;
       ex++; if (v?.taken) tk++;
-      return `<button class="sd${v?.taken ? " on" : ""}" data-day="${k}" title="${esc(lbl)}${v?.taken && v.amount ? " · " + esc(v.amount) : ""}" aria-label="${esc(x.name)} · ${esc(lbl)} · ${v?.taken ? T("Tomado") : T("No tomado")}"></button>`; }).join("");
+      return `<button class="sd${v?.taken ? " on" : ""}" data-day="${esc(k)}" title="${esc(lbl)}${v?.taken && v.amount ? " · " + esc(v.amount) : ""}" aria-label="${esc(x.name)} · ${esc(lbl)} · ${v?.taken ? T("Tomado") : T("No tomado")}"></button>`; }).join("");
     return `<span class="sn">${esc(x.name)}</span><span class="sc">${tk}/${ex}</span>${cells}`;
   }).join("");
   return `<h3 style="font-size:.95rem;margin:18px 0 0">${T("Registro de tomas · 14 días")}</h3>
@@ -4456,7 +4456,7 @@ function dayNoteModal() {
       ${o.ex.length ? `<div class="dnsrc">${T("Ejercicios")}</div>${o.ex.map(e => `<div><b style="font-weight:600">${esc(e.n)}</b>${e.from ? ` · ⇄ ${T("en lugar de {x}", { x: esc(e.from) })}` : ""}${e.note ? ` · ✎ ${esc(e.note)}` : ""}</div>`).join("")}` : ""}
       ${o.act.length ? `<div class="dnsrc">${T("Actividad")}</div>${o.act.map(a => `<div>${esc(a.n)} · ${esc(a.note)}</div>`).join("")}` : ""}
       ${o.sup.length ? `<div class="dnsrc">${T("Suplementos")}</div>${o.sup.map(a => `<div>${esc(a.n)} · ${esc(a.note)}</div>`).join("")}` : ""}
-      ${one ? "" : `<button class="btn small" style="margin-top:8px" data-day="${o.k}">${T("Abrir en el Diario")}</button>`}</div>`).join("") : `<p class="muted">${T("Sin notas en este periodo.")}</p>`}
+      ${one ? "" : `<button class="btn small" style="margin-top:8px" data-day="${esc(o.k)}">${T("Abrir en el Diario")}</button>`}</div>`).join("") : `<p class="muted">${T("Sin notas en este periodo.")}</p>`}
     <div class="row" style="margin-top:14px">${one ? `<button class="btn" style="flex:1" data-day="${days[0].k}">${T("Abrir en el Diario")}</button>` : ""}<button class="btn primary" style="flex:1" data-act="dnote-close">${T("Cerrar")}</button></div>
   </div></div>`;
 }
@@ -4468,7 +4468,7 @@ function sbNotas(now) {
   if (!keys.length) return `<div class="panel muted">${lbl}${T("Sin notas en este periodo.")}</div>`;
   const items = keys.slice(0, 8).map(dayNotes);
   return `<div class="panel">${lbl}${Object.keys(cnt).length ? `<div class="chips" style="margin-top:0">${TAGS.filter(([t]) => cnt[t]).map(([t, n]) => `<span class="chip">${T(n)} · ${cnt[t]}</span>`).join("")}</div>` : ""}
-    ${items.map(o => `<button class="noteb" data-dnote="${o.k}"><span class="muted" style="font-size:.8rem">${new Date(keyTime(o.k)).toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })}</span><span>${tagChips(o.tags)} ${esc((x => x.length > 140 ? x.slice(0, 140) + "…" : x)(noteSnip(o)))}</span></button>`).join("")}
+    ${items.map(o => `<button class="noteb" data-dnote="${esc(o.k)}"><span class="muted" style="font-size:.8rem">${new Date(keyTime(o.k)).toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })}</span><span>${tagChips(o.tags)} ${esc((x => x.length > 140 ? x.slice(0, 140) + "…" : x)(noteSnip(o)))}</span></button>`).join("")}
     ${keys.length > 8 ? `<p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Y {n} días más en el Diario.", { n: keys.length - 8 })}</p>` : ""}</div>`;
 }
 const SB_CAT = { carga: "ent", esfuerzo: "ent", ciclo: "hab", objetivos: "ent", resumen: "ent", records: "ent", constancia: "ent", ejercicios: "ent", equilibrio: "ent", reparto: "ent", horario: "ent", peso: "-", sueno: "hab", pasos: "hab", actividad: "hab", suplementos: "hab", notas: "hab" };
@@ -4501,7 +4501,7 @@ function statsOrder() {
 }
 /* Resumen: cuatro tarjetas fijas (semana, constancia, récords y peso); el detalle, en sus pestañas */
 function viewResumen(S, IX, now) {
-  const card = (t, body, to, more) => `<section class="rcard"><div class="rch"><h2>${t}</h2>${to ? `<button class="lnk" ${to === "peso" ? `data-act="peso-open"` : `data-scat="${to}"`}>${more} ›</button>` : ""}</div>${body}</section>`;
+  const card = (t, body, to, more) => `<section class="rcard"><div class="rch"><h2>${t}</h2>${to ? `<button class="lnk" ${to === "peso" ? `data-act="peso-open"` : `data-scat="${esc(to)}"`}>${more} ›</button>` : ""}</div>${body}</section>`;
   const kp = l => `<div class="kpr">${l.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("")}</div>`;
   /* Esta semana */
   const wk = weekStart(now), inWk = S.filter(s => s.start >= wk), tW = inWk.reduce((a, s) => a + Math.max(0, (s.end || s.start) - s.start), 0);
@@ -4546,10 +4546,10 @@ function viewStats() {
     ${utabs(SB_TABS.map(([k, l]) => [k, T(l)]), cat, "scat", T("Progreso"))}${viewResumen(S, IX, now)}`;
   return `<div class="phead"><h1>${T("Progreso")}</h1><button class="btn ghost small" data-act="statsedit">${ed ? T("Hecho") : T("Ordenar")}</button></div>
     ${utabs(SB_TABS.map(([k, l]) => [k, T(l)]), cat, "scat", T("Progreso"))}
-    ${cat === "hab" ? `<div class="perrow"><span>${T("Periodo")}</span>${[7, 30, 90].map(p => `<button data-sper="${p}" aria-pressed="${per === p}">${p} ${T("d")}</button>`).join("")}</div>` : ""}
+    ${cat === "hab" ? `<div class="perrow"><span>${T("Periodo")}</span>${[7, 30, 90].map(p => `<button data-sper="${esc(p)}" aria-pressed="${per === p}">${p} ${T("d")}</button>`).join("")}</div>` : ""}
     ${ed ? `<p class="muted" style="font-size:.85rem;margin:8px 0 0">${T("Ordena con ↑ ↓ y elige qué bloques ver.")}</p>` : ""}
-    ${ord.map((k, i) => `<section class="sblock${ed && hid.includes(k) ? " hidb" : ""}" data-sb="${k}"><div class="sb-head"><h2>${T(SBLOCKS[k][0])}</h2>${ed ? `
-      <button class="btn small" data-shide="${k}" aria-pressed="${!hid.includes(k)}">${hid.includes(k) ? T("Oculto") : T("Visible")}</button>
+    ${ord.map((k, i) => `<section class="sblock${ed && hid.includes(k) ? " hidb" : ""}" data-sb="${esc(k)}"><div class="sb-head"><h2>${T(SBLOCKS[k][0])}</h2>${ed ? `
+      <button class="btn small" data-shide="${esc(k)}" aria-pressed="${!hid.includes(k)}">${hid.includes(k) ? T("Oculto") : T("Visible")}</button>
       <button class="mv" data-mv="${k}:-1" aria-label="${T("Subir")} ${T(SBLOCKS[k][0])}" ${i === 0 ? "disabled" : ""}>↑</button>
       <button class="mv" data-mv="${k}:1" aria-label="${T("Bajar")} ${T(SBLOCKS[k][0])}" ${i === ord.length - 1 ? "disabled" : ""}>↓</button>` : ""}</div>
       ${ed ? "" : SBLOCKS[k][1](S, IX, now)}</section>`).join("")}`;
@@ -4638,7 +4638,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.`;
-const item = (t, d, act, label, primary) => `<div class="data-item"><div style="flex:1"><div class="t">${t}</div><div class="d">${d}</div></div><button class="btn small${primary ? " primary" : ""}" data-act="${act}">${label}</button></div>`;
+const item = (t, d, act, label, primary) => `<div class="data-item"><div style="flex:1"><div class="t">${t}</div><div class="d">${d}</div></div><button class="btn small${primary ? " primary" : ""}" data-act="${esc(act)}">${label}</button></div>`;
 function viewData() {
   const lastBk = LS.get("wk.lastBackup", 0), sel = SET_GROUPS.some(g => g[0] === state.setTab) ? state.setTab : null, cur = sel || "entreno";
   const P = {
@@ -4673,7 +4673,7 @@ function viewData() {
     </div>
     <h2>${T("Mi material")}</h2>
     <div class="panel"><p class="muted" style="font-size:.85rem;margin:0">${T("Marca lo que tienes. En el catálogo, lo demás se ve en naranja y se puede ocultar. Sin nada marcado, no se filtra.")}</p>
-      <div class="matsel">${MAT_SEL().map(([k, [n]]) => `<label><input type="checkbox" data-myeq="${k}" ${myEquip()?.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div></div>` : ""}
+      <div class="matsel">${MAT_SEL().map(([k, [n]]) => `<label><input type="checkbox" data-myeq="${esc(k)}" ${myEquip()?.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div></div>` : ""}
     <h2>${T("Catálogo de ejercicios")}</h2>
     <div class="lgroup">
       ${srowS("catChk", T("Usar el catálogo"), catOn(), catOn() ? (CAT ? T("{n} ejercicios con ficha y progresión", { n: CAT.exercises.length }) : T("Cargando…")) : T("Desactivado: solo tus ejercicios"))}
@@ -4698,11 +4698,11 @@ function viewData() {
     <h2>${T("Idioma")}</h2>
     <div class="lgroup"><div class="srow"><label class="t" for="langSel">${T("Idioma de la app")}</label><select id="langSel"><option value="auto" ${LS.get("wk.lang", null) ? "" : "selected"}>${T("Del dispositivo")}</option>${Object.entries(LANGS).map(([k, v]) => `<option value="${k}" lang="${k}" ${LS.get("wk.lang", null) === k ? "selected" : ""}>${v.name}</option>`).join("")}</select></div></div>
     <h2>${T("Tema")}</h2>
-    <div class="seg" role="group" aria-label="${T("Tema")}">${THEMES.map(([k, n, d]) => `<button data-theme-set="${k}" class="${curTheme() === k ? "on" : ""}" aria-pressed="${curTheme() === k}">${T(n)}<small>${T(d)}</small></button>`).join("")}</div>
+    <div class="seg" role="group" aria-label="${T("Tema")}">${THEMES.map(([k, n, d]) => `<button data-theme-set="${esc(k)}" class="${curTheme() === k ? "on" : ""}" aria-pressed="${curTheme() === k}">${T(n)}<small>${T(d)}</small></button>`).join("")}</div>
 `,
     avisos: `
     <p class="muted" style="margin:0 0 12px">${T("Avisos durante el entreno")}</p>
-    <div class="panel"><div class="seg" role="group" aria-label="${T("Avisos durante el entreno")}">${FX.map(([k, n]) => `<button data-fx="${k}" class="${fxMode() === k ? "on" : ""}" aria-pressed="${fxMode() === k}">${T(n)}</button>`).join("")}</div>
+    <div class="panel"><div class="seg" role="group" aria-label="${T("Avisos durante el entreno")}">${FX.map(([k, n]) => `<button data-fx="${esc(k)}" class="${fxMode() === k ? "on" : ""}" aria-pressed="${fxMode() === k}">${T(n)}</button>`).join("")}</div>
       <p class="muted" style="font-size:.85rem;margin:10px 0 0">${fxMode() === "off" ? T("Sin pitidos ni vibración: solo la cuenta atrás y el destello en pantalla.") : fxMode() === "vib" ? T("Útil con auriculares o si entrenas con gente al lado. Si no vibra, revisa No molestar y la vibración del sistema.") : T("El pitido usa el volumen multimedia. Si no vibra, revisa No molestar y la vibración del sistema.")}</p>
       ${fxMode() === "off" ? "" : `<button class="btn small" style="margin-top:10px" data-act="testfx">${T("Probar")}</button>`}</div>
     ${isNative() ? `<div class="panel" style="margin-top:12px"><label class="shopt" style="border:0;padding:0"><span>${T("Notificación con la cuenta atrás")}<small class="muted" style="display:block;font-size:.8rem;font-weight:400">${T("Mientras entrenas, la sesión y la cuenta atrás siguen en una notificación, con Pausa y Saltar, y avisa al acabar aunque salgas de Usus o apagues la pantalla.")}</small></span><input type="checkbox" role="switch" id="tmrNotif" ${LS.get("wk.tmrNotif", true) !== false ? "checked" : ""}></label></div>` : ""}
@@ -4744,7 +4744,7 @@ function viewData() {
   };
   const G = SET_GROUPS.find(g => g[0] === cur);
   return `<div class="ssplit${sel ? " hasdet" : ""}"><div class="slist"><div class="phead"><h1>${T("Ajustes")}</h1></div>
-    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${i ? "" : setFoldBtn(b)}${!i && !setFoldOpen() ? "" : b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${k}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
+    ${SET_BLOCKS.map((b, i) => `<div class="lgroup sblk${i ? "" : " hl"}">${i ? "" : setFoldBtn(b)}${!i && !setFoldOpen() ? "" : b.map(k => SET_GROUPS.find(g => g[0] === k)).map(([k, n, ic]) => `<button class="lrow${k === cur ? " cur" : ""}" data-stab="${esc(k)}" aria-current="${k === sel}"><span class="lico">${k === "nostr" && NS.cfg() ? nsAvatar(NS.cfg(), 34) : SICO[ic]}</span><span class="t"><b>${T(n)}</b><small>${setSub(k, lastBk)}</small></span><span class="chev" aria-hidden="true">›</span></button>`).join("")}</div>`).join("")}
     <p class="sub" style="margin:12px 4px 0">${TN(state.routines.length, "{n} rutina", "{n} rutinas")} · ${TN(state.sessions.length, "{n} sesión", "{n} sesiones")}</p></div>
     <section class="sdet" aria-labelledby="sdT"><button class="back" data-back="set">‹ ${T("Ajustes")}</button><h2 class="sdh" id="sdT">${T(G[1])}</h2>${P[cur]}</section></div>`;
 }
@@ -5094,7 +5094,7 @@ function welcomeModal() {
   else if (st === "mat") body = `
     <h2 id="wlT" style="margin:0 0 6px">${T("Mi material")}</h2>
     <p class="muted" style="margin:0">${T("Marca lo que tienes. En el catálogo, lo demás se ve en naranja y se puede ocultar. Sin nada marcado, no se filtra.")}</p>
-    <div class="matsel">${MAT_SEL().map(([k, [n]]) => `<label><input type="checkbox" data-myeq="${k}" ${myEquip()?.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div>
+    <div class="matsel">${MAT_SEL().map(([k, [n]]) => `<label><input type="checkbox" data-myeq="${esc(k)}" ${myEquip()?.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div>
     <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Opcional. Se puede cambiar en Ajustes → Entreno.")}</p>${next()}`;
   else body = `
     <h2 id="wlT" style="margin:0 0 6px">${T("¿Cómo quieres empezar?")}</h2>
@@ -5235,7 +5235,7 @@ function savedModal() {
     <p class="muted" style="margin:2px 0 0">${esc(s.routine || T("Sesión libre"))}</p></div>
     <div class="svst"><div><b>${fmtDur(s.end - s.start)}</b><small>${T("duración")}</small></div><div><b>${s.exercises.length}</b><small>${T("ejercicios")}</small></div><div><b>${doneSets(s)}</b><small>${T("series")}</small></div></div>
     ${pemBlock(s)}${swapAskBlock(s)}${progCards()}
-    <div class="row"><button class="btn" style="flex:1" data-act="saved-close">${T("Hecho")}</button><button class="btn primary shbtn" style="flex:1" data-shsess="${s.id}">${SHARE_ICO}${T("Compartir")}</button></div>
+    <div class="row"><button class="btn" style="flex:1" data-act="saved-close">${T("Hecho")}</button><button class="btn primary shbtn" style="flex:1" data-shsess="${esc(s.id)}">${SHARE_ICO}${T("Compartir")}</button></div>
     ${NS.cfg() && !nsRO() ? `<button class="btn nsbtn" style="width:100%;margin-top:8px" data-act="saved-nostr">${NS_ICO}${T("Publicar en Nostr")}</button>` : ""}
   </div></div>`;
 }
@@ -5282,7 +5282,7 @@ function shareRoutModal() {
     <p class="muted" style="font-size:.85rem;margin:6px 0 10px">${T("{n} de {m} seleccionadas · sin tus sesiones ni registros.", { n: sel.size, m: state.routines.length })}</p>
     <div class="rsl">${rGroups().map(([v, rs]) => { const k = rs.filter(r => sel.has(r.id)).length;
       return `<button class="rsg" data-rsg="${esc(v)}" aria-pressed="${k === rs.length}">${box(k === rs.length)}<b>${esc(gName(v))}</b><small>${k}/${rs.length}</small></button>`
-        + rs.map(r => `<button class="rsr" data-rsr="${r.id}" aria-pressed="${sel.has(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join(""); }).join("")}</div>
+        + rs.map(r => `<button class="rsr" data-rsr="${esc(r.id)}" aria-pressed="${sel.has(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join(""); }).join("")}</div>
     ${p ? `<label class="shopt" style="margin-top:10px"><span>${T("Incluir plan de progresión")}<small class="muted" style="display:block;font-size:.78rem">${T("Fases, semanas y descargas. No tu fecha de inicio ni la de revisión.")}</small></span><input type="checkbox" role="switch" id="rsPlan" ${sh.plan ? "checked" : ""}></label>` : ""}
     ${miss.length ? `<p style="font-size:.8rem;color:var(--accent);margin:6px 0 0">${T("El plan usa la variante {v}, que no va incluida: esas semanas quedarán sin rutina.", { v: miss.join(", ") })}</p>` : ""}
     <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="rs-file" ${sel.size ? "" : "disabled"}>${T("Archivo")}</button><button class="btn primary shbtn" style="flex:1" data-act="rs-link" ${sel.size ? "" : "disabled"}>${SHARE_ICO}${T("Enlace")}</button></div>
@@ -5329,7 +5329,7 @@ function incomingModal() {
     <p class="muted" style="font-size:.85rem;margin:0 0 10px">${T("Revisa y elige qué añadir. No se borra nada de lo que ya tienes.")}</p>
     ${inc.routines.length && mt.every(m => m?.same) ? `<p class="dupw" role="alert" style="font-size:.9rem;margin:0 0 10px">⚠ ${inc.routines.length === 1 ? T("Ya tienes esta rutina, igual.") : T("Ya tienes todas estas rutinas, iguales.")}</p>` : ""}
     ${inc.routines.length ? `<div class="rsl">${inc.routines.map((r, i) => { const mm = mt[i], m = mm?.r, upd = m && inc.mode[i] !== "new";
-      return `<div class="rsrow"><button class="rsr" style="padding-left:12px" data-inr="${i}" aria-pressed="${sel.has(i)}">${box(sel.has(i))}<span style="flex:1;min-width:0">${esc(r.name)}<small class="muted" style="display:block;font-size:.78rem">${T("{e} ejercicios · {s} series", { e: r.exercises.length, s: r.exercises.reduce((a, e) => a + e.sets, 0) })}</small></span></button>
+      return `<div class="rsrow"><button class="rsr" style="padding-left:12px" data-inr="${esc(i)}" aria-pressed="${sel.has(i)}">${box(sel.has(i))}<span style="flex:1;min-width:0">${esc(r.name)}<small class="muted" style="display:block;font-size:.78rem">${T("{e} ejercicios · {s} series", { e: r.exercises.length, s: r.exercises.reduce((a, e) => a + e.sets, 0) })}</small></span></button>
         ${mm ? `<div class="rsmode"><small class="dupw">⚠ ${mm.same ? T("Ya la tienes igual: «{x}»", { x: esc(m.name) }) : mm.oid && !mm.sim ? T("Ya la tienes: «{x}»", { x: esc(m.name) }) : T("Se parece un {p} % a «{x}», que ya tienes", { p: Math.round(mm.sim * 100), x: esc(m.name) })}</small>${sel.has(i) ? `<div class="rsseg"><button data-inm="${i}:upd" class="${upd ? "on" : ""}" aria-pressed="${upd}">${T("Actualizar")}</button><button data-inm="${i}:new" class="${upd ? "" : "on"}" aria-pressed="${!upd}">${T("Añadir como nueva")}</button></div>` : ""}</div>` : ""}</div>`; }).join("")}</div>` : ""}
     ${p ? `<label class="shopt" style="margin-top:10px"><span>${T("Añadir el plan de progresión")}<small class="muted" style="display:block;font-size:.78rem">${esc(phs)}. ${T("Empieza hoy.")}${PL.get() ? " " + T("Pasa a ser el plan activo; el actual queda guardado en Mis planes.") : ""}</small></span><input type="checkbox" role="switch" id="inPlan" ${inc.withPlan ? "checked" : ""}></label>` : ""}
     <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("Si ya tienes una rutina con el mismo nombre, se añade como «(2)».")} ${T("Al actualizar se cambian los ejercicios; el nombre, los días, la variante y tus sesiones no se tocan.")}</p>
@@ -5451,7 +5451,7 @@ function profPickModal() {
     ${mHead("ppT", T("Perfiles"), "prof-pick-close")}
     <p class="muted" style="font-size:.85rem;margin:4px 0 10px">${T("Cada perfil tiene sus propios datos y ajustes.")}</p>
     ${state.active ? `<div class="panel" style="border-color:var(--danger);margin-bottom:10px;font-size:.9rem">${T("Hay una sesión en curso. Termínala o descártala para cambiar de perfil.")}</div>` : ""}
-    <div class="plist">${PROFS().map(p => `<button class="pitem${p.id === PROF ? " on" : ""}" data-pswitch="${p.id}">${profAv(p, 40)}<span style="flex:1;min-width:0"><b>${esc(profName(p))}</b><small>${T("{n} sesiones", { n: profSessions(p.id) })}</small></span>${p.id === PROF ? `<span class="ptick">${CHECK}</span>` : ""}</button>`).join("")}</div>
+    <div class="plist">${PROFS().map(p => `<button class="pitem${p.id === PROF ? " on" : ""}" data-pswitch="${esc(p.id)}">${profAv(p, 40)}<span style="flex:1;min-width:0"><b>${esc(profName(p))}</b><small>${T("{n} sesiones", { n: profSessions(p.id) })}</small></span>${p.id === PROF ? `<span class="ptick">${CHECK}</span>` : ""}</button>`).join("")}</div>
     <button class="btn" style="width:100%;margin-top:10px" data-act="prof-add">+ ${T("Añadir perfil")}</button>
   </div></div>`;
 }
@@ -5487,18 +5487,18 @@ function profFormModal() {
     <label class="muted" for="pfName" style="font-size:.85rem;display:block;margin-top:12px">${T("Nombre")}</label>
     <input type="text" id="pfName" maxlength="20" value="${esc(f.name)}" placeholder="${T("Ej. Cristina")}">
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Sexo")}</span>
-    <div class="psex">${["m", "f"].map(s => `<button data-pfsex="${s}" class="${f.sex === s ? "on" : ""}" aria-pressed="${f.sex === s}">${profAv(null, 48, s, f.sex === s ? f.color : "#6f6253")}<span>${T(SEXN[s])}</span></button>`).join("")}</div>
+    <div class="psex">${["m", "f"].map(s => `<button data-pfsex="${esc(s)}" class="${f.sex === s ? "on" : ""}" aria-pressed="${f.sex === s}">${profAv(null, 48, s, f.sex === s ? f.color : "#6f6253")}<span>${T(SEXN[s])}</span></button>`).join("")}</div>
     <p class="muted" style="font-size:.78rem;margin:6px 0 0">${T("No se podrá cambiar una vez creado el perfil.")}</p>
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Color")}</span>
-    <div class="pcols">${PCOLORS.map(c => `<button data-pfcol="${c}" style="background:${c}" aria-pressed="${f.color === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
+    <div class="pcols">${PCOLORS.map(c => `<button data-pfcol="${esc(c)}" style="background:${c}" aria-pressed="${f.color === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
     ${f.sex === "f" ? `<div class="pcyc"><label class="pcyh"><b>${T("Registro de la regla")}</b><input type="checkbox" role="switch" id="pfCyc" ${f.cyc ? "checked" : ""}></label>${CYC_INFO()}</div>` : ""}
     ${f.forMain ? "" : `<label class="pcat pcyh"><span><b>${T("Catálogo de ejercicios")}</b><small class="muted" style="display:block;font-size:.8rem">${T("Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.")}</small></span><input type="checkbox" role="switch" id="pfCat" ${f.cat ? "checked" : ""}></label>
       <h3 class="wh">${T("Empezar con")}</h3>
       <button class="popt${f.from === "empty" ? " on" : ""}" data-pffrom="empty"><i></i><span><b>${T("Vacío")}</b><small>${T("Sin rutinas.")}</small></span></button>
       <button class="popt${f.from === "copy" ? " on" : ""}" data-pffrom="copy"><i></i><span><b>${PROFS().length > 1 ? T("Rutinas de otro perfil") : T("Copiar rutinas de {x}", { x: esc(profName(curProf())) })}</b><small>${T("Solo las rutinas. Ningún registro.")}</small></span></button>
-      ${f.from === "copy" ? `${PROFS().length > 1 ? `<div class="row" style="margin:4px 0 8px">${PROFS().map(p => `<button class="btn small pchip2${f.src === p.id ? " on" : ""}" data-pfsrc="${p.id}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>` : ""}
+      ${f.from === "copy" ? `${PROFS().length > 1 ? `<div class="row" style="margin:4px 0 8px">${PROFS().map(p => `<button class="btn small pchip2${f.src === p.id ? " on" : ""}" data-pfsrc="${esc(p.id)}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>` : ""}
         ${srcR.length ? `<div class="row" style="margin:8px 0 6px"><span class="muted" style="font-size:.85rem;flex:1">${T("{n} de {m} seleccionadas", { n: srcR.filter(r => sel.has(r.id)).length, m: srcR.length })}</span><button class="btn ghost small" data-act="pf-all">${T("Todas")}</button><button class="btn ghost small" data-act="pf-none">${T("Ninguna")}</button></div>
-        <div class="rsl">${srcR.map(r => `<button class="rsr" style="padding-left:12px" data-pfr="${r.id}" aria-pressed="${sel.has(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>` : `<p class="muted" style="font-size:.85rem">${T("Ese perfil no tiene rutinas.")}</p>`}` : ""}`}
+        <div class="rsl">${srcR.map(r => `<button class="rsr" style="padding-left:12px" data-pfr="${esc(r.id)}" aria-pressed="${sel.has(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>` : `<p class="muted" style="font-size:.85rem">${T("Ese perfil no tiene rutinas.")}</p>`}` : ""}`}
     <button class="btn primary" style="width:100%;margin-top:14px" data-act="pf-next">${f.forMain ? T("Continuar") : T("Crear perfil")}</button>
   </div></div>`;
 }
@@ -5537,7 +5537,7 @@ function profEditModal() {
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Sexo")}</span>
     <div class="panel row" style="padding:8px 12px;gap:10px;flex-wrap:nowrap">${profAv({ ...p, color: col }, 28)}<span style="flex:1">${T(SEXN[p.sex] || "—")}</span><span class="muted" style="font-size:.78rem">${T("No se puede cambiar")}</span></div>
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Color")}</span>
-    <div class="pcols">${PCOLORS.map(c => `<button data-pecol="${c}" style="background:${c}" aria-pressed="${col === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
+    <div class="pcols">${PCOLORS.map(c => `<button data-pecol="${esc(c)}" style="background:${c}" aria-pressed="${col === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
     <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="pe-cancel">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="pe-ok">${T("Guardar")}</button></div>
   </div></div>`;
 }
@@ -5554,8 +5554,8 @@ function profCopyModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pkT"><div class="mbox dsh">
     ${mHead("pkT", T("Copiar rutinas a otro perfil"), "pk-cancel")}
     <p class="muted" style="font-size:.85rem;margin:0 0 10px">${T("Se añaden a las suyas. No se borra nada ni se copia ningún registro.")}</p>
-    <div class="row" style="margin-bottom:10px">${others.map(p => `<button class="btn small pchip2${c.to === p.id ? " on" : ""}" data-pkto="${p.id}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>
-    <div class="rsl">${state.routines.map(r => `<button class="rsr" style="padding-left:12px" data-pkr="${r.id}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>
+    <div class="row" style="margin-bottom:10px">${others.map(p => `<button class="btn small pchip2${c.to === p.id ? " on" : ""}" data-pkto="${esc(p.id)}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>
+    <div class="rsl">${state.routines.map(r => `<button class="rsr" style="padding-left:12px" data-pkr="${esc(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>
     <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="pk-cancel">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="pk-ok" ${sel.size && c.to ? "" : "disabled"}>${T("Copiar")}</button></div>
   </div></div>`;
 }
@@ -5610,7 +5610,7 @@ function techInfo() {
   return `Usus ${APP_VERSION}${BETA ? " beta" : ""} · ${isNative() ? "APK" : isStandalone() ? "PWA" : "web"}\n${os || "?"} · ${br}\n${LANG} · ${curTheme()}`;
 }
 function aboutLinks() {
-  const it = (act, ico, t, d, end) => `<button class="aitem" data-act="${act}"><span class="aico">${AICO[ico]}</span><span style="flex:1;min-width:0"><b>${t}</b><small>${d}</small></span><span class="muted">${end}</span></button>`;
+  const it = (act, ico, t, d, end) => `<button class="aitem" data-act="${esc(act)}"><span class="aico">${AICO[ico]}</span><span style="flex:1;min-width:0"><b>${t}</b><small>${d}</small></span><span class="muted">${end}</span></button>`;
   return `<div class="alist">${it("about-repo", "code", T("Código fuente"), "github.com/oluengo/usus", "↗")}${it("about-bug", "bug", T("Informar de un problema"), T("Algo no funciona como debería"), "↗")}${it("about-idea", "idea", T("Proponer una mejora"), T("Ideas y peticiones"), "↗")}${it("news-open", "hist", T("Historial de cambios"), T("Qué trae cada versión"), "›")}</div>`;
 }
 function issueModal() {
@@ -5715,13 +5715,50 @@ function importExtras(j) {
   ["wk.progMute", "wk.planUpDone", "wk.linkOwn"].forEach(k => { if (Array.isArray(p[k])) LS.set(k, [...new Set([...(LS.get(k, []) || []), ...p[k]])]); });
   ["wk.planUpLog", "wk.planShift"].forEach(k => { if (p[k] && LS.get(k, null) === null) LS.set(k, p[k]); });
 }
+/* USU-017: los ids de una copia completa (archivo o Nostr) solo con letras, números, - y _ (máx. 64). Si no cumplen,
+   uno nuevo, y se actualizan sus referencias (secciones y grupos de cada rutina, rid de sesiones y del registro de
+   progresión, suplementos del diario). Los menús no tienen id: su fecha de inicio debe ser una fecha. */
+const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+function cleanBackupIds(j) {
+  if (!j || typeof j !== "object" || Array.isArray(j)) return j;
+  const fix = (id, map) => { if (typeof id === "number" && isFinite(id)) id = String(id); if (typeof id === "string" && ID_OK.test(id)) return id; const k = typeof id === "string" ? id : JSON.stringify(id); if (!map.has(k)) map.set(k, uid()); return map.get(k); };
+  const ref = (id, map) => id === undefined || id === null ? id : typeof id === "string" && ID_OK.test(id) ? id : map.get(typeof id === "string" ? id : JSON.stringify(id)) ?? undefined;
+  const rMap = new Map(), sMap = new Map();
+  if (Array.isArray(j.routines)) j.routines = j.routines.map(r => {
+    if (!r || typeof r !== "object") return r;
+    const out = { ...r, id: fix(r.id, rMap) }, secM = new Map(), grpM = new Map();
+    if (Array.isArray(r.secs)) out.secs = r.secs.filter(x => x && typeof x === "object").map(x => ({ ...x, id: fix(x.id, secM) }));
+    if (r.groups && typeof r.groups === "object") out.groups = Object.fromEntries(Object.entries(r.groups).map(([k, g]) => [fix(k, grpM), g]));
+    if (Array.isArray(r.exercises)) out.exercises = r.exercises.map(e => { if (!e || typeof e !== "object") return e; const x = { ...e };
+      if ("sec" in x) { const v = ref(x.sec, secM); if (v === undefined) delete x.sec; else x.sec = v; }
+      if ("grp" in x) { const v = ref(x.grp, grpM); if (v === undefined) delete x.grp; else x.grp = v; }
+      if ("xid" in x && !(typeof x.xid === "string" && /^[a-z0-9-]{2,60}$/.test(x.xid))) delete x.xid;
+      return x; });
+    if ("oid" in out && !(typeof out.oid === "string" && ID_OK.test(out.oid))) delete out.oid;
+    return out;
+  });
+  const sess = new Map();
+  if (Array.isArray(j.sessions)) j.sessions = j.sessions.map(x => { if (!x || typeof x !== "object") return x; const o = { ...x, id: fix(x.id, sess) }; if ("rid" in o) { const v = ref(o.rid, rMap); if (v === undefined) delete o.rid; else o.rid = v; } return o; });
+  const ids = list => Array.isArray(list) ? list.map(x => x && typeof x === "object" ? { ...x, ...("id" in x ? { id: fix(x.id, new Map()) } : {}) } : x) : list;
+  j.plans = ids(j.plans); j.activities = ids(j.activities); j.weights = ids(j.weights);
+  if (Array.isArray(j.supplements)) j.supplements = j.supplements.map(x => x && typeof x === "object" ? { ...x, id: fix(x.id, sMap) } : x);
+  if (j.cycle && typeof j.cycle === "object") j.cycle = { ...j.cycle, periods: ids(j.cycle.periods) };
+  if (j.diary && typeof j.diary === "object") j.diary = Object.fromEntries(Object.entries(j.diary).map(([k, v]) => [k, v && typeof v === "object" && v.supp && typeof v.supp === "object"
+    ? { ...v, supp: Object.fromEntries(Object.entries(v.supp).map(([sk, sv]) => [ref(sk, sMap), sv]).filter(([sk]) => sk !== undefined)) } : v]));
+  const pr = j.progress;
+  if (pr && typeof pr === "object" && Array.isArray(pr["wk.progLog"])) pr["wk.progLog"] = pr["wk.progLog"].map(x => x && typeof x === "object" ? { ...x, rid: ref(x.rid, rMap) } : x).filter(x => x && x.rid !== undefined);
+  const okMenu = m => m && typeof m === "object" && /^\d{4}-\d{2}-\d{2}$/.test(String(m.start || "")) && Array.isArray(m.days);
+  if (j.menu !== undefined && !okMenu(j.menu)) delete j.menu;
+  if (Array.isArray(j.menuHist)) j.menuHist = j.menuHist.filter(okMenu);
+  return j;
+}
 async function importJSON(text) {
   if (isMenuText(text)) { let k = null; try { k = JSON.parse(text).kind; } catch {} if (k === "menu" || k === null) { menuImport(text); return; } }   // un menú (archivo o respuesta de la IA)
   let j; try { j = JSON.parse(text); } catch { const inc = aiParse(text); if (inc) { state.incoming = { ...inc, ai: true }; render(); return; } toast(T("El archivo no es un JSON válido")); return; }
   // Respuesta de la IA guardada como archivo (rutinas y plan sin fecha de inicio): a la revisión, como al pegarla
   if (j && j.app === "usus" && !j.shared && !j.exported && !Array.isArray(j.sessions) && Array.isArray(j.routines) && j.plan && !j.plan.start) { const inc = aiParse(text); if (inc) { state.incoming = { ...inc, ai: true }; render(); return; } }
   if (j && !j.shared && +j.version > DATA_VERSION && !confirm(T("Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?"))) return;
-  if (j && !j.shared) j = migrateData(j);
+  if (j && !j.shared) j = cleanBackupIds(migrateData(j));   // USU-017: también lo que llega de la copia de Nostr (pasa por aquí)
   if (j && j.shared) { const inc = sanitizeShared(j); if (!inc) { toast(T("No se encontraron rutinas, sesiones ni pesos")); return; } state.incoming = inc; render(); return; }
   const rs = (Array.isArray(j) ? j : j.routines || []).filter(validRoutine);
   const ss = (j.sessions || []).filter(validSession);
@@ -5921,21 +5958,21 @@ function gpModal() {
   if (st === "days") {
     const sp = { full: T("Full body: todo el cuerpo en cada sesión."), ul: T("Torso y pierna, alternando."), ppl: T("Empuje, tirón y pierna.") }[gpSplit(g.days)];
     h = `<h3 class="gpq">${T("¿Cuánto puedes entrenar?")}</h3><p class="sub">${T("Puedes entrenar cualquier día: el plan va en orden.")}</p>
-      <p class="addh">${T("Sesiones por semana")}</p><div class="chips">${[2, 3, 4, 5, 6].map(d => `<button data-gpdays="${d}" ${on(g.days, d)}>${d}</button>`).join("")}</div><p class="note">${sp}</p>
-      <p class="addh">${T("Minutos por sesión")}</p><div class="chips">${[20, 30, 45, 60].map(d => `<button data-gpmin="${d}" ${on(g.min, d)}>${d} min</button>`).join("")}</div>`;
+      <p class="addh">${T("Sesiones por semana")}</p><div class="chips">${[2, 3, 4, 5, 6].map(d => `<button data-gpdays="${esc(d)}" ${on(g.days, d)}>${d}</button>`).join("")}</div><p class="note">${sp}</p>
+      <p class="addh">${T("Minutos por sesión")}</p><div class="chips">${[20, 30, 45, 60].map(d => `<button data-gpmin="${esc(d)}" ${on(g.min, d)}>${d} min</button>`).join("")}</div>`;
   }
   if (st === "mat") {
     h = `<h3 class="gpq">${T("¿Qué material tienes?")}</h3><p class="sub">${T("Solo se proponen ejercicios que puedas hacer. Pared siempre hay.")}</p>
-      <div class="chips">${MAT_SEL().map(([k, [n]]) => `<button data-gpmat="${k}" ${on(g.mat.includes(k), true)}>${T(n)}</button>`).join("")}</div>
+      <div class="chips">${MAT_SEL().map(([k, [n]]) => `<button data-gpmat="${esc(k)}" ${on(g.mat.includes(k), true)}>${T(n)}</button>`).join("")}</div>
       ${!g.mat.includes("barra") && !g.mat.includes("anillas") ? `<div class="gpwarn">${T("Sin barra ni anillas, la espalda solo se puede trabajar con banda o ejercicios en el suelo. Una barra de puerta o unas anillas cambian mucho el plan.")}</div>` : ""}`;
   }
   if (st === "pain") {
     h = `<h3 class="gpq">${T("¿Alguna molestia?")}</h3><p class="sub">${T("Se evitan los ejercicios que más cargan esa zona.")}</p>
-      <div class="chips">${GP_JOINTS.map(([k, n]) => `<button data-gppain="${k}" ${on(g.pain.includes(k), true)}>${T(n)}</button>`).join("")}</div>
+      <div class="chips">${GP_JOINTS.map(([k, n]) => `<button data-gppain="${esc(k)}" ${on(g.pain.includes(k), true)}>${T(n)}</button>`).join("")}</div>
       <p class="note">${T("Si es una lesión o un dolor que no se va, consulta antes con un profesional.")}</p>`;
   }
   if (st === "level") {
-    const row = (k, n, d) => `<label class="srow"><span class="t">${n}<small>${d}</small></span><span class="gplv">${g.test[k] !== "" && +g.test[k] >= 0 ? LV(GP_TEST[k](g.test[k])) : ""}</span><input type="number" inputmode="numeric" min="0" data-gptest="${k}" value="${esc(g.test[k])}" placeholder="—" aria-label="${n}"></label>`;
+    const row = (k, n, d) => `<label class="srow"><span class="t">${n}<small>${d}</small></span><span class="gplv">${g.test[k] !== "" && +g.test[k] >= 0 ? LV(GP_TEST[k](g.test[k])) : ""}</span><input type="number" inputmode="numeric" min="0" data-gptest="${esc(k)}" value="${esc(g.test[k])}" placeholder="—" aria-label="${n}"></label>`;
     h = `<h3 class="gpq">${T("Tu nivel")}</h3><p class="sub">${T("Coloca cada ejercicio en su escalera. Luego lo puedes subir o bajar.")}</p>
       <div class="gpseg" role="tablist"><button role="tab" data-gplvm="test" aria-selected="${g.lvMode === "test"}">${T("Test rápido")}</button><button role="tab" data-gplvm="self" aria-selected="${g.lvMode === "self"}">${T("Elegirlo yo")}</button></div>
       ${g.lvMode === "test" ? `<div class="lgroup">${row("push", T("Flexiones"), T("Máximo seguidas, bien hechas"))}${row("pull", T("Dominadas"), T("Máximo seguidas (0 si no puedes)"))}${row("squat", T("Sentadillas"), T("Máximo seguidas"))}${row("plank", T("Plancha"), T("Segundos aguantando"))}</div><p class="note">${T("Si no puedes hacer alguno (no tienes barra, por ejemplo), pon 0.")}</p>`
@@ -5946,10 +5983,10 @@ function gpModal() {
     const P = g.plan, r = P.routines[g.tab] || P.routines[0];
     h = `<h3 class="gpq">${T("Tu propuesta")}</h3><p class="sub">${T("Una rutina por sesión de la semana, en orden. Se crea también una variante B con ejercicios parecidos para alternar cada 2 semanas.")}</p>
       ${P.warns.map(w => `<div class="gpwarn">${esc(w)}</div>`).join("")}
-      <div class="chips" style="margin:12px 0">${P.routines.map((x, i) => `<button data-gptab="${i}" ${on(g.tab, i)}>${esc(T(x.name))}</button>`).join("")}</div>
+      <div class="chips" style="margin:12px 0">${P.routines.map((x, i) => `<button data-gptab="${esc(i)}" ${on(g.tab, i)}>${esc(T(x.name))}</button>`).join("")}</div>
       <p class="note" style="margin-top:0">≈ ${gpMins(P, r)} min · ${TN(GP_SECS.reduce((a, [sk]) => a + r.sec[sk].length, 0), "{n} ejercicio", "{n} ejercicios")}</p>
       ${GP_SECS.filter(([sk]) => r.sec[sk].length).map(([sk, n]) => `<p class="addh">${T(n)}</p><div class="lgroup">${r.sec[sk].map((it, i) => { const x = CATBY[it.id], nb = sk === "m" ? gpNeighbors(g, it.id) : null, d = gpReps(P, sk, x);
-        return `<div class="srow gpex"><span class="t"><button class="xl" data-xinfo="${x.id}">${it.soft ? "⚠ " : ""}${esc(xName(x))}</button><small>${LV(x.level)} ${it.sets} × ${d}${x.type === "time" ? " s" : ""}${x.sides ? " · " + T("por lado") : ""}</small></span>${nb ? `<button class="mv" data-gpmv="${sk}:${i}:prev" aria-label="${T("Más fácil")}" ${nb.prev ? "" : "disabled"}>‹</button><button class="mv" data-gpmv="${sk}:${i}:next" aria-label="${T("Más difícil")}" ${nb.next ? "" : "disabled"}>›</button>` : ""}</div>`; }).join("")}</div>`).join("")}
+        return `<div class="srow gpex"><span class="t"><button class="xl" data-xinfo="${esc(x.id)}">${it.soft ? "⚠ " : ""}${esc(xName(x))}</button><small>${LV(x.level)} ${it.sets} × ${d}${x.type === "time" ? " s" : ""}${x.sides ? " · " + T("por lado") : ""}</small></span>${nb ? `<button class="mv" data-gpmv="${sk}:${i}:prev" aria-label="${T("Más fácil")}" ${nb.prev ? "" : "disabled"}>‹</button><button class="mv" data-gpmv="${sk}:${i}:next" aria-label="${T("Más difícil")}" ${nb.next ? "" : "disabled"}>›</button>` : ""}</div>`; }).join("")}</div>`).join("")}
       <p class="note">${T("‹ › cambia al ejercicio anterior o siguiente de su escalera. Toca un nombre para ver su ficha. Después podrás editar las rutinas en Biblioteca.")}</p>`;
     f = `<button class="btn primary" data-act="gp-create">${T("Crear plan y rutinas")}</button>`;
   }
@@ -6150,7 +6187,7 @@ async function nsBackupRestore(pid, secs) {
 function nsBkModal() {
   const b = state.nsBk; if (!b) return "";
   const busy = state.nsBusy, when = t => new Date(t * 1000).toLocaleString(LOC(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const chk = (k, on, sub, dis) => `<label class="shopt"><span>${esc(nsSecName(k))}${sub ? `<small class="muted" style="display:block;font-size:.78rem">${sub}</small>` : ""}</span><input type="checkbox" data-nsbks="${k}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}></label>`;
+  const chk = (k, on, sub, dis) => `<label class="shopt"><span>${esc(nsSecName(k))}${sub ? `<small class="muted" style="display:block;font-size:.78rem">${sub}</small>` : ""}</span><input type="checkbox" data-nsbks="${esc(k)}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}></label>`;
   let body;
   if (b.mode === "save") body = `<p class="muted" style="font-size:.85rem;margin:0 0 6px">${T("Cifrada para que solo tú puedas leerla. Cada apartado se guarda por separado y no pisa a los demás.")}</p>
     ${NS_SECS.map(([k]) => chk(k, true)).join("")}
@@ -6382,7 +6419,7 @@ function foodPanel() {
   const f = FOOD.get(), P = foodParts();
   const chips = (L, key, sel, one) => `<div class="chips fchips" role="group">${L.map(([k, n]) => { const on = one ? sel === k : sel.includes(k);
     return `<button data-food="${key}:${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${T(n)}</button>`; }).join("")}</div>`;
-  const fold = (id, title, sub, body) => `<details class="ffold" data-ffold="${id}"${state.ffOpen?.[id] ? " open" : ""}><summary class="srow"><span class="t">${title}<small data-fsum="${id}">${sub}</small></span><span class="fchev" aria-hidden="true"></span></summary><div class="fbody">${body}</div></details>`;
+  const fold = (id, title, sub, body) => `<details class="ffold" data-ffold="${esc(id)}"${state.ffOpen?.[id] ? " open" : ""}><summary class="srow"><span class="t">${title}<small data-fsum="${esc(id)}">${sub}</small></span><span class="fchev" aria-hidden="true"></span></summary><div class="fbody">${body}</div></details>`;
   return `<h2>${T("Alimentación")}</h2><div class="lgroup">
     ${fold("al", T("Intolerancias y alergias"), esc(P.al || T("Ninguna")), chips(FOOD_AL, "al", f.al))}
     ${fold("diet", T("Tipo de alimentación"), esc(foodLab(FOOD_DIET, f.diet || "todo")), chips(FOOD_DIET, "diet", f.diet || "todo", true))}
@@ -6397,7 +6434,7 @@ function foodToggle(btn) {
   const [key, k] = btn.dataset.food.split(":"), f = FOOD.get();
   if (key === "diet") { FOOD.set({ diet: k }); btn.parentElement.querySelectorAll("button").forEach(b => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
   else { const l = f[key].includes(k) ? f[key].filter(x => x !== k) : [...f[key], k]; FOOD.set({ [key]: l }); btn.classList.toggle("on"); btn.setAttribute("aria-pressed", l.includes(k)); }
-  const P = foodParts(), sum = { al: P.al || T("Ninguna"), diet: foodLab(FOOD_DIET, FOOD.get().diet || "todo"), goals: P.goals || T("Ninguno") }[key], el = document.querySelector(`[data-fsum="${key}"]`);
+  const P = foodParts(), sum = { al: P.al || T("Ninguna"), diet: foodLab(FOOD_DIET, FOOD.get().diet || "todo"), goals: P.goals || T("Ninguno") }[key], el = document.querySelector(`[data-fsum="${esc(key)}"]`);
   if (el) el.textContent = sum;
 }
 
@@ -6435,7 +6472,7 @@ function foodSheet(k, e) {
   const ai = FOOD.get().ai !== false ? `
     <details class="aiq"${state.foodAiOpen ? " open" : ""}><summary><span>${T("¿Qué como?")}</span><small class="muted">${T("con tu IA")}</small><span class="fchev" aria-hidden="true"></span></summary>
     <div class="panel" style="margin-top:8px">
-      <div class="chips fchips" role="group" aria-label="${T("Pregunta")}" style="margin-top:0">${FOOD_Q.map(([x, n]) => `<button data-fq="${x}" class="${q === x ? "on" : ""}" aria-pressed="${q === x}">${T(n)}</button>`).join("")}</div>
+      <div class="chips fchips" role="group" aria-label="${T("Pregunta")}" style="margin-top:0">${FOOD_Q.map(([x, n]) => `<button data-fq="${esc(x)}" class="${q === x ? "on" : ""}" aria-pressed="${q === x}">${T(n)}</button>`).join("")}</div>
       ${q === "antes" ? `<input type="text" id="fqAntes" data-fqx="antes" value="${esc(state.foodX?.antes || "")}" placeholder="${T("Ej. pizza para cenar")}" aria-label="${T("Qué vas a comer y cuándo")}" style="margin-top:10px">` : ""}
       ${q === "libre" ? `<input type="text" id="fqLibre" data-fqx="libre" value="${esc(state.foodX?.libre || "")}" placeholder="${T("Ej. ¿qué llevo al trabajo para picar?")}" aria-label="${T("Tu pregunta")}" style="margin-top:10px">` : ""}
       <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Incluye: {x}.", { x: inc.join(" · ") })}${has ? "" : ` <button class="verb" data-act="go-menu">${T("Añade intolerancias y preferencias en Ajustes › Menú y comidas")}</button>`}</p>
@@ -6451,7 +6488,7 @@ function foodSheet(k, e) {
   const mi = menuDayOf(k), md = mi >= 0 ? MENU.get().days[mi] : null, canFill = md && MENU_MEALS.some(([x]) => md.meals[x].name && md.meals[x].st !== "no" && !(m[x] || "").trim());
   const fw = fastOn(k) ? fastWin() : null;
   return `${fw ? `<p class="fwin">${T("Ayuno {t} · comes de {a} a {b}", { t: fw.type, a: fw.from, b: fw.to })}</p>` : ""}${canFill ? `<button class="btn" style="width:100%;margin-bottom:10px" data-act="menu-fill">${T("Apuntar lo del menú")}</button>` : ""}    <div class="panel fmeals">
-      ${FOOD_MEALS.map(([x, n]) => `<label for="fm_${x}">${T(n)}</label><input type="text" id="fm_${x}" data-fmeal="${x}" value="${esc(m[x] || "")}" placeholder="—" maxlength="200">`).join("")}
+      ${FOOD_MEALS.map(([x, n]) => `<label for="fm_${x}">${T(n)}</label><input type="text" id="fm_${x}" data-fmeal="${esc(x)}" value="${esc(m[x] || "")}" placeholder="—" maxlength="200">`).join("")}
       <span class="flab">${T("Agua")}</span><div class="fwater"><button class="btn small" data-act="food-water-" aria-label="${T("Un vaso menos")}" ${wv ? "" : "disabled"}>−</button><b aria-live="polite">${TN(wv, "{n} vaso", "{n} vasos")}</b><button class="btn small" data-act="food-water+" aria-label="${T("Un vaso más")}">+</button></div>
     </div>${ai}
 `;
@@ -6824,9 +6861,9 @@ const menuShopText = (m, sw = menuShopSel(m)) => (sw === null ? "" : `${menuShop
 /* USU-013: barra 0–12 de lo que se comió en lugar del plato. Sin valor hasta moverla (o tocarla, o flechas / Espacio). */
 function menuRateUI(id, v) {
   const set = v != null, sid = id.replace(":", "_");
-  return `<div class="hrate${set ? "" : " unset"}" data-hrate="${id}">
-    <div class="hhead"><label for="hr_${sid}">${T("¿Qué tal lo que comiste?")}</label>${set ? hBadge(v) : `<span class="hb hnone" aria-hidden="true">—</span>`}${set ? `<button class="hclear" data-mrateclr="${id}">${T("Quitar")}</button>` : ""}</div>
-    <div class="hrange"><div class="htrack"></div><input type="range" id="hr_${sid}" data-mrate="${id}" min="0" max="12" step="1" value="${set ? v : 6}" aria-valuetext="${set ? hText(v) : T("Sin valorar")}" aria-describedby="hh_${sid}"></div>
+  return `<div class="hrate${set ? "" : " unset"}" data-hrate="${esc(id)}">
+    <div class="hhead"><label for="hr_${sid}">${T("¿Qué tal lo que comiste?")}</label>${set ? hBadge(v) : `<span class="hb hnone" aria-hidden="true">—</span>`}${set ? `<button class="hclear" data-mrateclr="${esc(id)}">${T("Quitar")}</button>` : ""}</div>
+    <div class="hrange"><div class="htrack"></div><input type="range" id="hr_${sid}" data-mrate="${esc(id)}" min="0" max="12" step="1" value="${set ? v : 6}" aria-valuetext="${set ? hText(v) : T("Sin valorar")}" aria-describedby="hh_${sid}"></div>
     <div class="hticks" aria-hidden="true">${[0, 3, 5, 8, 10, 12].map(n => `<span style="--v:${n}">${n}</span>`).join("")}</div>
     ${set ? "" : `<p class="hunset">${T("Sin valorar: mueve la barra o tócala.")}</p>`}
     <p class="hhelp" id="hh_${sid}">${T("Proteína y verde, arriba; frito, dulce o embutido, abajo.")}</p></div>`;
@@ -6838,7 +6875,7 @@ function menuRateSet(inp) {
   const box = inp.closest(".hrate"); if (!box) return;
   box.classList.remove("unset"); box.querySelector(".hunset")?.remove();
   const head = box.querySelector(".hhead"); head.querySelector(".hb").outerHTML = hBadge(n);
-  if (!head.querySelector(".hclear")) head.insertAdjacentHTML("beforeend", `<button class="hclear" data-mrateclr="${inp.dataset.mrate}">${T("Quitar")}</button>`);
+  if (!head.querySelector(".hclear")) head.insertAdjacentHTML("beforeend", `<button class="hclear" data-mrateclr="${esc(inp.dataset.mrate)}">${T("Quitar")}</button>`);
   inp.setAttribute("aria-valuetext", hText(n));
 }
 function menuRow(k) {
@@ -6886,15 +6923,15 @@ function menuSheet(k) {
         ${dn ? `<button class="btn small" style="width:100%;margin-top:8px" data-act="menu-shop-clear">${T("Quitar lo marcado")}</button>` : ""}</div>` : ""}`;
   }
   const strip = `${W > 1 ? wsel("mw", Array.from({ length: W }, (_, i) => [i, T("Semana {n}", { n: i + 1 })]), wk, T("Semana del menú")) : ""}<div class="mdays" role="tablist" aria-label="${T("Día del menú")}">${m.days.map((x, i) => { if (Math.floor(i / 7) !== wk) return ""; const dt = new Date(keyTime(x.date)), done = MENU_MEALS.every(([y]) => !x.meals[y].name || x.meals[y].st);
-    return `<button role="tab" data-mday="${i}" class="${i === di ? "on" : ""}${x.date === dayKey(Date.now()) ? " today" : ""}" aria-selected="${i === di}"><span>${dt.toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${dt.getDate()}</b><i class="${x.train ? "tr" : ""}${done ? " ok" : ""}"></i></button>`; }).join("")}</div>`;
+    return `<button role="tab" data-mday="${esc(i)}" class="${i === di ? "on" : ""}${x.date === dayKey(Date.now()) ? " today" : ""}" aria-selected="${i === di}"><span>${dt.toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${dt.getDate()}</b><i class="${x.train ? "tr" : ""}${done ? " ok" : ""}"></i></button>`; }).join("")}</div>`;
   const meal = ([x, n]) => { const p = d.meals[x], id = `${di}:${x}`;
     const why = `<div class="chips fchips mwhy">${MENU_WHY.map(([w, l]) => `<button data-mwhy="${id}:${w}" class="${p.why === w ? "on" : ""}" aria-pressed="${p.why === w}">${T(l)}</button>`).join("")}</div>`;
     return `<div class="panel mmeal${p.st ? " st-" + p.st : ""}">
       <div class="row" style="justify-content:space-between"><span class="mlab">${T(n)}${p.at ? ` · ${p.at}` : ""}</span>${p.time ? `<span class="muted" style="font-size:.8rem">${p.time} min</span>` : ""}</div>
-      <div class="mnrow"><span class="mname">${hBadge(hVal(p.health))}<span>${esc(p.name)}</span></span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
+      <div class="mnrow"><span class="mname">${hBadge(hVal(p.health))}<span>${esc(p.name)}</span></span><button class="btn small medit" data-med="${esc(id)}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
       <div class="mst" role="group" aria-label="${T("¿Cómo fue?")}">${[["ok", "✓ " + T("Comido")], ["no", "✗ " + T("No")], ["sw", "⇄ " + T("Cambiado")]].map(([s, l]) => `<button data-mst="${id}:${s}" class="${p.st === s ? "on" : ""}" aria-pressed="${p.st === s}">${l}</button>`).join("")}</div>
       ${p.st === "ok" ? `<p class="mval">${hVal(p.rate) != null ? `${T("Valoración:")} ${hBadge(p.rate)} <span>${T("la del plato")}</span>` : T("Sin valoración: el plato no la trae.")}</p>` : p.st === "no" ? `<p class="mval">${T("Sin valoración.")}</p>` : ""}
-      ${p.st === "sw" ? menuRateUI(id, hVal(p.rate)) + `<details class="mwhat"${p.sw ? " open" : ""}><summary>${T("Añadir qué")}</summary><input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar? (opcional)")}" aria-label="${T("¿Qué comiste en su lugar?")}" maxlength="80"></details>` : ""}
+      ${p.st === "sw" ? menuRateUI(id, hVal(p.rate)) + `<details class="mwhat"${p.sw ? " open" : ""}><summary>${T("Añadir qué")}</summary><input type="text" data-msw="${esc(id)}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar? (opcional)")}" aria-label="${T("¿Qué comiste en su lugar?")}" maxlength="80"></details>` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
       ${p.ing.length || p.steps.length ? `<details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
         ${p.ing.length ? `<p class="flab">${T("Ingredientes")}</p><ul class="mrec">${p.ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -6905,10 +6942,10 @@ function menuSheet(k) {
   const wd = m.days.slice(wk * 7, wk * 7 + 7), marked = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name && x.meals[y].st).length, 0), total = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name).length, 0);
   return `${tabs}${strip}
     <div class="mdhrow"><p class="mdh">${(() => { const s = new Date(keyTime(d.date)).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); })()}</p>
-      <div class="mtog" role="group" aria-label="${T("Este día")}"><button data-mtrain="${di}" class="${d.train ? "on" : ""}" aria-pressed="${!!d.train}">${T("Entreno")}</button><button data-mfast="${di}" class="${d.fast ? "on" : ""}" aria-pressed="${!!d.fast}">${T("Ayuno")}</button></div></div>
+      <div class="mtog" role="group" aria-label="${T("Este día")}"><button data-mtrain="${esc(di)}" class="${d.train ? "on" : ""}" aria-pressed="${!!d.train}">${T("Entreno")}</button><button data-mfast="${esc(di)}" class="${d.fast ? "on" : ""}" aria-pressed="${!!d.fast}">${T("Ayuno")}</button></div></div>
     ${d.fast ? `<div class="panel mfast${d.fst ? " st-" + d.fst : ""}"><span class="mlab">${T("Ayuno")} · ${T("ventana para comer")}</span><div class="bgrid2 mfwin"><label class="flab">${T("Desde")}<input type="time" data-mfwin="${di}:from" value="${d.win.from}"></label><label class="flab">${T("Hasta")}<input type="time" data-mfwin="${di}:to" value="${d.win.to}"></label></div>
       <div class="mst" role="group" aria-label="${T("Ayuno")}">${[["ok", "✓ " + T("Cumplido")], ["no", "✗ " + T("Roto")]].map(([s, l]) => `<button data-fst="${di}:${s}" class="${d.fst === s ? "on" : ""}" aria-pressed="${d.fst === s}">${l}</button>`).join("")}</div>
-      ${d.fst === "no" ? `<div class="row" style="margin-top:8px;gap:10px"><label class="flab" for="fbat${di}" style="margin:0">${T("¿A qué hora?")}</label><input type="time" id="fbat${di}" data-fbat="${di}" value="${d.fat || ""}" style="width:auto"></div>
+      ${d.fst === "no" ? `<div class="row" style="margin-top:8px;gap:10px"><label class="flab" for="fbat${di}" style="margin:0">${T("¿A qué hora?")}</label><input type="time" id="fbat${di}" data-fbat="${esc(di)}" value="${d.fat || ""}" style="width:auto"></div>
         <div class="chips fchips mwhy">${FAST_WHY.map(([w, l]) => `<button data-fbr="${di}:${w}" class="${d.fwhy === w ? "on" : ""}" aria-pressed="${d.fwhy === w}">${T(l)}</button>`).join("")}</div>` : ""}</div>` : ""}
     ${MENU_MEALS.map(e => d.meals[e[0]].name ? meal(e) : empty(e)).join("")}
     ${m.tips.length ? `<details class="aimanual"><summary>${T("Consejos de la semana")}</summary><ul class="muted" style="font-size:.85rem;margin:6px 0 0;padding-left:20px">${m.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
@@ -7286,10 +7323,10 @@ document.addEventListener("click", async ev => {
   if (d.pact) { const l = PLS.list(), p = l.find(x => x.id === d.pact); if (!p) return; const a = PL.get(), rest = l.filter(x => x.id !== d.pact);
     if (a) rest.unshift({ ...a, id: a.id || uid() }); PLS.save(rest); PL.save(p); state.plansOpen = true; toast(T("Plan activo: {x}", { x: planName(p) })); render(); return; }
   if (d.pdel) { const p = PLS.list().find(x => x.id === d.pdel); if (!p || !confirm(T("¿Eliminar el plan «{x}»? Tus rutinas y sesiones no se tocan.", { x: planName(p) }))) return; PLS.save(PLS.list().filter(x => x.id !== d.pdel)); state.plansOpen = true; render(); return; }
-  if (d.snote) { state.sessNoteEd = d.snote; render(); document.querySelector(`[data-ssnote="${d.snote}"]`)?.focus(); return; }
+  if (d.snote) { state.sessNoteEd = d.snote; render(); document.querySelector(`[data-ssnote="${esc(d.snote)}"]`)?.focus(); return; }
   if (d.pem || d.spem) { const [id, n] = (d.pem || d.spem).split(":"); setPem(id, +n); render(); return; }
   if (d.rir !== undefined && state.rirAsk && a) { const q = state.rirAsk, e = a.exercises[q.ei], x = e?.sets[q.si]; if (x && +d.rir >= 0) setMiss(e, x, +d.rir); state.rirAsk = null; saveActive(); render(); return; }
-  if (d.enote !== undefined && a) { state.noteOpen = state.noteOpen === +d.enote ? null : +d.enote; render(); if (state.noteOpen !== null) document.querySelector(`[data-enotet="${d.enote}"]`)?.focus(); return; }
+  if (d.enote !== undefined && a) { state.noteOpen = state.noteOpen === +d.enote ? null : +d.enote; render(); if (state.noteOpen !== null) document.querySelector(`[data-enotet="${esc(d.enote)}"]`)?.focus(); return; }
   if (d.nscopy !== undefined) { try { await navigator.clipboard.writeText(d.nscopy); toast(T("Copiado")); } catch { toast(d.nscopy, 5000); } return; }
   if (d.swap !== undefined && a) { state.noteOpen = null; if (catReady()) { state.xpick = { mode: "swap", ei: +d.swap, q: "" }; } else state.swap = { ei: +d.swap }; render(); setTimeout(() => (catReady() ? $("#xpQ") : $("#swName"))?.focus(), 0); return; }
   if (d.swapundo !== undefined && a) { swapUndo(+d.swapundo); render(); return; }
@@ -7424,7 +7461,7 @@ document.addEventListener("click", async ev => {
   if (d.pmode && state.print) { state.print.mode = d.pmode; render(); return; }
   if (d.rprint) { state.print = { rid: d.rprint, mode: "ej", two: false, cal: false }; render(); window.scrollTo(0, 0); return; }
   if (d.emv && state.editing) { readEditor(); const [i, dir] = d.emv.split(":").map(Number); edMove(i, dir); render(); return; }
-  if (d.edadd && state.editing) { readEditor(); const x = CATBY[d.edadd]; if (!x) return; const i = edAdd(newFromCat(x)); toast(T("Añadido")); render(); document.querySelector(`[data-dex="${i}"]`)?.scrollIntoView({ block: "nearest" }); return; }
+  if (d.edadd && state.editing) { readEditor(); const x = CATBY[d.edadd]; if (!x) return; const i = edAdd(newFromCat(x)); toast(T("Añadido")); render(); document.querySelector(`[data-dex="${esc(i)}"]`)?.scrollIntoView({ block: "nearest" }); return; }
   if (d.seccur && state.editing) { readEditor(); state.edSec = d.seccur; render(); return; }
   if (d.secmv && state.editing) { readEditor(); const ed = state.editing, [id, dir] = d.secmv.split(":"), i = ed.secs.findIndex(x => x.id === id), j = i + +dir; if (j >= 0 && j < ed.secs.length) { [ed.secs[i], ed.secs[j]] = [ed.secs[j], ed.secs[i]]; normRoutine(ed); } state.edSel = null; render(); return; }
   if (d.secdel && state.editing) { readEditor(); const ed = state.editing, i = ed.secs.findIndex(x => x.id === d.secdel), x = ed.secs[i], nb = ed.secs[i - 1] || ed.secs[i + 1], m = ed.exercises.filter(e => e.sec === d.secdel);
@@ -7490,7 +7527,7 @@ document.addEventListener("click", async ev => {
     case "xp-close": state.xpick = null; render(); break;
     case "xp-own": {
       const p = state.xpick, q = (p?.q || "").trim(); state.xpick = null;
-      if (p?.mode === "ed") { const i = edAdd({ name: q, sets: 3, reps: 10, type: "reps" }); render(); const inp = document.querySelector(`[data-en="${i}"]`); if (inp && !q) inp.focus(); }
+      if (p?.mode === "ed") { const i = edAdd({ name: q, sets: 3, reps: 10, type: "reps" }); render(); const inp = document.querySelector(`[data-en="${esc(i)}"]`); if (inp && !q) inp.focus(); }
       else if (p?.mode === "swap" && a) { if (q) { swapTo(p.ei, q, null); toast(T("Cambiado solo en esta sesión")); render(); } else { state.swap = { ei: p.ei }; render(); $("#swName")?.focus(); } }
       else if (p?.mode === "sess" && a) { if (q) { a.exercises.push(buildExercise(q)); state.exView = a.pre ? null : a.exercises.length - 1; state.sheet = false; saveActive(); } render(); if (!q) $("#newEx")?.focus(); }
       break;
@@ -7565,7 +7602,7 @@ document.addEventListener("click", async ev => {
     case "install": if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; render(); } break;
     case "suppedit": state.suppEdit = !state.suppEdit; render(); break;
     case "suppadd": { const l = DY.supps(); l.push({ id: uid(), name: "", dose: "", unit: "", when: "", created: Date.now() }); DY.saveSupps(l); state.suppEdit = true; render();
-      document.querySelector(`[data-sn="${l[l.length - 1].id}"]`)?.focus(); break; }
+      document.querySelector(`[data-sn="${esc(l[l.length - 1].id)}"]`)?.focus(); break; }
     case "welcome-ok": wizDone(); render(); break;
     case "wiz-next": state.wiz = (state.wiz || 0) + 1; render(); $(".modal .mbox")?.scrollTo(0, 0); break;
     case "wiz-back": state.wiz = Math.max(0, (state.wiz || 0) - 1); render(); break;
@@ -7639,7 +7676,7 @@ document.addEventListener("click", async ev => {
     }
     case "newroutine": state.edOpen = null; state.edSel = null; state.edSec = null; state.edQ = ""; state.editing = { id: uid(), isNew: true, name: "", variant: "", days: [], exercises: [{ name: "", sets: 3, reps: 10, type: "reps" }] }; render(); break;
     case "addre": { readEditor(); const i = edAdd({ name: "", sets: 3, reps: 10, type: "reps" }); state.edOpen = i; render();
-      document.querySelector(`[data-en="${i}"]`)?.focus(); break; }
+      document.querySelector(`[data-en="${esc(i)}"]`)?.focus(); break; }
     case "plan-open": state.plmenu = false; readEditor(); state.editing = null; state.tab = "routines"; state.routView = "plan"; state.routOpen = null; state.planMode = null; render(); window.scrollTo(0, 0); break;
     case "plan-new": state.tab = "routines"; state.routView = "plan"; state.planNew = true; state.planDraft = newPlanDraft(); state.planMode = "edit"; render(); window.scrollTo(0, 0); break;
     case "plan-dup": { const a = PL.get(); if (!a) break; const l = PLS.list(); l.unshift({ ...JSON.parse(JSON.stringify(a)), id: uid(), name: T("Copia de {x}", { x: planName(a) }) }); PLS.save(l); state.plansOpen = true; toast(T("Plan duplicado. Actívalo para editarlo.")); render(); break; }
@@ -7674,7 +7711,7 @@ document.addEventListener("click", async ev => {
     case "print-go": printNow(); break;
     case "cancelroutine": state.editing = null; state.edSel = null; render(); break;
     case "sec-preset": { readEditor(); const ed = state.editing; ed.secs = SEC_PRESET.map(n => ({ id: uid(), name: T(n) })); ed.exercises.forEach(e => e.sec = ed.secs[1].id); state.edSec = ed.secs[1].id; normRoutine(ed); render(); break; }
-    case "sec-add": { readEditor(); const ed = state.editing, x = { id: uid(), name: T("Sección {n}", { n: (ed.secs || []).length + 1 }) }; ed.secs = [...(ed.secs || []), x]; state.edSec = x.id; render(); setTimeout(() => { const i = document.querySelector(`[data-secn="${x.id}"]`); i?.focus(); i?.select(); }, 0); break; }
+    case "sec-add": { readEditor(); const ed = state.editing, x = { id: uid(), name: T("Sección {n}", { n: (ed.secs || []).length + 1 }) }; ed.secs = [...(ed.secs || []), x]; state.edSec = x.id; render(); setTimeout(() => { const i = document.querySelector(`[data-secn="${esc(x.id)}"]`); i?.focus(); i?.select(); }, 0); break; }
     case "sel-clear": readEditor(); state.edSel = null; render(); break;
     case "ed-group": { readEditor(); const ed = state.editing, idx = [...(state.edSel || [])].sort((x, y) => x - y), items = idx.map(i => ed.exercises[i]).filter(Boolean); if (items.length < 2) break;
       const gid = uid(); ed.groups = { ...(ed.groups || {}), [gid]: { kind: items.length > 2 ? "cir" : "sup", rounds: Math.max(...items.map(e => +e.sets || 3)), rest: 90, restAfter: null } };

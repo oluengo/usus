@@ -187,7 +187,7 @@ async function nsBackupRestore(pid, secs) {
 function nsBkModal() {
   const b = state.nsBk; if (!b) return "";
   const busy = state.nsBusy, when = t => new Date(t * 1000).toLocaleString(LOC(), { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-  const chk = (k, on, sub, dis) => `<label class="shopt"><span>${esc(nsSecName(k))}${sub ? `<small class="muted" style="display:block;font-size:.78rem">${sub}</small>` : ""}</span><input type="checkbox" data-nsbks="${k}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}></label>`;
+  const chk = (k, on, sub, dis) => `<label class="shopt"><span>${esc(nsSecName(k))}${sub ? `<small class="muted" style="display:block;font-size:.78rem">${sub}</small>` : ""}</span><input type="checkbox" data-nsbks="${esc(k)}" ${on ? "checked" : ""} ${dis ? "disabled" : ""}></label>`;
   let body;
   if (b.mode === "save") body = `<p class="muted" style="font-size:.85rem;margin:0 0 6px">${T("Cifrada para que solo tú puedas leerla. Cada apartado se guarda por separado y no pisa a los demás.")}</p>
     ${NS_SECS.map(([k]) => chk(k, true)).join("")}

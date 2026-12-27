@@ -20,7 +20,7 @@ const PLAY = '<svg viewBox="0 0 24 24"><path d="M8 5.5l10 6.5-10 6.5z"/></svg>';
 function renderTabs() {
   const items = [["train",T("Hoy")],["diary",T("Diario")],["stats",T("Progreso")],["routines",T("Biblioteca")],["data",T("Ajustes")]]  // 3.10.0: por uso diario;
   $("#tabs").innerHTML = items.map(([k, l]) =>
-    `<button data-tab="${k}" ${state.tab === k ? 'aria-current="page"' : ""}>${ICON[k]}<span>${l}</span></button>`).join("");
+    `<button data-tab="${esc(k)}" ${state.tab === k ? 'aria-current="page"' : ""}>${ICON[k]}<span>${l}</span></button>`).join("");
 }
 
 function render() {
@@ -50,7 +50,7 @@ document.addEventListener("toggle", ev => { if (ev.target.open) fitAreas(ev.targ
 const II = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>';   // ficha (información)
 const XI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>', LI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 function mHead(id, title, close, o = {}) {
-  return `<div class="mhead">${o.back ? `<button class="mic" data-act="${o.back}" aria-label="${T("Atrás")}">${LI}</button>` : ""}<h2 id="${id}">${title}</h2>${close ? `<button class="mic" data-act="${close}" aria-label="${T("Cerrar")}">${XI}</button>` : ""}</div>${o.sub ? `<p class="msub">${o.sub}</p>` : ""}`;
+  return `<div class="mhead">${o.back ? `<button class="mic" data-act="${esc(o.back)}" aria-label="${T("Atrás")}">${LI}</button>` : ""}<h2 id="${id}">${title}</h2>${close ? `<button class="mic" data-act="${esc(close)}" aria-label="${T("Cerrar")}">${XI}</button>` : ""}</div>${o.sub ? `<p class="msub">${o.sub}</p>` : ""}`;
 }
 /* Pasos de un proceso: barra por segmentos y «Paso n de m · nombre» */
 const mSteps = (names, cur) => `<div class="msteps" aria-label="${T("Paso {n} de {m}", { n: cur + 1, m: names.length })}"><div class="msegs">${names.map((_, i) => `<i class="${i < cur ? "done" : i === cur ? "on" : ""}"></i>`).join("")}</div><small>${T("Paso {n} de {m}", { n: cur + 1, m: names.length })} · ${names[cur]}</small></div>`;

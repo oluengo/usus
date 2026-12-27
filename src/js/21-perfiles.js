@@ -38,7 +38,7 @@ function profPickModal() {
     ${mHead("ppT", T("Perfiles"), "prof-pick-close")}
     <p class="muted" style="font-size:.85rem;margin:4px 0 10px">${T("Cada perfil tiene sus propios datos y ajustes.")}</p>
     ${state.active ? `<div class="panel" style="border-color:var(--danger);margin-bottom:10px;font-size:.9rem">${T("Hay una sesión en curso. Termínala o descártala para cambiar de perfil.")}</div>` : ""}
-    <div class="plist">${PROFS().map(p => `<button class="pitem${p.id === PROF ? " on" : ""}" data-pswitch="${p.id}">${profAv(p, 40)}<span style="flex:1;min-width:0"><b>${esc(profName(p))}</b><small>${T("{n} sesiones", { n: profSessions(p.id) })}</small></span>${p.id === PROF ? `<span class="ptick">${CHECK}</span>` : ""}</button>`).join("")}</div>
+    <div class="plist">${PROFS().map(p => `<button class="pitem${p.id === PROF ? " on" : ""}" data-pswitch="${esc(p.id)}">${profAv(p, 40)}<span style="flex:1;min-width:0"><b>${esc(profName(p))}</b><small>${T("{n} sesiones", { n: profSessions(p.id) })}</small></span>${p.id === PROF ? `<span class="ptick">${CHECK}</span>` : ""}</button>`).join("")}</div>
     <button class="btn" style="width:100%;margin-top:10px" data-act="prof-add">+ ${T("Añadir perfil")}</button>
   </div></div>`;
 }
@@ -74,18 +74,18 @@ function profFormModal() {
     <label class="muted" for="pfName" style="font-size:.85rem;display:block;margin-top:12px">${T("Nombre")}</label>
     <input type="text" id="pfName" maxlength="20" value="${esc(f.name)}" placeholder="${T("Ej. Cristina")}">
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Sexo")}</span>
-    <div class="psex">${["m", "f"].map(s => `<button data-pfsex="${s}" class="${f.sex === s ? "on" : ""}" aria-pressed="${f.sex === s}">${profAv(null, 48, s, f.sex === s ? f.color : "#6f6253")}<span>${T(SEXN[s])}</span></button>`).join("")}</div>
+    <div class="psex">${["m", "f"].map(s => `<button data-pfsex="${esc(s)}" class="${f.sex === s ? "on" : ""}" aria-pressed="${f.sex === s}">${profAv(null, 48, s, f.sex === s ? f.color : "#6f6253")}<span>${T(SEXN[s])}</span></button>`).join("")}</div>
     <p class="muted" style="font-size:.78rem;margin:6px 0 0">${T("No se podrá cambiar una vez creado el perfil.")}</p>
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Color")}</span>
-    <div class="pcols">${PCOLORS.map(c => `<button data-pfcol="${c}" style="background:${c}" aria-pressed="${f.color === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
+    <div class="pcols">${PCOLORS.map(c => `<button data-pfcol="${esc(c)}" style="background:${c}" aria-pressed="${f.color === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
     ${f.sex === "f" ? `<div class="pcyc"><label class="pcyh"><b>${T("Registro de la regla")}</b><input type="checkbox" role="switch" id="pfCyc" ${f.cyc ? "checked" : ""}></label>${CYC_INFO()}</div>` : ""}
     ${f.forMain ? "" : `<label class="pcat pcyh"><span><b>${T("Catálogo de ejercicios")}</b><small class="muted" style="display:block;font-size:.8rem">${T("Fichas, progresiones y Plan guiado. Se puede cambiar en Ajustes › Entreno.")}</small></span><input type="checkbox" role="switch" id="pfCat" ${f.cat ? "checked" : ""}></label>
       <h3 class="wh">${T("Empezar con")}</h3>
       <button class="popt${f.from === "empty" ? " on" : ""}" data-pffrom="empty"><i></i><span><b>${T("Vacío")}</b><small>${T("Sin rutinas.")}</small></span></button>
       <button class="popt${f.from === "copy" ? " on" : ""}" data-pffrom="copy"><i></i><span><b>${PROFS().length > 1 ? T("Rutinas de otro perfil") : T("Copiar rutinas de {x}", { x: esc(profName(curProf())) })}</b><small>${T("Solo las rutinas. Ningún registro.")}</small></span></button>
-      ${f.from === "copy" ? `${PROFS().length > 1 ? `<div class="row" style="margin:4px 0 8px">${PROFS().map(p => `<button class="btn small pchip2${f.src === p.id ? " on" : ""}" data-pfsrc="${p.id}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>` : ""}
+      ${f.from === "copy" ? `${PROFS().length > 1 ? `<div class="row" style="margin:4px 0 8px">${PROFS().map(p => `<button class="btn small pchip2${f.src === p.id ? " on" : ""}" data-pfsrc="${esc(p.id)}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>` : ""}
         ${srcR.length ? `<div class="row" style="margin:8px 0 6px"><span class="muted" style="font-size:.85rem;flex:1">${T("{n} de {m} seleccionadas", { n: srcR.filter(r => sel.has(r.id)).length, m: srcR.length })}</span><button class="btn ghost small" data-act="pf-all">${T("Todas")}</button><button class="btn ghost small" data-act="pf-none">${T("Ninguna")}</button></div>
-        <div class="rsl">${srcR.map(r => `<button class="rsr" style="padding-left:12px" data-pfr="${r.id}" aria-pressed="${sel.has(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>` : `<p class="muted" style="font-size:.85rem">${T("Ese perfil no tiene rutinas.")}</p>`}` : ""}`}
+        <div class="rsl">${srcR.map(r => `<button class="rsr" style="padding-left:12px" data-pfr="${esc(r.id)}" aria-pressed="${sel.has(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>` : `<p class="muted" style="font-size:.85rem">${T("Ese perfil no tiene rutinas.")}</p>`}` : ""}`}
     <button class="btn primary" style="width:100%;margin-top:14px" data-act="pf-next">${f.forMain ? T("Continuar") : T("Crear perfil")}</button>
   </div></div>`;
 }
@@ -124,7 +124,7 @@ function profEditModal() {
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Sexo")}</span>
     <div class="panel row" style="padding:8px 12px;gap:10px;flex-wrap:nowrap">${profAv({ ...p, color: col }, 28)}<span style="flex:1">${T(SEXN[p.sex] || "—")}</span><span class="muted" style="font-size:.78rem">${T("No se puede cambiar")}</span></div>
     <span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Color")}</span>
-    <div class="pcols">${PCOLORS.map(c => `<button data-pecol="${c}" style="background:${c}" aria-pressed="${col === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
+    <div class="pcols">${PCOLORS.map(c => `<button data-pecol="${esc(c)}" style="background:${c}" aria-pressed="${col === c}" aria-label="${T("Color")}"></button>`).join("")}</div>
     <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="pe-cancel">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="pe-ok">${T("Guardar")}</button></div>
   </div></div>`;
 }
@@ -141,8 +141,8 @@ function profCopyModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pkT"><div class="mbox dsh">
     ${mHead("pkT", T("Copiar rutinas a otro perfil"), "pk-cancel")}
     <p class="muted" style="font-size:.85rem;margin:0 0 10px">${T("Se añaden a las suyas. No se borra nada ni se copia ningún registro.")}</p>
-    <div class="row" style="margin-bottom:10px">${others.map(p => `<button class="btn small pchip2${c.to === p.id ? " on" : ""}" data-pkto="${p.id}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>
-    <div class="rsl">${state.routines.map(r => `<button class="rsr" style="padding-left:12px" data-pkr="${r.id}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>
+    <div class="row" style="margin-bottom:10px">${others.map(p => `<button class="btn small pchip2${c.to === p.id ? " on" : ""}" data-pkto="${esc(p.id)}">${profAv(p, 20)} ${esc(profName(p))}</button>`).join("")}</div>
+    <div class="rsl">${state.routines.map(r => `<button class="rsr" style="padding-left:12px" data-pkr="${esc(r.id)}">${box(sel.has(r.id))}<span>${esc(r.name)}</span></button>`).join("")}</div>
     <div class="row" style="margin-top:12px"><button class="btn" style="flex:1" data-act="pk-cancel">${T("Cancelar")}</button><button class="btn primary" style="flex:1" data-act="pk-ok" ${sel.size && c.to ? "" : "disabled"}>${T("Copiar")}</button></div>
   </div></div>`;
 }

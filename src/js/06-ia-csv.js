@@ -50,7 +50,7 @@ function aiModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="mbox dsh full">${mHead("aiT", `✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span>`, "ai-close")}
     ${mSteps([T("Datos"), T("Exportar")], 0)}
     <h3 class="wh">${T("Período")}</h3>
-    <div class="chips">${[4, 8, 12, 26, 0].map(w => `<button data-aiw="${w}" class="${a.weeks === w ? "on" : ""}" aria-pressed="${a.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
+    <div class="chips">${[4, 8, 12, 26, 0].map(w => `<button data-aiw="${esc(w)}" class="${a.weeks === w ? "on" : ""}" aria-pressed="${a.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
     <h3 class="wh">${T("Incluir")}</h3>
     ${AI_INC.filter(([k]) => k !== "cycle" || cycAvail()).map(([k, n]) => `<label class="chk aichk"><input type="checkbox" id="aiInc_${k}" ${a.inc[k] ? "checked" : ""}> ${T(n)}</label>`).join("")}
     <h3 class="wh">${T("Sobre ti (para interpretar los datos)")}</h3>
@@ -183,7 +183,7 @@ function aipModal() {
   const inp = (k, lab, ph = "", t = "text", tag = "") => `<label class="muted" for="aip_${k}">${T(lab)}${tag ? ` <span class="aitag">${T(tag)}</span>` : ""}</label><input type="${t}" id="aip_${k}" value="${v(k)}" ${ph ? `placeholder="${T(ph)}"` : ""} ${t === "number" ? 'inputmode="numeric"' : ""} maxlength="200">`;
   const ta = (k, lab, ph = "") => `<label class="muted" for="aip_${k}">${T(lab)}</label><textarea class="autofit" id="aip_${k}" rows="2" maxlength="400" ${ph ? `placeholder="${T(ph)}"` : ""}>${v(k)}</textarea>`;
   const sel = (k, lab, opts) => `<label class="muted" for="aip_${k}">${T(lab)}</label><select id="aip_${k}">${opts.map(([o, n]) => `<option value="${o}" ${String(f[k]) === String(o) ? "selected" : ""}>${T(n)}</option>`).join("")}</select>`;
-  const ch = (k, opts, multi) => `<div class="chips">${opts.map(([o, n]) => { const on = multi ? (f[k] || []).includes(o) : f[k] === o; return `<button data-aipc="${k}" data-v="${o}" class="${on ? "on" : ""}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>`;
+  const ch = (k, opts, multi) => `<div class="chips">${opts.map(([o, n]) => { const on = multi ? (f[k] || []).includes(o) : f[k] === o; return `<button data-aipc="${esc(k)}" data-v="${esc(o)}" class="${on ? "on" : ""}" aria-pressed="${on}">${n}</button>`; }).join("")}</div>`;
   const STEPS = [N_("Sobre ti"), N_("Qué buscas"), N_("Tu semana"), N_("Para la IA")];
   let body = "";
   if (st === 0) body = `<div class="aiwarn"><b>${T("Antes de empezar")}</b>${T("Una IA no es un entrenador ni un profesional sanitario. Si tienes lesiones, dolor, una condición de salud, estás embarazada o hace tiempo que no entrenas, consulta antes con un profesional. Todo es opcional.")}</div>
@@ -355,7 +355,7 @@ function csvModal() {
     ${mHead("cxT", T("Datos en CSV"), "cx-close")}
     <p class="muted" style="margin:0;font-size:.88rem">${T("Un archivo .zip con una tabla por tipo de dato (sesiones, rutinas, diario, suplementos, peso, actividades y ciclo) y un archivo que explica cada columna. Para analizarlos a tu manera en una hoja de cálculo.")}</p>
     <h3 class="wh">${T("Período")}</h3>
-    <div class="chips">${[0, 4, 8, 12, 26].map(w => `<button data-cxw="${w}" class="${c.weeks === w ? "on" : ""}" aria-pressed="${c.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
+    <div class="chips">${[0, 4, 8, 12, 26].map(w => `<button data-cxw="${esc(w)}" class="${c.weeks === w ? "on" : ""}" aria-pressed="${c.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
     <p class="muted" style="font-size:.8rem;margin:10px 0 0">${LANG === "en" ? T("Formato: separador «,» y punto decimal.") : T("Formato: separador «;» y coma decimal, para abrirlo directamente en Excel en castellano o català.")}</p>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" data-act="cx-close">${T("Cancelar")}</button><button class="btn primary" data-act="cx-go">${T("Exportar .zip")}</button></div>
   </div></div>`;

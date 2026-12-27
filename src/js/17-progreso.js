@@ -261,7 +261,7 @@ function suplLog(now) {
     const cells = days.map(t => { const k = dayKey(t), v = all[k]?.supp?.[x.id], lbl = new Date(t).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" });
       if (t < since && !v?.taken) return `<span class="sd na" aria-hidden="true"></span>`;
       ex++; if (v?.taken) tk++;
-      return `<button class="sd${v?.taken ? " on" : ""}" data-day="${k}" title="${esc(lbl)}${v?.taken && v.amount ? " · " + esc(v.amount) : ""}" aria-label="${esc(x.name)} · ${esc(lbl)} · ${v?.taken ? T("Tomado") : T("No tomado")}"></button>`; }).join("");
+      return `<button class="sd${v?.taken ? " on" : ""}" data-day="${esc(k)}" title="${esc(lbl)}${v?.taken && v.amount ? " · " + esc(v.amount) : ""}" aria-label="${esc(x.name)} · ${esc(lbl)} · ${v?.taken ? T("Tomado") : T("No tomado")}"></button>`; }).join("");
     return `<span class="sn">${esc(x.name)}</span><span class="sc">${tk}/${ex}</span>${cells}`;
   }).join("");
   return `<h3 style="font-size:.95rem;margin:18px 0 0">${T("Registro de tomas · 14 días")}</h3>
@@ -306,7 +306,7 @@ function dayNoteModal() {
       ${o.ex.length ? `<div class="dnsrc">${T("Ejercicios")}</div>${o.ex.map(e => `<div><b style="font-weight:600">${esc(e.n)}</b>${e.from ? ` · ⇄ ${T("en lugar de {x}", { x: esc(e.from) })}` : ""}${e.note ? ` · ✎ ${esc(e.note)}` : ""}</div>`).join("")}` : ""}
       ${o.act.length ? `<div class="dnsrc">${T("Actividad")}</div>${o.act.map(a => `<div>${esc(a.n)} · ${esc(a.note)}</div>`).join("")}` : ""}
       ${o.sup.length ? `<div class="dnsrc">${T("Suplementos")}</div>${o.sup.map(a => `<div>${esc(a.n)} · ${esc(a.note)}</div>`).join("")}` : ""}
-      ${one ? "" : `<button class="btn small" style="margin-top:8px" data-day="${o.k}">${T("Abrir en el Diario")}</button>`}</div>`).join("") : `<p class="muted">${T("Sin notas en este periodo.")}</p>`}
+      ${one ? "" : `<button class="btn small" style="margin-top:8px" data-day="${esc(o.k)}">${T("Abrir en el Diario")}</button>`}</div>`).join("") : `<p class="muted">${T("Sin notas en este periodo.")}</p>`}
     <div class="row" style="margin-top:14px">${one ? `<button class="btn" style="flex:1" data-day="${days[0].k}">${T("Abrir en el Diario")}</button>` : ""}<button class="btn primary" style="flex:1" data-act="dnote-close">${T("Cerrar")}</button></div>
   </div></div>`;
 }
@@ -318,7 +318,7 @@ function sbNotas(now) {
   if (!keys.length) return `<div class="panel muted">${lbl}${T("Sin notas en este periodo.")}</div>`;
   const items = keys.slice(0, 8).map(dayNotes);
   return `<div class="panel">${lbl}${Object.keys(cnt).length ? `<div class="chips" style="margin-top:0">${TAGS.filter(([t]) => cnt[t]).map(([t, n]) => `<span class="chip">${T(n)} · ${cnt[t]}</span>`).join("")}</div>` : ""}
-    ${items.map(o => `<button class="noteb" data-dnote="${o.k}"><span class="muted" style="font-size:.8rem">${new Date(keyTime(o.k)).toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })}</span><span>${tagChips(o.tags)} ${esc((x => x.length > 140 ? x.slice(0, 140) + "…" : x)(noteSnip(o)))}</span></button>`).join("")}
+    ${items.map(o => `<button class="noteb" data-dnote="${esc(o.k)}"><span class="muted" style="font-size:.8rem">${new Date(keyTime(o.k)).toLocaleDateString(LOC(), { weekday: "short", day: "numeric", month: "short" })}</span><span>${tagChips(o.tags)} ${esc((x => x.length > 140 ? x.slice(0, 140) + "…" : x)(noteSnip(o)))}</span></button>`).join("")}
     ${keys.length > 8 ? `<p class="muted" style="font-size:.8rem;margin:8px 0 0">${T("Y {n} días más en el Diario.", { n: keys.length - 8 })}</p>` : ""}</div>`;
 }
 const SB_CAT = { carga: "ent", esfuerzo: "ent", ciclo: "hab", objetivos: "ent", resumen: "ent", records: "ent", constancia: "ent", ejercicios: "ent", equilibrio: "ent", reparto: "ent", horario: "ent", peso: "-", sueno: "hab", pasos: "hab", actividad: "hab", suplementos: "hab", notas: "hab" };
@@ -351,7 +351,7 @@ function statsOrder() {
 }
 /* Resumen: cuatro tarjetas fijas (semana, constancia, récords y peso); el detalle, en sus pestañas */
 function viewResumen(S, IX, now) {
-  const card = (t, body, to, more) => `<section class="rcard"><div class="rch"><h2>${t}</h2>${to ? `<button class="lnk" ${to === "peso" ? `data-act="peso-open"` : `data-scat="${to}"`}>${more} ›</button>` : ""}</div>${body}</section>`;
+  const card = (t, body, to, more) => `<section class="rcard"><div class="rch"><h2>${t}</h2>${to ? `<button class="lnk" ${to === "peso" ? `data-act="peso-open"` : `data-scat="${esc(to)}"`}>${more} ›</button>` : ""}</div>${body}</section>`;
   const kp = l => `<div class="kpr">${l.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("")}</div>`;
   /* Esta semana */
   const wk = weekStart(now), inWk = S.filter(s => s.start >= wk), tW = inWk.reduce((a, s) => a + Math.max(0, (s.end || s.start) - s.start), 0);
@@ -396,10 +396,10 @@ function viewStats() {
     ${utabs(SB_TABS.map(([k, l]) => [k, T(l)]), cat, "scat", T("Progreso"))}${viewResumen(S, IX, now)}`;
   return `<div class="phead"><h1>${T("Progreso")}</h1><button class="btn ghost small" data-act="statsedit">${ed ? T("Hecho") : T("Ordenar")}</button></div>
     ${utabs(SB_TABS.map(([k, l]) => [k, T(l)]), cat, "scat", T("Progreso"))}
-    ${cat === "hab" ? `<div class="perrow"><span>${T("Periodo")}</span>${[7, 30, 90].map(p => `<button data-sper="${p}" aria-pressed="${per === p}">${p} ${T("d")}</button>`).join("")}</div>` : ""}
+    ${cat === "hab" ? `<div class="perrow"><span>${T("Periodo")}</span>${[7, 30, 90].map(p => `<button data-sper="${esc(p)}" aria-pressed="${per === p}">${p} ${T("d")}</button>`).join("")}</div>` : ""}
     ${ed ? `<p class="muted" style="font-size:.85rem;margin:8px 0 0">${T("Ordena con ↑ ↓ y elige qué bloques ver.")}</p>` : ""}
-    ${ord.map((k, i) => `<section class="sblock${ed && hid.includes(k) ? " hidb" : ""}" data-sb="${k}"><div class="sb-head"><h2>${T(SBLOCKS[k][0])}</h2>${ed ? `
-      <button class="btn small" data-shide="${k}" aria-pressed="${!hid.includes(k)}">${hid.includes(k) ? T("Oculto") : T("Visible")}</button>
+    ${ord.map((k, i) => `<section class="sblock${ed && hid.includes(k) ? " hidb" : ""}" data-sb="${esc(k)}"><div class="sb-head"><h2>${T(SBLOCKS[k][0])}</h2>${ed ? `
+      <button class="btn small" data-shide="${esc(k)}" aria-pressed="${!hid.includes(k)}">${hid.includes(k) ? T("Oculto") : T("Visible")}</button>
       <button class="mv" data-mv="${k}:-1" aria-label="${T("Subir")} ${T(SBLOCKS[k][0])}" ${i === 0 ? "disabled" : ""}>↑</button>
       <button class="mv" data-mv="${k}:1" aria-label="${T("Bajar")} ${T(SBLOCKS[k][0])}" ${i === ord.length - 1 ? "disabled" : ""}>↓</button>` : ""}</div>
       ${ed ? "" : SBLOCKS[k][1](S, IX, now)}</section>`).join("")}`;

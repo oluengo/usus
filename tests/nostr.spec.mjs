@@ -282,3 +282,24 @@ test("relés: los de la lista de relés del usuario (NIP-65, solo los de escritu
   await expect(page.locator(".nsrel li")).toHaveCount(3);
   expect(errors).toEqual([]);
 });
+
+test("copia de Nostr con ids maliciosos: al recuperarla no se ejecuta nada y los ids se limpian (USU-017)", async ({ page, context }) => {
+  const BAD = `x" onfocus="window.__pwn=1" autofocus="x`;
+  await mockNostr(page, []);
+  await openApp(page, { data: { "wk.nostr": CFG, "wk.routines": [{ id: BAD, name: "Mala", block: "empuje", variant: "", days: [0, 1, 2, 3, 4, 5, 6], exercises: [{ name: "Flexiones", sets: 2, reps: 8, type: "reps" }] }] } });
+  await nav(page, "data"); await page.locator('[data-stab="nostr"]').click();
+  await page.locator('[data-act="ns-bk-save"]').click(); await page.locator('[data-act="ns-bk-go"]').click();
+  await expect(page.locator("#toast")).toContainText("Copia guardada en Nostr");
+  const evs = await page.evaluate(() => window.__ev);
+  const p2 = await context.newPage(); await mockNostr(p2, evs);
+  const e2 = await openApp(p2, { data: { "wk.nostr": CFG, "wk.routines": [] } });
+  await p2.evaluate(() => { window.__pwn = 0; });
+  await nav(p2, "data"); await p2.locator('[data-stab="nostr"]').click();
+  await p2.locator('[data-act="ns-bk-load"]').click(); await p2.locator('[data-act="ns-bk-go"]').click();
+  await expect.poll(async () => ((await ls(p2, "wk.routines")) || []).map(r => r.name)).toContain("Mala");
+  await nav(p2, "routines"); await p2.waitForTimeout(300);
+  await p2.evaluate(() => document.querySelector("[autofocus]")?.focus());
+  expect(await p2.evaluate(() => window.__pwn)).toBe(0);
+  expect((await ls(p2, "wk.routines")).find(r => r.name === "Mala").id).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
+  expect(e2).toEqual([]);
+});

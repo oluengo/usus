@@ -15,7 +15,7 @@ function techInfo() {
   return `Usus ${APP_VERSION}${BETA ? " beta" : ""} · ${isNative() ? "APK" : isStandalone() ? "PWA" : "web"}\n${os || "?"} · ${br}\n${LANG} · ${curTheme()}`;
 }
 function aboutLinks() {
-  const it = (act, ico, t, d, end) => `<button class="aitem" data-act="${act}"><span class="aico">${AICO[ico]}</span><span style="flex:1;min-width:0"><b>${t}</b><small>${d}</small></span><span class="muted">${end}</span></button>`;
+  const it = (act, ico, t, d, end) => `<button class="aitem" data-act="${esc(act)}"><span class="aico">${AICO[ico]}</span><span style="flex:1;min-width:0"><b>${t}</b><small>${d}</small></span><span class="muted">${end}</span></button>`;
   return `<div class="alist">${it("about-repo", "code", T("Código fuente"), "github.com/oluengo/usus", "↗")}${it("about-bug", "bug", T("Informar de un problema"), T("Algo no funciona como debería"), "↗")}${it("about-idea", "idea", T("Proponer una mejora"), T("Ideas y peticiones"), "↗")}${it("news-open", "hist", T("Historial de cambios"), T("Qué trae cada versión"), "›")}</div>`;
 }
 function issueModal() {

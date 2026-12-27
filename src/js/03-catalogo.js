@@ -57,7 +57,7 @@ const canDo = x => (x.equip || []).every(haveMat);
 const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const xMatches = (x, q) => !q || [x.name.es, x.name.en, x.name.ca, ...(x.alias || [])].some(n => n && norm(n).includes(q));
 /* Fila del selector con su ficha al lado (no se puede anidar un botón dentro de otro) */
-const xRowI = (x, attr) => `<div class="xrw">${xRow(x, attr)}<button class="xri" data-xinfo="${x.id}" aria-label="${T("Ver la ficha de {x}", { x: esc(xName(x)) })}">${II}</button></div>`;
+const xRowI = (x, attr) => `<div class="xrw">${xRow(x, attr)}<button class="xri" data-xinfo="${esc(x.id)}" aria-label="${T("Ver la ficha de {x}", { x: esc(xName(x)) })}">${II}</button></div>`;
 const xRow = (x, attr, chev) => `<button class="xrow" ${attr}><span class="t"><b>${esc(xName(x))}</b>${xMeta(x)}</span>${matsOf(x.equip)}${chev ? `<span class="chev" aria-hidden="true">›</span>` : ""}</button>`;
 /* Propuesta del catálogo para un nombre propio. strict: solo si coincide un nombre o alias (sin tildes ni mayúsculas) */
 const STOP = new Set(["en", "de", "con", "a", "la", "el", "al", "del", "las", "los", "the", "on", "with", "of"]);
@@ -86,12 +86,12 @@ function catListHTML() {
   const l = CAT.exercises.filter(x => (!pat || x.pattern === pat) && (!only || canDo(x)) && xMatches(x, q));
   return PATS.map(([p, n]) => {
     const g = l.filter(x => x.pattern === p).sort((a, b) => a.family.localeCompare(b.family) || a.level - b.level);
-    return g.length ? `<div class="xgrp">${T(n)} · ${g.length}</div><div class="xlist">${g.map(x => xRow(x, `data-xinfo="${x.id}"`, true)).join("")}</div>` : "";
+    return g.length ? `<div class="xgrp">${T(n)} · ${g.length}</div><div class="xlist">${g.map(x => xRow(x, `data-xinfo="${esc(x.id)}"`, true)).join("")}</div>` : "";
   }).join("") || `<div class="empty" style="margin-top:14px">${T("Sin resultados.")}</div>`;
 }
 function viewCatalog() {
   return `<input type="search" id="catQ" class="xsearch" placeholder="${T("Buscar (también en inglés o por alias)")}" value="${esc(state.catQ || "")}" aria-label="${T("Buscar ejercicio")}">
-    <div class="chips xchips" role="group" aria-label="${T("Tipo de movimiento")}"><button data-catpat="" class="${state.catPat ? "" : "on"}">${T("Todos")}</button>${PATS.map(([p, n]) => `<button data-catpat="${p}" class="${state.catPat === p ? "on" : ""}">${T(n)}</button>`).join("")}</div>
+    <div class="chips xchips" role="group" aria-label="${T("Tipo de movimiento")}"><button data-catpat="" class="${state.catPat ? "" : "on"}">${T("Todos")}</button>${PATS.map(([p, n]) => `<button data-catpat="${esc(p)}" class="${state.catPat === p ? "on" : ""}">${T(n)}</button>`).join("")}</div>
     ${myEquip() ? `<label class="xtog"><span>${T("Solo con mi material")}</span><input type="checkbox" role="switch" id="catOnly" ${state.catOnly ? "checked" : ""}></label>` : ""}
     <div id="catList">${catListHTML()}</div>
     <p class="muted" style="font-size:.78rem;margin:14px 2px 0">${T("Barras = nivel dentro de su progresión (1 fácil, 5 difícil). Iconos = material; en naranja, lo que no tienes marcado en Ajustes → Entreno.")}</p>`;
@@ -105,12 +105,12 @@ function exInfoModal() {
   const base = CAT.variants?.[x.id], main = CHAIN[x.id]?.[0] || (base && CHAIN[base]?.[0]), cur = CHAIN[x.id] ? x.id : base;
   const sib = base ? [base, ...(VARS[base] || []).filter(v => v !== x.id)] : (VARS[x.id] || []);
   const more = (CHAIN[x.id] || []).slice(1).map(o => o.c[o.i + 1]).filter(Boolean);
-  const link = id => `<button data-xinfo="${id}">${esc(xName(CATBY[id]))}</button>`;
+  const link = id => `<button data-xinfo="${esc(id)}">${esc(xName(CATBY[id]))}</button>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="xiT"><div class="mbox dsh full">${mHead("xiT", esc(xName(x)), "xi-close")}
     <p class="muted" style="margin:2px 0 0;font-size:.85rem">${esc(LANG === "en" ? x.name.es : x.name.en)}</p>
     <div class="xmeta" style="margin-top:8px;font-size:.8rem"><span class="otag">${T(pat?.[1] || "")}</span>${LV(x.level)}<span>${x.type === "time" ? T("por tiempo") : T("repeticiones")}</span>${x.sides ? `<span class="otag">${T("por lado")}</span>` : ""}${x.impact ? `<span class="otag">${T("impacto")}</span>` : ""}</div>
     ${main || sib.length ? `<div class="xcard"><h4>${T("Progresión")}</h4>
-      ${main ? `<div class="xchain">${main.c.map(id => `<button class="${id === cur ? "cur" : ""}" data-xinfo="${id}"><i></i><span>${esc(xName(CATBY[id]))}</span>${LV(CATBY[id].level)}</button>`).join("")}</div>` : ""}
+      ${main ? `<div class="xchain">${main.c.map(id => `<button class="${id === cur ? "cur" : ""}" data-xinfo="${esc(id)}"><i></i><span>${esc(xName(CATBY[id]))}</span>${LV(CATBY[id].level)}</button>`).join("")}</div>` : ""}
       ${base ? `<p class="muted" style="font-size:.85rem;margin-top:6px">${T("Variante de {x}: se puede alternar con él.", { x: esc(xName(CATBY[base])) })}</p>` : ""}
       ${sib.length ? `<p class="muted" style="font-size:.85rem;margin-top:8px">${base ? T("Otras opciones del mismo nivel") : T("Variantes del mismo nivel")}</p><div class="xlinks">${sib.map(link).join("")}</div>` : ""}
       ${more.length ? `<p class="muted" style="font-size:.85rem;margin-top:8px">${T("También lleva a")}</p><div class="xlinks">${more.map(link).join("")}</div>` : ""}</div>` : ""}
@@ -122,7 +122,7 @@ function exInfoModal() {
     ${inf.errors?.length ? `<div class="xcard"><h4>${T("Errores típicos")}</h4><ul>${inf.errors.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
     ${inf.alt?.length ? `<div class="xcard"><h4>${T("Alternativas")}</h4><ul>${inf.alt.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
     ${state.exInfoFrom === "ed" ? "" : state.exInfoAdd
-      ? `<div class="xcard"><h4>${T("Añadir a una rutina")}</h4>${state.routines.length ? `<div class="xlinks">${state.routines.map(r => `<button data-xaddr="${r.id}">${esc(r.name)}</button>`).join("")}</div>` : `<p class="muted">${T("Aún no tienes rutinas.")}</p>`}</div>`
+      ? `<div class="xcard"><h4>${T("Añadir a una rutina")}</h4>${state.routines.length ? `<div class="xlinks">${state.routines.map(r => `<button data-xaddr="${esc(r.id)}">${esc(r.name)}</button>`).join("")}</div>` : `<p class="muted">${T("Aún no tienes rutinas.")}</p>`}</div>`
       : `<button class="btn primary" style="width:100%;margin-top:12px" data-act="xi-add">${T("Añadir a una rutina")}</button>`}
   </div></div>`;
 }
@@ -130,13 +130,13 @@ function exInfoModal() {
 /* Selector: añadir del catálogo (editor de rutina, sesión) o elegir otro al vincular. state.xpick = {mode: "ed"|"sess"|"link", q, k} */
 function xpListHTML() {
   const p = state.xpick, q = norm(p.q || "");
-  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRowI(x, `data-xpadd="${x.id}"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
+  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRowI(x, `data-xpadd="${esc(x.id)}"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
   const sx = p.mode === "swap" && CATBY[state.active?.exercises[p.ei]?.from?.xid || state.active?.exercises[p.ei]?.xid];
   const all = (sx ? [PATS.find(z => z[0] === sx.pattern), ...PATS.filter(z => z[0] !== sx.pattern)] : PATS).map(([pt, n]) => { const g = CAT.exercises.filter(x => x.pattern === pt).sort((a, b) => a.family.localeCompare(b.family) || a.level - b.level);
-    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRowI(x, `data-xpadd="${x.id}"`)).join("")}</div>`; }).join("");
+    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRowI(x, `data-xpadd="${esc(x.id)}"`)).join("")}</div>`; }).join("");
   if (!sx) return all;
   // Cambiar ejercicio: primero lo que tiene sentido (su progresión y movimientos parecidos); el catálogo entero, plegado
-  const sg = swapSugs(sx), grp = (t, l) => l.length ? `<div class="xgrp">${t}</div><div class="xlist">${l.map(x => xRowI(x, `data-xpadd="${x.id}"`)).join("")}</div>` : "";
+  const sg = swapSugs(sx), grp = (t, l) => l.length ? `<div class="xgrp">${t}</div><div class="xlist">${l.map(x => xRowI(x, `data-xpadd="${esc(x.id)}"`)).join("")}</div>` : "";
   return grp(T("Más difícil (su progresión)"), sg.harder) + grp(T("Más fácil (su progresión)"), sg.easier) + grp(T("Movimiento parecido"), sg.near)
     + `<details class="xall"><summary>${T("Todo el catálogo")}</summary>${all}</details>`;
 }
@@ -171,7 +171,7 @@ function ownMatModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="omT"><div class="mbox">
     ${mHead("omT", T("Material"), "om-cancel")}
     <p class="muted" style="margin:0;font-size:.85rem">${esc(state.editing?.exercises[o.i]?.name || "")}</p>
-    <div class="matsel">${(state.ownMat ? Object.entries(MAT) : MAT_SEL()).map(([k, [n]]) => `<label><input type="checkbox" data-omat="${k}" ${o.equip.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div>
+    <div class="matsel">${(state.ownMat ? Object.entries(MAT) : MAT_SEL()).map(([k, [n]]) => `<label><input type="checkbox" data-omat="${esc(k)}" ${o.equip.includes(k) ? "checked" : ""}>${matIco(k)}${T(n)}</label>`).join("")}</div>
     <label class="muted" for="omOther" style="font-size:.85rem;display:block;margin-top:12px">${T("Otro material (sin icono)")}</label>
     <input type="text" id="omOther" maxlength="40" value="${esc(o.other || "")}" placeholder="${T("Ej. mochila, toalla, escalón")}">
     <p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Nada marcado = solo suelo.")}</p>
@@ -225,10 +225,10 @@ function viewLink() {
     <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:.85rem">${T("{a} de {b} revisados", { a: rev, b: n })}</span>${sug ? `<button class="btn small" data-act="ln-all">${T("Aceptar las {n} propuestas", { n: sug })}</button>` : ""}</div>
     ${L.items.map((it, i) => { const done = L.done[it.k], isOwn = own.has(it.k), x = CATBY[done || it.to];
       return `<div class="lk${done ? " ok" : ""}${isOwn ? " own" : ""}"><div class="muted" style="font-size:.85rem">${T("Tu nombre")}: <b style="color:var(--ink)">${esc(it.name)}</b> · ${it.n === 1 ? T("1 uso") : T("{n} usos", { n: it.n })}</div>
-        ${isOwn ? `<div class="to">${T("Se queda como ejercicio propio")} <span class="pill">${T("propio")}</span></div><button class="btn small" data-lnundo="${i}">${T("Deshacer")}</button>`
-        : done ? `<div class="to">→ ${esc(xName(x))} ${matsOf(x.equip)} <span class="pill ok">${T("vinculado")}</span></div><button class="btn small" data-lnundo="${i}">${T("Deshacer")}</button>`
+        ${isOwn ? `<div class="to">${T("Se queda como ejercicio propio")} <span class="pill">${T("propio")}</span></div><button class="btn small" data-lnundo="${esc(i)}">${T("Deshacer")}</button>`
+        : done ? `<div class="to">→ ${esc(xName(x))} ${matsOf(x.equip)} <span class="pill ok">${T("vinculado")}</span></div><button class="btn small" data-lnundo="${esc(i)}">${T("Deshacer")}</button>`
         : `<div class="to">${x ? `→ ${esc(xName(x))} ${LV(x.level)} ${matsOf(x.equip)} <small>${T("propuesta")}</small>` : `<small>${T("Sin propuesta en el catálogo")}</small>`}</div>
-          <div class="row">${x ? `<button class="btn small primary" data-lnok="${i}">${T("Vincular")}</button>` : ""}<button class="btn small" data-lnpick="${i}">${T("Elegir otro")}</button><button class="btn small" data-lnown="${i}">${T("Dejar como propio")}</button></div>`}</div>`; }).join("")}`
+          <div class="row">${x ? `<button class="btn small primary" data-lnok="${esc(i)}">${T("Vincular")}</button>` : ""}<button class="btn small" data-lnpick="${esc(i)}">${T("Elegir otro")}</button><button class="btn small" data-lnown="${esc(i)}">${T("Dejar como propio")}</button></div>`}</div>`; }).join("")}`
     : `<div class="empty" style="margin-top:14px">${T("No hay ejercicios por vincular.")}</div>`}
     <button class="btn primary" style="width:100%;margin-top:16px;padding:12px" data-act="ln-close">${!n || rev === n ? T("Terminar") : T("Seguir más tarde")}</button>`;
 }

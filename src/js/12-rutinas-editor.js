@@ -18,7 +18,7 @@ function viewRoutines() {
         <datalist id="rVarList">${planVariants(PL.get()).map(v => `<option value="${esc(v)}">`).join("")}</datalist>
         <p class="muted ehint" style="font-size:.78rem;margin:4px 0 0">${T("Ej. A, B, C. Vacío = se sugiere en cualquier semana, también en descarga (como la Diaria).")}</p></div>
         <div class="ehf ehd"><span class="muted" style="font-size:.85rem;display:block;margin-top:12px">${T("Días en que se sugiere")}</span>
-        <div class="chips" style="margin-top:6px" role="group" aria-label="${T("Días en que se sugiere")}">${WEEK_ORDER.map(x => `<button data-rday="${x}" class="${(ed.days || []).includes(x) ? "on" : ""}" aria-pressed="${(ed.days || []).includes(x)}" aria-label="${DIAS[x]}">${dayShort(x)}</button>`).join("")}
+        <div class="chips" style="margin-top:6px" role="group" aria-label="${T("Días en que se sugiere")}">${WEEK_ORDER.map(x => `<button data-rday="${esc(x)}" class="${(ed.days || []).includes(x) ? "on" : ""}" aria-pressed="${(ed.days || []).includes(x)}" aria-label="${DIAS[x]}">${dayShort(x)}</button>`).join("")}
           <button data-rday="all" class="ghostc">${T("Todos")}</button><button data-rday="none" class="ghostc">${T("Ninguno")}</button></div></div>
         </div>
       <div class="panel" style="margin-top:12px">
@@ -68,7 +68,7 @@ function routGroups() {
 }
 function routRow(r, cur) {
   const v = normVar(r.variant), d = daysTxt(r);
-  return `<button class="lrow rrow${cur ? " cur" : ""}" data-ropen="${r.id}" aria-current="${cur && !!state.routOpen}">${v ? vChip(v) : `<span class="vchip vd">·</span>`}
+  return `<button class="lrow rrow${cur ? " cur" : ""}" data-ropen="${esc(r.id)}" aria-current="${cur && !!state.routOpen}">${v ? vChip(v) : `<span class="vchip vd">·</span>`}
     <span class="t"><b>${esc(r.name)}</b><small>${T(CAT_NAME[r.block] || "Otro")}${d ? ` · ${d}` : ""} · ${TN(r.exercises.length, "{n} ejercicio", "{n} ejercicios")}</small></span><span class="chev" aria-hidden="true">›</span></button>`;
 }
 /* La rutina: pantalla propia en el móvil (con Atrás) y panel a la derecha de la lista en pantalla ancha */
@@ -89,8 +89,8 @@ function routDetail(r) {
     <button class="back" data-back="rout">‹ ${T("Rutinas")}</button>
     <div class="rdh">${v ? vChip(v) : ""}<h2>${esc(r.name)}</h2></div>
     <p class="sub">${T(CAT_NAME[r.block] || "Otro")}${d ? ` · ${d}` : ""} · ${TN(L.length, "{n} ejercicio", "{n} ejercicios")} · ≈ ${routineMins(normRoutine(JSON.parse(JSON.stringify(r))))} min</p>
-    <div class="rdact"><button class="btn primary" data-start="${r.id}">${PLAY}${T("Empezar")}</button><button class="btn" data-edit="${r.id}">${T("Editar")}</button><span class="spacer"></span>
-      <button class="btn icon" data-rprint="${r.id}" aria-label="${T("Imprimir")} ${esc(r.name)}" title="${T("Imprimir")}">${PRINT_ICO}</button><button class="btn icon" data-rshare="${r.id}" aria-label="${T("Compartir")} ${esc(r.name)}" title="${T("Compartir")}">${SHARE_ICO}</button><button class="btn icon" data-dup="${r.id}" aria-label="${T("Duplicar")} ${esc(r.name)}" title="${T("Duplicar")}">${MORE_ICO}</button></div>
+    <div class="rdact"><button class="btn primary" data-start="${esc(r.id)}">${PLAY}${T("Empezar")}</button><button class="btn" data-edit="${esc(r.id)}">${T("Editar")}</button><span class="spacer"></span>
+      <button class="btn icon" data-rprint="${esc(r.id)}" aria-label="${T("Imprimir")} ${esc(r.name)}" title="${T("Imprimir")}">${PRINT_ICO}</button><button class="btn icon" data-rshare="${esc(r.id)}" aria-label="${T("Compartir")} ${esc(r.name)}" title="${T("Compartir")}">${SHARE_ICO}</button><button class="btn icon" data-dup="${esc(r.id)}" aria-label="${T("Duplicar")} ${esc(r.name)}" title="${T("Duplicar")}">${MORE_ICO}</button></div>
     ${L.length ? `<table class="rdtab onlyw"><thead><tr><th></th><th>${T("Ejercicio")}</th><th class="n">${T("Objetivo")}</th><th class="n">${T("Descanso (s)")}</th><th class="n">${T("Al terminar (s)")}</th></tr></thead><tbody>${rows}</tbody></table>
       <div class="rbody onlyn">${items}</div>` : `<p class="muted">${T("Sin ejercicios")}</p>`}
   </section>`;
@@ -98,34 +98,34 @@ function routDetail(r) {
 const edCurSec = ed => { const secs = ed.secs || []; return secs.some(x => x.id === state.edSec) ? state.edSec : secs[Math.min(1, secs.length - 1)]?.id || ""; };
 function edCatHTML() {
   const q = norm(state.edQ || "");
-  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRow(x, `data-edadd="${x.id}" draggable="true"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
+  if (q) { const l = CAT.exercises.filter(x => xMatches(x, q)).sort((a, b) => a.level - b.level); return l.length ? `<div class="xlist" style="margin-top:10px">${l.slice(0, 40).map(x => xRow(x, `data-edadd="${esc(x.id)}" draggable="true"`)).join("")}</div>` : `<p class="muted" style="margin:12px 2px">${T("Sin resultados.")}</p>`; }
   return PATS.map(([pt, n]) => { const g = CAT.exercises.filter(x => x.pattern === pt).sort((a, b) => a.family.localeCompare(b.family) || a.level - b.level);
-    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRow(x, `data-edadd="${x.id}" draggable="true"`)).join("")}</div>`; }).join("");
+    return `<div class="xgrp">${T(n)}</div><div class="xlist">${g.map(x => xRow(x, `data-edadd="${esc(x.id)}" draggable="true"`)).join("")}</div>`; }).join("");
 }
 function edExRow(ed, e, i, key) {
   const g = e.grp && ed.groups?.[e.grp], on = !!state.edSel?.has(i), nm = exName(e) || T("Ejercicio {n}", { n: i + 1 }), open = state.edOpen === i || !exName(e);
   const sum = `${g ? "" : `${esc(e.sets)} × `}${esc(e.reps)}${isTime(e) ? " s" : ""}${e.sides ? ` · ${T("por lado")}` : ""}${techOf(e) ? ` · ${esc(techOf(e))}` : ""}`;
-  return `<div class="ex-edit${g ? " ing" : ""}${on ? " sel" : ""}${open ? "" : " cmp"}" data-dex="${i}">
-    <div class="exh2"><span class="hdl" draggable="true" aria-hidden="true" title="${T("Arrastrar")}">⋮⋮</span><label class="ek"><input type="checkbox" data-esel="${i}" ${on ? "checked" : ""} aria-label="${T("Marcar {x}", { x: esc(nm) })}"><b>${key}</b></label><span class="spacer"></span>
-      <button class="ico" data-emv="${i}:-1" aria-label="${T("Subir {x}", { x: esc(nm) })}">↑</button><button class="ico" data-emv="${i}:1" aria-label="${T("Bajar {x}", { x: esc(nm) })}">↓</button><button class="x" data-rmre="${i}" aria-label="${T("Quitar ejercicio")}">×</button></div>
+  return `<div class="ex-edit${g ? " ing" : ""}${on ? " sel" : ""}${open ? "" : " cmp"}" data-dex="${esc(i)}">
+    <div class="exh2"><span class="hdl" draggable="true" aria-hidden="true" title="${T("Arrastrar")}">⋮⋮</span><label class="ek"><input type="checkbox" data-esel="${esc(i)}" ${on ? "checked" : ""} aria-label="${T("Marcar {x}", { x: esc(nm) })}"><b>${key}</b></label><span class="spacer"></span>
+      <button class="ico" data-emv="${i}:-1" aria-label="${T("Subir {x}", { x: esc(nm) })}">↑</button><button class="ico" data-emv="${i}:1" aria-label="${T("Bajar {x}", { x: esc(nm) })}">↓</button><button class="x" data-rmre="${esc(i)}" aria-label="${T("Quitar ejercicio")}">×</button></div>
     ${edNameCell(e, i)}
-    <button class="exsum" data-eopen="${i}" aria-expanded="${open}" aria-label="${T("Detalles de {x}", { x: esc(nm) })}"><span>${sum}</span><span class="exchev${open ? " up" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>
-    <label class="fld"><span>${g ? T("Vueltas") : T("Series")}</span><input type="number" min="1" value="${esc(g ? g.rounds : e.sets)}" data-es="${i}" inputmode="numeric" ${g ? "disabled" : ""}></label>
-    <label class="fld"><span>${T("Objetivo")}</span><input type="number" min="1" value="${esc(e.reps)}" data-er="${i}" inputmode="numeric"></label>
-    <label class="fld"><span>${T("Tipo")}</span><select data-et="${i}"><option value="reps" ${isTime(e) ? "" : "selected"}>${T("reps")}</option><option value="time" ${isTime(e) ? "selected" : ""}>${T("seg")}</option></select></label>
-    ${g ? `<label class="fld"><span>${T("Descanso tras él (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="0" data-erest="${i}"></label>`
-      : `<label class="fld"><span>${T("Descanso entre series (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="${defRest()}" data-erest="${i}"></label>
-    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${e.restAfter !== null && e.restAfter !== undefined && e.restAfter !== "" ? e.restAfter : ""}" placeholder="${defRestX()}" data-erestx="${i}"></label>`}
-    <label class="chk"><input type="checkbox" data-eside="${i}" ${e.sides ? "checked" : ""}> <span style="white-space:nowrap">${T("Por lado")}</span></label>
+    <button class="exsum" data-eopen="${esc(i)}" aria-expanded="${open}" aria-label="${T("Detalles de {x}", { x: esc(nm) })}"><span>${sum}</span><span class="exchev${open ? " up" : ""}" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></button>
+    <label class="fld"><span>${g ? T("Vueltas") : T("Series")}</span><input type="number" min="1" value="${esc(g ? g.rounds : e.sets)}" data-es="${esc(i)}" inputmode="numeric" ${g ? "disabled" : ""}></label>
+    <label class="fld"><span>${T("Objetivo")}</span><input type="number" min="1" value="${esc(e.reps)}" data-er="${esc(i)}" inputmode="numeric"></label>
+    <label class="fld"><span>${T("Tipo")}</span><select data-et="${esc(i)}"><option value="reps" ${isTime(e) ? "" : "selected"}>${T("reps")}</option><option value="time" ${isTime(e) ? "selected" : ""}>${T("seg")}</option></select></label>
+    ${g ? `<label class="fld"><span>${T("Descanso tras él (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="0" data-erest="${esc(i)}"></label>`
+      : `<label class="fld"><span>${T("Descanso entre series (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${+e.rest > 0 ? e.rest : ""}" placeholder="${defRest()}" data-erest="${esc(i)}"></label>
+    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" value="${e.restAfter !== null && e.restAfter !== undefined && e.restAfter !== "" ? e.restAfter : ""}" placeholder="${defRestX()}" data-erestx="${esc(i)}"></label>`}
+    <label class="chk"><input type="checkbox" data-eside="${esc(i)}" ${e.sides ? "checked" : ""}> <span style="white-space:nowrap">${T("Por lado")}</span></label>
   </div>`;
 }
 function edGroup(ed, gid, inner) {
   const g = ed.groups[gid];
-  return `<div class="egrp"><div class="egh"><select data-gkind="${gid}" aria-label="${T("Tipo de grupo")}">${Object.entries(GKIND).map(([k, n]) => `<option value="${k}" ${g.kind === k ? "selected" : ""}>${T(n)}</option>`).join("")}</select>
-    <label class="fld"><span>${T("Vueltas")}</span><input type="number" min="1" max="20" inputmode="numeric" data-grounds="${gid}" value="${g.rounds}"></label>
-    <label class="fld"><span>${T("Descanso entre vueltas (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-grest="${gid}" value="${+g.rest || 0}"></label>
-    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-gafter="${gid}" value="${g.restAfter ?? ""}" placeholder="${defRestX()}"></label>
-    <button class="btn small" data-gsplit="${gid}">${T("Separar")}</button></div>${inner}</div>`;
+  return `<div class="egrp"><div class="egh"><select data-gkind="${esc(gid)}" aria-label="${T("Tipo de grupo")}">${Object.entries(GKIND).map(([k, n]) => `<option value="${k}" ${g.kind === k ? "selected" : ""}>${T(n)}</option>`).join("")}</select>
+    <label class="fld"><span>${T("Vueltas")}</span><input type="number" min="1" max="20" inputmode="numeric" data-grounds="${esc(gid)}" value="${g.rounds}"></label>
+    <label class="fld"><span>${T("Descanso entre vueltas (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-grest="${esc(gid)}" value="${+g.rest || 0}"></label>
+    <label class="fld"><span>${T("Descanso al terminar (s)")}</span><input type="number" min="0" step="5" inputmode="numeric" data-gafter="${esc(gid)}" value="${g.restAfter ?? ""}" placeholder="${defRestX()}"></label>
+    <button class="btn small" data-gsplit="${esc(gid)}">${T("Separar")}</button></div>${inner}</div>`;
 }
 function edList(ed) {
   const L = ed.exercises, keys = exKeys(L), secs = ed.secs || [], cur = edCurSec(ed);
@@ -137,10 +137,10 @@ function edList(ed) {
   const cols = `<div class="edcols" aria-hidden="true"><span></span><span>${T("Ejercicio")}</span><span>${T("Series")}</span><span>${T("Objetivo")}</span><span>${T("Tipo")}</span><span>${T("Descanso (s)")}</span><span>${T("Al terminar (s)")}</span><span></span></div>`;
   if (!secs.length) return cols + `<div class="dropz" data-dsec="">${body(L.map((_, i) => i)) || `<p class="muted dz">${T("Sin ejercicios")}</p>`}</div>`;
   return secs.map((x, si) => { const idxs = L.map((e, i) => e.sec === x.id ? i : -1).filter(i => i >= 0), on = x.id === cur;
-    return `<section class="esec"><div class="sech"><input type="text" data-secn="${x.id}" value="${esc(x.name)}" maxlength="40" aria-label="${T("Nombre de la sección")}">
-      <button class="btn small${on ? " primary" : ""}" data-seccur="${x.id}" aria-pressed="${on}">${on ? T("Añadiendo aquí") : T("Añadir aquí")}</button>
-      <button class="ico" data-secmv="${x.id}:-1" ${si ? "" : "disabled"} aria-label="${T("Subir sección")}">↑</button><button class="ico" data-secmv="${x.id}:1" ${si < secs.length - 1 ? "" : "disabled"} aria-label="${T("Bajar sección")}">↓</button><button class="x" data-secdel="${x.id}" aria-label="${T("Quitar sección")}">×</button></div>
-      ${idxs.length ? cols : ""}<div class="dropz" data-dsec="${x.id}">${body(idxs) || `<p class="muted dz">${T("Vacía: añade o arrastra aquí ejercicios.")}</p>`}</div></section>`; }).join("");
+    return `<section class="esec"><div class="sech"><input type="text" data-secn="${esc(x.id)}" value="${esc(x.name)}" maxlength="40" aria-label="${T("Nombre de la sección")}">
+      <button class="btn small${on ? " primary" : ""}" data-seccur="${esc(x.id)}" aria-pressed="${on}">${on ? T("Añadiendo aquí") : T("Añadir aquí")}</button>
+      <button class="ico" data-secmv="${esc(x.id)}:-1" ${si ? "" : "disabled"} aria-label="${T("Subir sección")}">↑</button><button class="ico" data-secmv="${esc(x.id)}:1" ${si < secs.length - 1 ? "" : "disabled"} aria-label="${T("Bajar sección")}">↓</button><button class="x" data-secdel="${esc(x.id)}" aria-label="${T("Quitar sección")}">×</button></div>
+      ${idxs.length ? cols : ""}<div class="dropz" data-dsec="${esc(x.id)}">${body(idxs) || `<p class="muted dz">${T("Vacía: añade o arrastra aquí ejercicios.")}</p>`}</div></section>`; }).join("");
 }
 /* Mover un ejercicio con ↑ ↓: dentro de su sección (salta grupos enteros), al cambiar de sección pasa a la vecina, y en el borde de un grupo sale de él */
 function edMove(i, dir) {
@@ -161,9 +161,9 @@ function edAdd(item) {
 }
 function readEditor() {
   const ed = state.editing; if (!ed) return;
-  (ed.secs || []).forEach(x => { const i = document.querySelector(`[data-secn="${x.id}"]`); if (i) x.name = i.value.trim().slice(0, 40) || x.name; });
+  (ed.secs || []).forEach(x => { const i = document.querySelector(`[data-secn="${esc(x.id)}"]`); if (i) x.name = i.value.trim().slice(0, 40) || x.name; });
   Object.entries(ed.groups || {}).forEach(([id, g]) => {
-    const k = document.querySelector(`[data-gkind="${id}"]`), r = document.querySelector(`[data-grounds="${id}"]`), rs = document.querySelector(`[data-grest="${id}"]`), ra = document.querySelector(`[data-gafter="${id}"]`);
+    const k = document.querySelector(`[data-gkind="${esc(id)}"]`), r = document.querySelector(`[data-grounds="${esc(id)}"]`), rs = document.querySelector(`[data-grest="${esc(id)}"]`), ra = document.querySelector(`[data-gafter="${esc(id)}"]`);
     if (k) g.kind = GKIND[k.value] ? k.value : "sup"; if (r) g.rounds = Math.max(1, Math.min(20, Math.round(+r.value || 1))); if (rs) g.rest = Math.max(0, Math.round(+rs.value || 0));
     if (ra) g.restAfter = ra.value === "" ? null : Math.max(0, Math.round(+ra.value || 0));
   });
@@ -171,12 +171,12 @@ function readEditor() {
   const bl = $("#rBlock"); if (bl) ed.block = bl.value;
   const rv = $("#rVariant"); if (rv) ed.variant = normVar(rv.value);
   ed.exercises.forEach((e, i) => {
-    const a = document.querySelector(`[data-en="${i}"]`), b = document.querySelector(`[data-es="${i}"]`), c = document.querySelector(`[data-er="${i}"]`), t = document.querySelector(`[data-et="${i}"]`);
+    const a = document.querySelector(`[data-en="${esc(i)}"]`), b = document.querySelector(`[data-es="${esc(i)}"]`), c = document.querySelector(`[data-er="${esc(i)}"]`), t = document.querySelector(`[data-et="${esc(i)}"]`);
     if (a) e.name = a.value; if (b) e.sets = b.value; if (c) e.reps = c.value; if (t) e.type = t.value;
-    const sd = document.querySelector(`[data-eside="${i}"]`); if (sd) e.sides = sd.checked;
-    const tq = document.querySelector(`[data-etech="${i}"]`); if (tq) e.tech = tq.value.trim().slice(0, 60);
-    const rs = document.querySelector(`[data-erest="${i}"]`); if (rs) e.rest = rs.value === "" ? null : Math.max(0, +rs.value || 0);
-    const rx = document.querySelector(`[data-erestx="${i}"]`); if (rx) e.restAfter = rx.value === "" ? null : Math.max(0, Math.round(+rx.value || 0));
+    const sd = document.querySelector(`[data-eside="${esc(i)}"]`); if (sd) e.sides = sd.checked;
+    const tq = document.querySelector(`[data-etech="${esc(i)}"]`); if (tq) e.tech = tq.value.trim().slice(0, 60);
+    const rs = document.querySelector(`[data-erest="${esc(i)}"]`); if (rs) e.rest = rs.value === "" ? null : Math.max(0, +rs.value || 0);
+    const rx = document.querySelector(`[data-erestx="${esc(i)}"]`); if (rx) e.restAfter = rx.value === "" ? null : Math.max(0, Math.round(+rx.value || 0));
   });
 }
 

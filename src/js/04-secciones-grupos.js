@@ -44,8 +44,8 @@ const isWarmSec = n => /calent|escalf|warm|calma|cool/i.test(n || "");
 /* Editor de rutina: nombre del ejercicio (del catálogo: fijo, con ficha; propio: editable, con material) */
 function edNameCell(e, i) {
   const x = e.xid && CATBY[e.xid];
-  if (x) return `<div class="xname"><span><b>${esc(xName(x))}</b><span class="xmeta">${LV(x.level)}${matsOf(x.equip)}</span></span><button class="xinfo" data-xinfo="${x.id}" aria-label="${T("Ver ficha")}">i</button></div>
-    <label class="fld" style="grid-column:1/-1"><span>${T("Técnica (opcional)")}</span><input type="text" data-etech="${i}" maxlength="60" value="${esc(techOf(e))}" placeholder="${T("Ej. bajada 3 s, pausa abajo, agarre ancho")}"></label>`;
-  return `<input type="text" value="${esc(e.name)}" data-en="${i}" list="exNames2" placeholder="${T("Ejercicio")}" aria-label="${T("Ejercicio {n}", { n: i + 1 })}">`
-    + (catOn() && !e.xid ? `<div class="exmat">${matsOf(e.equip, e.other)}<button class="btn small" data-ownmat="${i}">${e.equip?.length || e.other ? T("Material") : "+ " + T("Material")}</button><span class="otag">${T("propio")}</span></div>` : "");
+  if (x) return `<div class="xname"><span><b>${esc(xName(x))}</b><span class="xmeta">${LV(x.level)}${matsOf(x.equip)}</span></span><button class="xinfo" data-xinfo="${esc(x.id)}" aria-label="${T("Ver ficha")}">i</button></div>
+    <label class="fld" style="grid-column:1/-1"><span>${T("Técnica (opcional)")}</span><input type="text" data-etech="${esc(i)}" maxlength="60" value="${esc(techOf(e))}" placeholder="${T("Ej. bajada 3 s, pausa abajo, agarre ancho")}"></label>`;
+  return `<input type="text" value="${esc(e.name)}" data-en="${esc(i)}" list="exNames2" placeholder="${T("Ejercicio")}" aria-label="${T("Ejercicio {n}", { n: i + 1 })}">`
+    + (catOn() && !e.xid ? `<div class="exmat">${matsOf(e.equip, e.other)}<button class="btn small" data-ownmat="${esc(i)}">${e.equip?.length || e.other ? T("Material") : "+ " + T("Material")}</button><span class="otag">${T("propio")}</span></div>` : "");
 }

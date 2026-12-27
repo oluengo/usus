@@ -52,13 +52,50 @@ function importExtras(j) {
   ["wk.progMute", "wk.planUpDone", "wk.linkOwn"].forEach(k => { if (Array.isArray(p[k])) LS.set(k, [...new Set([...(LS.get(k, []) || []), ...p[k]])]); });
   ["wk.planUpLog", "wk.planShift"].forEach(k => { if (p[k] && LS.get(k, null) === null) LS.set(k, p[k]); });
 }
+/* USU-017: los ids de una copia completa (archivo o Nostr) solo con letras, números, - y _ (máx. 64). Si no cumplen,
+   uno nuevo, y se actualizan sus referencias (secciones y grupos de cada rutina, rid de sesiones y del registro de
+   progresión, suplementos del diario). Los menús no tienen id: su fecha de inicio debe ser una fecha. */
+const ID_OK = /^[A-Za-z0-9_-]{1,64}$/;
+function cleanBackupIds(j) {
+  if (!j || typeof j !== "object" || Array.isArray(j)) return j;
+  const fix = (id, map) => { if (typeof id === "number" && isFinite(id)) id = String(id); if (typeof id === "string" && ID_OK.test(id)) return id; const k = typeof id === "string" ? id : JSON.stringify(id); if (!map.has(k)) map.set(k, uid()); return map.get(k); };
+  const ref = (id, map) => id === undefined || id === null ? id : typeof id === "string" && ID_OK.test(id) ? id : map.get(typeof id === "string" ? id : JSON.stringify(id)) ?? undefined;
+  const rMap = new Map(), sMap = new Map();
+  if (Array.isArray(j.routines)) j.routines = j.routines.map(r => {
+    if (!r || typeof r !== "object") return r;
+    const out = { ...r, id: fix(r.id, rMap) }, secM = new Map(), grpM = new Map();
+    if (Array.isArray(r.secs)) out.secs = r.secs.filter(x => x && typeof x === "object").map(x => ({ ...x, id: fix(x.id, secM) }));
+    if (r.groups && typeof r.groups === "object") out.groups = Object.fromEntries(Object.entries(r.groups).map(([k, g]) => [fix(k, grpM), g]));
+    if (Array.isArray(r.exercises)) out.exercises = r.exercises.map(e => { if (!e || typeof e !== "object") return e; const x = { ...e };
+      if ("sec" in x) { const v = ref(x.sec, secM); if (v === undefined) delete x.sec; else x.sec = v; }
+      if ("grp" in x) { const v = ref(x.grp, grpM); if (v === undefined) delete x.grp; else x.grp = v; }
+      if ("xid" in x && !(typeof x.xid === "string" && /^[a-z0-9-]{2,60}$/.test(x.xid))) delete x.xid;
+      return x; });
+    if ("oid" in out && !(typeof out.oid === "string" && ID_OK.test(out.oid))) delete out.oid;
+    return out;
+  });
+  const sess = new Map();
+  if (Array.isArray(j.sessions)) j.sessions = j.sessions.map(x => { if (!x || typeof x !== "object") return x; const o = { ...x, id: fix(x.id, sess) }; if ("rid" in o) { const v = ref(o.rid, rMap); if (v === undefined) delete o.rid; else o.rid = v; } return o; });
+  const ids = list => Array.isArray(list) ? list.map(x => x && typeof x === "object" ? { ...x, ...("id" in x ? { id: fix(x.id, new Map()) } : {}) } : x) : list;
+  j.plans = ids(j.plans); j.activities = ids(j.activities); j.weights = ids(j.weights);
+  if (Array.isArray(j.supplements)) j.supplements = j.supplements.map(x => x && typeof x === "object" ? { ...x, id: fix(x.id, sMap) } : x);
+  if (j.cycle && typeof j.cycle === "object") j.cycle = { ...j.cycle, periods: ids(j.cycle.periods) };
+  if (j.diary && typeof j.diary === "object") j.diary = Object.fromEntries(Object.entries(j.diary).map(([k, v]) => [k, v && typeof v === "object" && v.supp && typeof v.supp === "object"
+    ? { ...v, supp: Object.fromEntries(Object.entries(v.supp).map(([sk, sv]) => [ref(sk, sMap), sv]).filter(([sk]) => sk !== undefined)) } : v]));
+  const pr = j.progress;
+  if (pr && typeof pr === "object" && Array.isArray(pr["wk.progLog"])) pr["wk.progLog"] = pr["wk.progLog"].map(x => x && typeof x === "object" ? { ...x, rid: ref(x.rid, rMap) } : x).filter(x => x && x.rid !== undefined);
+  const okMenu = m => m && typeof m === "object" && /^\d{4}-\d{2}-\d{2}$/.test(String(m.start || "")) && Array.isArray(m.days);
+  if (j.menu !== undefined && !okMenu(j.menu)) delete j.menu;
+  if (Array.isArray(j.menuHist)) j.menuHist = j.menuHist.filter(okMenu);
+  return j;
+}
 async function importJSON(text) {
   if (isMenuText(text)) { let k = null; try { k = JSON.parse(text).kind; } catch {} if (k === "menu" || k === null) { menuImport(text); return; } }   // un menú (archivo o respuesta de la IA)
   let j; try { j = JSON.parse(text); } catch { const inc = aiParse(text); if (inc) { state.incoming = { ...inc, ai: true }; render(); return; } toast(T("El archivo no es un JSON válido")); return; }
   // Respuesta de la IA guardada como archivo (rutinas y plan sin fecha de inicio): a la revisión, como al pegarla
   if (j && j.app === "usus" && !j.shared && !j.exported && !Array.isArray(j.sessions) && Array.isArray(j.routines) && j.plan && !j.plan.start) { const inc = aiParse(text); if (inc) { state.incoming = { ...inc, ai: true }; render(); return; } }
   if (j && !j.shared && +j.version > DATA_VERSION && !confirm(T("Esta copia es de una versión más nueva de Usus. Actualiza la app para importarla completa. ¿Importar igualmente lo que se pueda?"))) return;
-  if (j && !j.shared) j = migrateData(j);
+  if (j && !j.shared) j = cleanBackupIds(migrateData(j));   // USU-017: también lo que llega de la copia de Nostr (pasa por aquí)
   if (j && j.shared) { const inc = sanitizeShared(j); if (!inc) { toast(T("No se encontraron rutinas, sesiones ni pesos")); return; } state.incoming = inc; render(); return; }
   const rs = (Array.isArray(j) ? j : j.routines || []).filter(validRoutine);
   const ss = (j.sessions || []).filter(validSession);

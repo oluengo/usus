@@ -58,8 +58,8 @@ function progCards() {
       <p>${up ? T("{x}: objetivo cumplido {n} sesiones seguidas.", { x: `<b>${esc(xName(fx))}</b>`, n: p.hist.length }) : T("{x}: por debajo del {p} % del objetivo {n} sesiones seguidas.", { x: `<b>${esc(xName(fx))}</b>`, p: PROG().down.split("-")[0], n: p.hist.length })}</p>
       <div class="pgh2">${p.hist.map((v, j) => `${setChips(v, re)}<small>${j === 0 ? T("hoy") : T("antes")}</small>`).join("")}<small>${T("objetivo {n}", { n: re.reps + u })}</small></div>
       ${up ? "" : `<p class="muted" style="font-size:.82rem">${T("Es normal al empezar un paso nuevo. Volver unas semanas al anterior suele hacer avanzar antes.")}</p>`}
-      <div class="pgft"><button class="xl" data-xinfo="${fx.id}">${esc(xName(fx))}</button> ${LV(fx.level)} → <b><button class="xl" data-xinfo="${tx.id}">${esc(xName(tx))}</button></b> ${LV(tx.level)}</div>
-      <div class="row"><button class="btn small primary" data-pgch="${k}">${T("Cambiar en la rutina")}</button><button class="btn small" data-pglater="${k}">${up ? T("Más tarde") : T("Seguir intentándolo")}</button><button class="btn small ghost" data-pgmute="${k}">${T("No proponer")}</button></div>
+      <div class="pgft"><button class="xl" data-xinfo="${esc(fx.id)}">${esc(xName(fx))}</button> ${LV(fx.level)} → <b><button class="xl" data-xinfo="${esc(tx.id)}">${esc(xName(tx))}</button></b> ${LV(tx.level)}</div>
+      <div class="row"><button class="btn small primary" data-pgch="${esc(k)}">${T("Cambiar en la rutina")}</button><button class="btn small" data-pglater="${esc(k)}">${up ? T("Más tarde") : T("Seguir intentándolo")}</button><button class="btn small ghost" data-pgmute="${esc(k)}">${T("No proponer")}</button></div>
     </div>`; }).join("")}</div>`;
 }
 function progChangeModal() {
@@ -69,9 +69,9 @@ function progChangeModal() {
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pcT"><div class="mbox">
     ${mHead("pcT", up ? T("Subir de paso") : T("Volver al paso anterior"), "pg-cancel")}
     <p class="muted" style="margin:0;font-size:.85rem">${T("En «{x}». Las demás rutinas no cambian.", { x: esc(r.name) })}</p>
-    <div class="pcg"><div class="pcc"><small>${T("Ahora")}</small><b><button class="xl" data-xinfo="${fx.id}">${esc(xName(fx))}</button></b>${LV(fx.level)}<span class="muted">${re.sets} × ${re.reps}${isTime(re) ? " s" : ""}${re.sides ? " " + T("por lado") : ""}</span></div>
+    <div class="pcg"><div class="pcc"><small>${T("Ahora")}</small><b><button class="xl" data-xinfo="${esc(fx.id)}">${esc(xName(fx))}</button></b>${LV(fx.level)}<span class="muted">${re.sets} × ${re.reps}${isTime(re) ? " s" : ""}${re.sides ? " " + T("por lado") : ""}</span></div>
       <span class="pca">→</span>
-      <div class="pcc new"><small>${T("Nuevo")}</small><b><button class="xl" data-xinfo="${tx.id}">${esc(xName(tx))}</button></b>${LV(tx.level)}<span class="pcn">${re.sets}&nbsp;× <button data-pgn="${tx.type === "time" ? -5 : -1}" aria-label="${T("Menos")}">−</button><b>${c.tgt}${tu}</b><button data-pgn="${tx.type === "time" ? 5 : 1}" aria-label="${T("Más")}">+</button></span></div></div>
+      <div class="pcc new"><small>${T("Nuevo")}</small><b><button class="xl" data-xinfo="${esc(tx.id)}">${esc(xName(tx))}</button></b>${LV(tx.level)}<span class="pcn">${re.sets}&nbsp;× <button data-pgn="${tx.type === "time" ? -5 : -1}" aria-label="${T("Menos")}">−</button><b>${c.tgt}${tu}</b><button data-pgn="${tx.type === "time" ? 5 : 1}" aria-label="${T("Más")}">+</button></span></div></div>
     <p class="muted" style="font-size:.82rem;margin:10px 0 0">${up ? T("Objetivo de inicio más bajo: el paso nuevo es más difícil. Tu historial de {x} se conserva.", { x: esc(xName(fx)) }) : T("Objetivo de inicio asequible para consolidar. Tu historial de {x} se conserva.", { x: esc(xName(fx)) })}</p>
     <div class="row" style="margin-top:14px"><span class="spacer"></span><button class="btn ghost" data-act="pg-cancel">${T("Cancelar")}</button><button class="btn primary" data-act="pg-ok">${T("Cambiar")}</button></div>
   </div></div>`;
@@ -136,7 +136,7 @@ function chainBlock(xid) {
   return `<div class="pchain"><p class="pgh">${T("Tu progresión")}</p>${st.chain.map((id, j) => {
     const x = CATBY[id], up = log.filter(l => l.from === id && l.dir === "up").pop();
     const cls = j < ci ? "done" : j === ci ? "cur" : "", note = j < ci ? (up ? T("superado el {d}", { d: new Date(up.t).toLocaleDateString(LOC(), { day: "numeric", month: "short" }) }) : used.has(id) ? T("hecho") : "") : j === ci ? T("actual") : j === ci + 1 ? T("siguiente") : j === st.chain.length - 1 ? T("meta") : "";
-    return `<div class="pst ${cls}"><button data-xinfo="${id}">${esc(xName(x))}</button>${LV(x.level)}${note ? `<small>${note}</small>` : ""}</div>`; }).join("")}</div>`;
+    return `<div class="pst ${cls}"><button data-xinfo="${esc(id)}">${esc(xName(x))}</button>${LV(x.level)}${note ? `<small>${note}</small>` : ""}</div>`; }).join("")}</div>`;
 }
 /* Textos de las exportaciones (análisis con IA y CSV), por idioma. Van aparte de I18N porque son el contenido de un archivo, no la interfaz. */
 const XT = {

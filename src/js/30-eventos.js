@@ -50,10 +50,10 @@ document.addEventListener("click", async ev => {
   if (d.pact) { const l = PLS.list(), p = l.find(x => x.id === d.pact); if (!p) return; const a = PL.get(), rest = l.filter(x => x.id !== d.pact);
     if (a) rest.unshift({ ...a, id: a.id || uid() }); PLS.save(rest); PL.save(p); state.plansOpen = true; toast(T("Plan activo: {x}", { x: planName(p) })); render(); return; }
   if (d.pdel) { const p = PLS.list().find(x => x.id === d.pdel); if (!p || !confirm(T("¿Eliminar el plan «{x}»? Tus rutinas y sesiones no se tocan.", { x: planName(p) }))) return; PLS.save(PLS.list().filter(x => x.id !== d.pdel)); state.plansOpen = true; render(); return; }
-  if (d.snote) { state.sessNoteEd = d.snote; render(); document.querySelector(`[data-ssnote="${d.snote}"]`)?.focus(); return; }
+  if (d.snote) { state.sessNoteEd = d.snote; render(); document.querySelector(`[data-ssnote="${esc(d.snote)}"]`)?.focus(); return; }
   if (d.pem || d.spem) { const [id, n] = (d.pem || d.spem).split(":"); setPem(id, +n); render(); return; }
   if (d.rir !== undefined && state.rirAsk && a) { const q = state.rirAsk, e = a.exercises[q.ei], x = e?.sets[q.si]; if (x && +d.rir >= 0) setMiss(e, x, +d.rir); state.rirAsk = null; saveActive(); render(); return; }
-  if (d.enote !== undefined && a) { state.noteOpen = state.noteOpen === +d.enote ? null : +d.enote; render(); if (state.noteOpen !== null) document.querySelector(`[data-enotet="${d.enote}"]`)?.focus(); return; }
+  if (d.enote !== undefined && a) { state.noteOpen = state.noteOpen === +d.enote ? null : +d.enote; render(); if (state.noteOpen !== null) document.querySelector(`[data-enotet="${esc(d.enote)}"]`)?.focus(); return; }
   if (d.nscopy !== undefined) { try { await navigator.clipboard.writeText(d.nscopy); toast(T("Copiado")); } catch { toast(d.nscopy, 5000); } return; }
   if (d.swap !== undefined && a) { state.noteOpen = null; if (catReady()) { state.xpick = { mode: "swap", ei: +d.swap, q: "" }; } else state.swap = { ei: +d.swap }; render(); setTimeout(() => (catReady() ? $("#xpQ") : $("#swName"))?.focus(), 0); return; }
   if (d.swapundo !== undefined && a) { swapUndo(+d.swapundo); render(); return; }
@@ -188,7 +188,7 @@ document.addEventListener("click", async ev => {
   if (d.pmode && state.print) { state.print.mode = d.pmode; render(); return; }
   if (d.rprint) { state.print = { rid: d.rprint, mode: "ej", two: false, cal: false }; render(); window.scrollTo(0, 0); return; }
   if (d.emv && state.editing) { readEditor(); const [i, dir] = d.emv.split(":").map(Number); edMove(i, dir); render(); return; }
-  if (d.edadd && state.editing) { readEditor(); const x = CATBY[d.edadd]; if (!x) return; const i = edAdd(newFromCat(x)); toast(T("Añadido")); render(); document.querySelector(`[data-dex="${i}"]`)?.scrollIntoView({ block: "nearest" }); return; }
+  if (d.edadd && state.editing) { readEditor(); const x = CATBY[d.edadd]; if (!x) return; const i = edAdd(newFromCat(x)); toast(T("Añadido")); render(); document.querySelector(`[data-dex="${esc(i)}"]`)?.scrollIntoView({ block: "nearest" }); return; }
   if (d.seccur && state.editing) { readEditor(); state.edSec = d.seccur; render(); return; }
   if (d.secmv && state.editing) { readEditor(); const ed = state.editing, [id, dir] = d.secmv.split(":"), i = ed.secs.findIndex(x => x.id === id), j = i + +dir; if (j >= 0 && j < ed.secs.length) { [ed.secs[i], ed.secs[j]] = [ed.secs[j], ed.secs[i]]; normRoutine(ed); } state.edSel = null; render(); return; }
   if (d.secdel && state.editing) { readEditor(); const ed = state.editing, i = ed.secs.findIndex(x => x.id === d.secdel), x = ed.secs[i], nb = ed.secs[i - 1] || ed.secs[i + 1], m = ed.exercises.filter(e => e.sec === d.secdel);
@@ -254,7 +254,7 @@ document.addEventListener("click", async ev => {
     case "xp-close": state.xpick = null; render(); break;
     case "xp-own": {
       const p = state.xpick, q = (p?.q || "").trim(); state.xpick = null;
-      if (p?.mode === "ed") { const i = edAdd({ name: q, sets: 3, reps: 10, type: "reps" }); render(); const inp = document.querySelector(`[data-en="${i}"]`); if (inp && !q) inp.focus(); }
+      if (p?.mode === "ed") { const i = edAdd({ name: q, sets: 3, reps: 10, type: "reps" }); render(); const inp = document.querySelector(`[data-en="${esc(i)}"]`); if (inp && !q) inp.focus(); }
       else if (p?.mode === "swap" && a) { if (q) { swapTo(p.ei, q, null); toast(T("Cambiado solo en esta sesión")); render(); } else { state.swap = { ei: p.ei }; render(); $("#swName")?.focus(); } }
       else if (p?.mode === "sess" && a) { if (q) { a.exercises.push(buildExercise(q)); state.exView = a.pre ? null : a.exercises.length - 1; state.sheet = false; saveActive(); } render(); if (!q) $("#newEx")?.focus(); }
       break;
@@ -329,7 +329,7 @@ document.addEventListener("click", async ev => {
     case "install": if (installEvt) { installEvt.prompt(); try { await installEvt.userChoice; } catch {} installEvt = null; render(); } break;
     case "suppedit": state.suppEdit = !state.suppEdit; render(); break;
     case "suppadd": { const l = DY.supps(); l.push({ id: uid(), name: "", dose: "", unit: "", when: "", created: Date.now() }); DY.saveSupps(l); state.suppEdit = true; render();
-      document.querySelector(`[data-sn="${l[l.length - 1].id}"]`)?.focus(); break; }
+      document.querySelector(`[data-sn="${esc(l[l.length - 1].id)}"]`)?.focus(); break; }
     case "welcome-ok": wizDone(); render(); break;
     case "wiz-next": state.wiz = (state.wiz || 0) + 1; render(); $(".modal .mbox")?.scrollTo(0, 0); break;
     case "wiz-back": state.wiz = Math.max(0, (state.wiz || 0) - 1); render(); break;
@@ -403,7 +403,7 @@ document.addEventListener("click", async ev => {
     }
     case "newroutine": state.edOpen = null; state.edSel = null; state.edSec = null; state.edQ = ""; state.editing = { id: uid(), isNew: true, name: "", variant: "", days: [], exercises: [{ name: "", sets: 3, reps: 10, type: "reps" }] }; render(); break;
     case "addre": { readEditor(); const i = edAdd({ name: "", sets: 3, reps: 10, type: "reps" }); state.edOpen = i; render();
-      document.querySelector(`[data-en="${i}"]`)?.focus(); break; }
+      document.querySelector(`[data-en="${esc(i)}"]`)?.focus(); break; }
     case "plan-open": state.plmenu = false; readEditor(); state.editing = null; state.tab = "routines"; state.routView = "plan"; state.routOpen = null; state.planMode = null; render(); window.scrollTo(0, 0); break;
     case "plan-new": state.tab = "routines"; state.routView = "plan"; state.planNew = true; state.planDraft = newPlanDraft(); state.planMode = "edit"; render(); window.scrollTo(0, 0); break;
     case "plan-dup": { const a = PL.get(); if (!a) break; const l = PLS.list(); l.unshift({ ...JSON.parse(JSON.stringify(a)), id: uid(), name: T("Copia de {x}", { x: planName(a) }) }); PLS.save(l); state.plansOpen = true; toast(T("Plan duplicado. Actívalo para editarlo.")); render(); break; }
@@ -438,7 +438,7 @@ document.addEventListener("click", async ev => {
     case "print-go": printNow(); break;
     case "cancelroutine": state.editing = null; state.edSel = null; render(); break;
     case "sec-preset": { readEditor(); const ed = state.editing; ed.secs = SEC_PRESET.map(n => ({ id: uid(), name: T(n) })); ed.exercises.forEach(e => e.sec = ed.secs[1].id); state.edSec = ed.secs[1].id; normRoutine(ed); render(); break; }
-    case "sec-add": { readEditor(); const ed = state.editing, x = { id: uid(), name: T("Sección {n}", { n: (ed.secs || []).length + 1 }) }; ed.secs = [...(ed.secs || []), x]; state.edSec = x.id; render(); setTimeout(() => { const i = document.querySelector(`[data-secn="${x.id}"]`); i?.focus(); i?.select(); }, 0); break; }
+    case "sec-add": { readEditor(); const ed = state.editing, x = { id: uid(), name: T("Sección {n}", { n: (ed.secs || []).length + 1 }) }; ed.secs = [...(ed.secs || []), x]; state.edSec = x.id; render(); setTimeout(() => { const i = document.querySelector(`[data-secn="${esc(x.id)}"]`); i?.focus(); i?.select(); }, 0); break; }
     case "sel-clear": readEditor(); state.edSel = null; render(); break;
     case "ed-group": { readEditor(); const ed = state.editing, idx = [...(state.edSel || [])].sort((x, y) => x - y), items = idx.map(i => ed.exercises[i]).filter(Boolean); if (items.length < 2) break;
       const gid = uid(); ed.groups = { ...(ed.groups || {}), [gid]: { kind: items.length > 2 ? "cir" : "sup", rounds: Math.max(...items.map(e => +e.sets || 3)), rest: 90, restAfter: null } };

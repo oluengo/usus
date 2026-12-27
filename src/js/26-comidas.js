@@ -37,7 +37,7 @@ function foodPanel() {
   const f = FOOD.get(), P = foodParts();
   const chips = (L, key, sel, one) => `<div class="chips fchips" role="group">${L.map(([k, n]) => { const on = one ? sel === k : sel.includes(k);
     return `<button data-food="${key}:${k}" class="${on ? "on" : ""}" aria-pressed="${on}">${T(n)}</button>`; }).join("")}</div>`;
-  const fold = (id, title, sub, body) => `<details class="ffold" data-ffold="${id}"${state.ffOpen?.[id] ? " open" : ""}><summary class="srow"><span class="t">${title}<small data-fsum="${id}">${sub}</small></span><span class="fchev" aria-hidden="true"></span></summary><div class="fbody">${body}</div></details>`;
+  const fold = (id, title, sub, body) => `<details class="ffold" data-ffold="${esc(id)}"${state.ffOpen?.[id] ? " open" : ""}><summary class="srow"><span class="t">${title}<small data-fsum="${esc(id)}">${sub}</small></span><span class="fchev" aria-hidden="true"></span></summary><div class="fbody">${body}</div></details>`;
   return `<h2>${T("Alimentación")}</h2><div class="lgroup">
     ${fold("al", T("Intolerancias y alergias"), esc(P.al || T("Ninguna")), chips(FOOD_AL, "al", f.al))}
     ${fold("diet", T("Tipo de alimentación"), esc(foodLab(FOOD_DIET, f.diet || "todo")), chips(FOOD_DIET, "diet", f.diet || "todo", true))}
@@ -52,7 +52,7 @@ function foodToggle(btn) {
   const [key, k] = btn.dataset.food.split(":"), f = FOOD.get();
   if (key === "diet") { FOOD.set({ diet: k }); btn.parentElement.querySelectorAll("button").forEach(b => { const on = b === btn; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }); }
   else { const l = f[key].includes(k) ? f[key].filter(x => x !== k) : [...f[key], k]; FOOD.set({ [key]: l }); btn.classList.toggle("on"); btn.setAttribute("aria-pressed", l.includes(k)); }
-  const P = foodParts(), sum = { al: P.al || T("Ninguna"), diet: foodLab(FOOD_DIET, FOOD.get().diet || "todo"), goals: P.goals || T("Ninguno") }[key], el = document.querySelector(`[data-fsum="${key}"]`);
+  const P = foodParts(), sum = { al: P.al || T("Ninguna"), diet: foodLab(FOOD_DIET, FOOD.get().diet || "todo"), goals: P.goals || T("Ninguno") }[key], el = document.querySelector(`[data-fsum="${esc(key)}"]`);
   if (el) el.textContent = sum;
 }
 
@@ -90,7 +90,7 @@ function foodSheet(k, e) {
   const ai = FOOD.get().ai !== false ? `
     <details class="aiq"${state.foodAiOpen ? " open" : ""}><summary><span>${T("¿Qué como?")}</span><small class="muted">${T("con tu IA")}</small><span class="fchev" aria-hidden="true"></span></summary>
     <div class="panel" style="margin-top:8px">
-      <div class="chips fchips" role="group" aria-label="${T("Pregunta")}" style="margin-top:0">${FOOD_Q.map(([x, n]) => `<button data-fq="${x}" class="${q === x ? "on" : ""}" aria-pressed="${q === x}">${T(n)}</button>`).join("")}</div>
+      <div class="chips fchips" role="group" aria-label="${T("Pregunta")}" style="margin-top:0">${FOOD_Q.map(([x, n]) => `<button data-fq="${esc(x)}" class="${q === x ? "on" : ""}" aria-pressed="${q === x}">${T(n)}</button>`).join("")}</div>
       ${q === "antes" ? `<input type="text" id="fqAntes" data-fqx="antes" value="${esc(state.foodX?.antes || "")}" placeholder="${T("Ej. pizza para cenar")}" aria-label="${T("Qué vas a comer y cuándo")}" style="margin-top:10px">` : ""}
       ${q === "libre" ? `<input type="text" id="fqLibre" data-fqx="libre" value="${esc(state.foodX?.libre || "")}" placeholder="${T("Ej. ¿qué llevo al trabajo para picar?")}" aria-label="${T("Tu pregunta")}" style="margin-top:10px">` : ""}
       <p class="muted" style="font-size:.8rem;margin:10px 0 0">${T("Incluye: {x}.", { x: inc.join(" · ") })}${has ? "" : ` <button class="verb" data-act="go-menu">${T("Añade intolerancias y preferencias en Ajustes › Menú y comidas")}</button>`}</p>
@@ -106,7 +106,7 @@ function foodSheet(k, e) {
   const mi = menuDayOf(k), md = mi >= 0 ? MENU.get().days[mi] : null, canFill = md && MENU_MEALS.some(([x]) => md.meals[x].name && md.meals[x].st !== "no" && !(m[x] || "").trim());
   const fw = fastOn(k) ? fastWin() : null;
   return `${fw ? `<p class="fwin">${T("Ayuno {t} · comes de {a} a {b}", { t: fw.type, a: fw.from, b: fw.to })}</p>` : ""}${canFill ? `<button class="btn" style="width:100%;margin-bottom:10px" data-act="menu-fill">${T("Apuntar lo del menú")}</button>` : ""}    <div class="panel fmeals">
-      ${FOOD_MEALS.map(([x, n]) => `<label for="fm_${x}">${T(n)}</label><input type="text" id="fm_${x}" data-fmeal="${x}" value="${esc(m[x] || "")}" placeholder="—" maxlength="200">`).join("")}
+      ${FOOD_MEALS.map(([x, n]) => `<label for="fm_${x}">${T(n)}</label><input type="text" id="fm_${x}" data-fmeal="${esc(x)}" value="${esc(m[x] || "")}" placeholder="—" maxlength="200">`).join("")}
       <span class="flab">${T("Agua")}</span><div class="fwater"><button class="btn small" data-act="food-water-" aria-label="${T("Un vaso menos")}" ${wv ? "" : "disabled"}>−</button><b aria-live="polite">${TN(wv, "{n} vaso", "{n} vasos")}</b><button class="btn small" data-act="food-water+" aria-label="${T("Un vaso más")}">+</button></div>
     </div>${ai}
 `;

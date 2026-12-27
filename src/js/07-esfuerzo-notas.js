@@ -15,7 +15,7 @@ const sLoad = s => +s.pem > 0 ? +s.pem * sMin(s) : 0;
 const pemChip = s => +s.pem > 0 ? `<span class="pemchip" style="background:${PEM_C[s.pem - 1]}" title="${T(PEM_L[s.pem - 1][0])}">${T("PEM")} ${s.pem}</span>` : "";
 function pemPicker(s, attr) {
   const p = +s.pem || 0;
-  return `<div class="pemrow${p ? "" : " none"}" role="group" aria-label="${T("Esfuerzo de la sesión (PEM)")}">${PEM_C.map((c, i) => `<button style="background:${c}" class="${p === i + 1 ? "on" : ""}" data-${attr}="${s.id}:${i + 1}" aria-pressed="${p === i + 1}" aria-label="${i + 1} · ${T(PEM_L[i][0])}">${i + 1}</button>`).join("")}</div>
+  return `<div class="pemrow${p ? "" : " none"}" role="group" aria-label="${T("Esfuerzo de la sesión (PEM)")}">${PEM_C.map((c, i) => `<button style="background:${c}" class="${p === i + 1 ? "on" : ""}" data-${attr}="${esc(s.id)}:${i + 1}" aria-pressed="${p === i + 1}" aria-label="${i + 1} · ${T(PEM_L[i][0])}">${i + 1}</button>`).join("")}</div>
     <div class="pemends"><span>${T("Muy fácil")}</span><span>${T("Máximo")}</span></div>
     <div class="pemsel">${p ? `<b style="color:${PEM_C[p - 1]}">${p} · ${T(PEM_L[p - 1][0])}</b><br><span class="muted">${T(PEM_L[p - 1][1])}</span><br><span class="muted" style="font-size:.8rem">${T("Carga: {m} min × {p} = {c}", { m: sMin(s), p, c: sLoad(s) })}</span>` : `<span class="muted">${T("Opcional. Ayuda a ver si una semana ha sido demasiado dura.")}</span>`}</div>`;
 }
@@ -33,7 +33,7 @@ function rirAsk() {
   const e = a.exercises[q.ei], x = e?.sets[q.si]; if (!x || !x.done || x.miss !== undefined) return "";
   const tm = isTime(e), max = Math.min(+x.r || 0, sideReps(e) ? +R2(x) || 0 : Infinity), opts = (tm ? [0, 5, 10, 15, 20, 30] : [0, 1, 2, 3, 4, 5]).filter(n => n < max || n === 0);
   return `<div class="rirbar"><span>${tm ? T("¿Cuántos segundos te faltaron?") : T("¿Cuántas te faltaron?")} <small>${esc(exName(e))} · ${T("serie {n}", { n: q.si + 1 })}</small></span>
-    <div class="rirb">${opts.map(n => `<button data-rir="${n}" aria-label="${n === 0 ? T("Ninguna: serie completa") : tm ? n + " s" : n}">${n}</button>`).join("")}<button class="x" data-rir="-1" aria-label="${T("No contestar")}">×</button></div></div>`;
+    <div class="rirb">${opts.map(n => `<button data-rir="${esc(n)}" aria-label="${n === 0 ? T("Ninguna: serie completa") : tm ? n + " s" : n}">${n}</button>`).join("")}<button class="x" data-rir="-1" aria-label="${T("No contestar")}">×</button></div></div>`;
 }
 /* Lo que faltó se resta de lo hecho (y se devuelve si se desmarca la serie) */
 function setMiss(e, x, n) {

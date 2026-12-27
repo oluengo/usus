@@ -98,7 +98,7 @@ function grpBar(a, ei) {
   const mem = grpIdx(e.grp), keys = exKeys(a.exercises), rounds = Math.max(...mem.map(i => a.exercises[i].sets.length));
   const r = Math.min(...mem.map(i => { const k = a.exercises[i].sets.findIndex(x => !x.done); return k < 0 ? a.exercises[i].sets.length : k; }));
   return `<div class="gbar"><div><b>${grpLabel(g)}</b> · ${r >= rounds ? T("completada") : T("vuelta {n} de {m}", { n: r + 1, m: rounds })}</div>
-    <div class="gseq">${mem.map(i => `<button class="${i === ei ? "on" : ""}" data-goex="${i}">${keys[i]} · ${esc(exName(a.exercises[i]))}</button>`).join('<span aria-hidden="true">→</span>')}</div>
+    <div class="gseq">${mem.map(i => `<button class="${i === ei ? "on" : ""}" data-goex="${esc(i)}">${keys[i]} · ${esc(exName(a.exercises[i]))}</button>`).join('<span aria-hidden="true">→</span>')}</div>
     <small>${T("Uno tras otro; descanso entre vueltas: {n} s", { n: +g.rest || 0 })}</small></div>`;
 }
 /* Ejercicio que se muestra: el elegido, o el primero con series pendientes */
@@ -112,12 +112,12 @@ function exCard(e, ei) {
   const prev = lastSetsFor(e), tm = isTime(e), lx = lastExFor(e), lsw = !e.from && lastSwapFor(e, state.active?.rid), nOpen = state.noteOpen === ei;
   return `<div class="ex">
     <div class="ex-head"><strong>${esc(exLabel(e))}</strong>
-      <div class="exacts"><button class="exb" data-swap="${ei}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}"><span aria-hidden="true">⇄</span>${T("Cambiar")}</button><button class="exb${e.note || nOpen ? " on" : ""}" data-enote="${ei}" aria-label="${T("Nota")}" aria-pressed="${!!(e.note || nOpen)}" title="${T("Nota")}"><span aria-hidden="true">✎</span>${T("Nota")}</button>${e.xid && CATBY[e.xid] ? `<button class="exb" data-xinfo="${e.xid}" aria-label="${T("Ver ficha")}" title="${T("Ver ficha")}"><span class="exi" aria-hidden="true">i</span>${T("Ficha")}</button>` : ""}
-        <span class="spacer"></span><button class="type-t" data-type="${ei}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
-        <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${ei}">×</button></div>
+      <div class="exacts"><button class="exb" data-swap="${esc(ei)}" aria-label="${T("Cambiar ejercicio")}" title="${T("Cambiar ejercicio")}"><span aria-hidden="true">⇄</span>${T("Cambiar")}</button><button class="exb${e.note || nOpen ? " on" : ""}" data-enote="${esc(ei)}" aria-label="${T("Nota")}" aria-pressed="${!!(e.note || nOpen)}" title="${T("Nota")}"><span aria-hidden="true">✎</span>${T("Nota")}</button>${e.xid && CATBY[e.xid] ? `<button class="exb" data-xinfo="${esc(e.xid)}" aria-label="${T("Ver ficha")}" title="${T("Ver ficha")}"><span class="exi" aria-hidden="true">i</span>${T("Ficha")}</button>` : ""}
+        <span class="spacer"></span><button class="type-t" data-type="${esc(ei)}" aria-label="${T("Cambiar entre repeticiones y segundos")}">${tm ? (e.sides ? T("seg · 2 lados") : T("seg")) : (e.sides ? T("reps · izq/der") : T("reps"))}</button>
+        <button class="x" aria-label="${T("Quitar ejercicio")}" data-rmex="${esc(ei)}">×</button></div>
       <span class="hint">${prev ? T("Anterior") + ": " + prev.map(p => fmtSet(p, tm, sideReps(e)) + (rirTxt(p, e) ? ` (${rirTxt(p, e)})` : "")).join(", ") : e.from ? T("Primera vez con este ejercicio") : ""}${lx?.e.note ? `<span class="hint2">✎ ${esc(lx.e.note)}</span>` : ""}${lsw ? `<span class="hint2">${T("La última vez lo cambiaste por {x}", { x: esc(exName(lsw)) })}${lsw.note ? `: ✎ ${esc(lsw.note)}` : ""}</span>` : ""}</span>
-      ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${ei}">${T("Deshacer")}</button></span>` : ""}
-      ${nOpen ? `<textarea class="exnote autofit" data-enotet="${ei}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
+      ${e.from ? `<span class="swapnote">${T("en lugar de {x}", { x: esc(exName(e.from)) })} · <button data-swapundo="${esc(ei)}">${T("Deshacer")}</button></span>` : ""}
+      ${nOpen ? `<textarea class="exnote autofit" data-enotet="${esc(ei)}" maxlength="140" rows="2" placeholder="${T("Ej. molestia en el codo, banda verde, agarre más abierto…")}">${esc(e.note || "")}</textarea>` : e.note ? `<span class="hint2" style="flex-basis:100%">✎ ${esc(e.note)}</span>` : ""}
 </div>
     <div class="sets${sideReps(e) ? " two" : ""}">
       <span class="h">#</span><span class="h">${T("lastre kg")}</span>${sideReps(e) ? `<span class="h">${T("izq.")}</span><span class="h">${T("der.")}</span>` : `<span class="h">${tm ? T("seg") : T("reps")}</span>`}<span></span><span></span>
@@ -131,7 +131,7 @@ function exCard(e, ei) {
           : `<button class="check ${s.done ? "on" : ""}" data-done="${ei}:${si}" aria-label="${T("Completar serie {n}", { n: si + 1 })}" aria-pressed="${!!s.done}">${CHECK}</button>`}
         <button class="x" data-rmset="${ei}:${si}" aria-label="${T("Quitar serie")}">×</button>`).join("")}
     </div>
-    <button class="btn small" style="margin-top:10px" data-addset="${ei}">${T("Añadir serie")}</button>
+    <button class="btn small" style="margin-top:10px" data-addset="${esc(ei)}">${T("Añadir serie")}</button>
   </div>`;
 }
 /* Lista de ejercicios, añadir ejercicio y terminar (hoja «Sesión») */
@@ -139,7 +139,7 @@ function sessionPanel(a, sheet) {
   const cur = curEx(a);
   return `${sheet ? mHead("seT", T("Sesión"), "sheet-close") : ""}
     <div class="list" style="margin-top:12px">${a.exercises.map((e, ei, all) => { const d = e.sets.filter(x => x.done).length, ks = a.groups ? exKeys(all) : null;
-      return `<button class="btn exrow${ei === cur ? " now" : ""}${grpOf(e) ? " ing" : ""}" data-goex="${ei}"><span style="flex:1;text-align:left;min-width:0">${ks ? `<b class="ekey">${ks[ei]}</b> ` : ""}${esc(exLabel(e))}</span><span class="muted">${d}/${e.sets.length}${d && d === e.sets.length ? " ✓" : ""}</span></button>`; }).join("")}</div>
+      return `<button class="btn exrow${ei === cur ? " now" : ""}${grpOf(e) ? " ing" : ""}" data-goex="${esc(ei)}"><span style="flex:1;text-align:left;min-width:0">${ks ? `<b class="ekey">${ks[ei]}</b> ` : ""}${esc(exLabel(e))}</span><span class="muted">${d}/${e.sets.length}${d && d === e.sets.length ? " ✓" : ""}</span></button>`; }).join("")}</div>
     <div class="row" style="margin-top:14px">
       <input type="text" id="newEx" placeholder="${T("Nombre del ejercicio")}" list="exNames" style="flex:1">
       <button class="btn" data-act="addex">${T("Añadir ejercicio")}</button>

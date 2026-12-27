@@ -36,7 +36,7 @@ function actPreview(f) {
 }
 function viewActForm() {
   const f = state.actForm, types = ACT.types(), now = Date.now();
-  const when = [[0, T("Hoy")], [1, T("Ayer")], [2, T("Anteayer")]].map(([i, l]) => { const k = dayKey(addDays(now, -i)); return `<button data-awhen="${k}" class="${f.date === k ? "on" : ""}" aria-pressed="${f.date === k}">${l}</button>`; }).join("");
+  const when = [[0, T("Hoy")], [1, T("Ayer")], [2, T("Anteayer")]].map(([i, l]) => { const k = dayKey(addDays(now, -i)); return `<button data-awhen="${esc(k)}" class="${f.date === k ? "on" : ""}" aria-pressed="${f.date === k}">${l}</button>`; }).join("");
   return `<div class="row"><button class="btn small" data-act="act-cancel">← ${T("Cancelar")}</button></div>
     <h1 style="margin-top:12px">${T("Registrar actividad")}</h1>
     <h2 style="font-size:.95rem;margin:16px 0 0">${T("Tipo")}</h2>
@@ -54,7 +54,7 @@ function viewActForm() {
 }
 function actCard(a) {
   return `<div class="panel actc"><div style="flex:1;min-width:0"><b>${esc(a.type)}</b><div class="muted" style="font-size:.9rem">${actDetail(a)}</div>${a.note ? `<div class="muted" style="font-size:.82rem;margin-top:2px">${esc(a.note)}</div>` : ""}</div>
-    <button class="x" data-adel="${a.id}" aria-label="${T("Eliminar")}">×</button></div>`;
+    <button class="x" data-adel="${esc(a.id)}" aria-label="${T("Eliminar")}">×</button></div>`;
 }
 function sbActividad(now) {
   const all = ACT.list(), dd = DY.all(), stepsOf = k => +dd[k]?.steps || 0, hasSteps = Object.keys(dd).some(k => stepsOf(k) > 0);
@@ -120,12 +120,12 @@ function sessionCard(s) {
       <div class="muted" style="font-size:.875rem">${d.toLocaleTimeString(LOC(), { hour: "numeric", minute: "2-digit" })} · ${mins} min · ${doneSets(s)} ${T("series")} · ${fmtWork(sessionWork(s))}</div></div></summary>
     <div class="body">
       <table>${s.exercises.map(e => `<tr><td>${xLink(e, esc(exLabel(e)))}${e.from ? `<span class="hint2">${T("en lugar de {x}", { x: esc(e.from) })}</span>` : ""}${e.note ? `<span class="hint2">✎ ${esc(e.note)}</span>` : ""}</td><td class="muted">${e.sets.map(x => fmtSet(x, isTime(e), sideReps(e)) + (rirTxt(x, e) ? ` (${rirTxt(x, e)})` : "")).join(", ")}${sideReps(e) ? ` <span style="font-size:.75rem">(${T("izq/der")})</span>` : ""}${e.sets.some(x => rirTxt(x, e)) ? ` <span style="font-size:.75rem">(${T("RIR")})</span>` : ""}</td></tr>`).join("")}</table>
-      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${s.id}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea class="autofit" id="ssn_${s.id}" data-ssnote="${s.id}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
-        ${s.exercises.map((e, i) => `<label class="muted" style="font-size:.85rem;display:block;margin-top:8px" for="sxn_${s.id}_${i}">✎ ${esc(exLabel(e))}</label><input type="text" id="sxn_${s.id}_${i}" data-sxnote="${s.id}:${i}" maxlength="140" value="${esc(e.note || "")}">`).join("")}
+      ${ed ? `<div class="snoted"><label class="muted" for="ssn_${esc(s.id)}" style="font-size:.85rem">${T("Nota de la sesión")}</label><textarea class="autofit" id="ssn_${esc(s.id)}" data-ssnote="${esc(s.id)}" rows="2" maxlength="280" placeholder="${T("Cómo ha ido, molestias, cambios…")}">${esc(s.note || "")}</textarea>
+        ${s.exercises.map((e, i) => `<label class="muted" style="font-size:.85rem;display:block;margin-top:8px" for="sxn_${esc(s.id)}_${i}">✎ ${esc(exLabel(e))}</label><input type="text" id="sxn_${esc(s.id)}_${i}" data-sxnote="${esc(s.id)}:${i}" maxlength="140" value="${esc(e.note || "")}">`).join("")}
         <button class="btn small primary" style="margin-top:10px" data-act="snote-done">${T("Hecho")}</button></div>`
         : `${s.note ? `<p style="margin:10px 0 0">✎ ${esc(s.note)}</p>` : ""}`}
       ${EFF().pem ? `<div style="margin-top:10px"><span class="muted" style="font-size:.85rem">${T("Esfuerzo de la sesión (PEM)")}</span>${pemPicker(s, "spem")}</div>` : ""}
-      <div class="row" style="margin-top:10px">${ed ? "" : `<button class="btn small" data-snote="${s.id}">✎ ${T("Notas")}</button>`}<button class="btn small shbtn" data-shsess="${s.id}">${SHARE_ICO}${T("Compartir")}</button><span class="spacer"></span><button class="btn small danger" data-delsess="${s.id}">${T("Eliminar sesión")}</button></div>
+      <div class="row" style="margin-top:10px">${ed ? "" : `<button class="btn small" data-snote="${esc(s.id)}">✎ ${T("Notas")}</button>`}<button class="btn small shbtn" data-shsess="${esc(s.id)}">${SHARE_ICO}${T("Compartir")}</button><span class="spacer"></span><button class="btn small danger" data-delsess="${esc(s.id)}">${T("Eliminar sesión")}</button></div>
     </div></details>`;
 }
 /* Iconos para añadir al día */
@@ -160,9 +160,9 @@ function viewDiary() {
   const strip = Array.from({ length: 7 }, (_, i) => { const dt = addDays(ws, i), kk = dayKey(dt), x = allD[kk] || {};
     const dots = [sleepMin(x.sleep) !== null, DY.supps().some(z => !z.archived && x.supp?.[z.id]?.taken), state.sessions.some(z => dayKey(z.start) === kk) || allA.some(z => z.k === kk), +x.steps > 0, !!(x.note || "").trim()];
     if (cycOn()) dots.push(cycKind(kk, cr) === "per" || !!(x.cyc?.sym || []).length);
-    return `<button data-dsel="${kk}" ${kk > today ? "disabled" : ""} aria-pressed="${kk === k}" aria-label="${new Date(dt).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}"><span class="wd">${new Date(dt).toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${new Date(dt).getDate()}</b><span class="dots">${dots.map(v => `<i class="${v ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("");
+    return `<button data-dsel="${esc(kk)}" ${kk > today ? "disabled" : ""} aria-pressed="${kk === k}" aria-label="${new Date(dt).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}"><span class="wd">${new Date(dt).toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${new Date(dt).getDate()}</b><span class="dots">${dots.map(v => `<i class="${v ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("");
   const miss = [], tile = (key, label, v, dsc, on, wide, keep) => { if (!on && !keep) { miss.push([key, label]); return ""; }
-    return `<button class="srow drow${on ? " on" : ""}" data-dsh="${key}" aria-label="${esc(label)}${v ? ": " + esc(v) : ""}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[key] || DICO.note}</svg></span><span class="t">${label}${dsc ? `<small>${dsc}</small>` : ""}</span>${v ? `<b class="dv">${v}</b>` : ""}<span class="chev" aria-hidden="true">›</span></button>`; };
+    return `<button class="srow drow${on ? " on" : ""}" data-dsh="${esc(key)}" aria-label="${esc(label)}${v ? ": " + esc(v) : ""}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[key] || DICO.note}</svg></span><span class="t">${label}${dsc ? `<small>${dsc}</small>` : ""}</span>${v ? `<b class="dv">${v}</b>` : ""}<span class="chev" aria-hidden="true">›</span></button>`; };
   const q = sl.q ? "★".repeat(sl.q) + "☆".repeat(5 - sl.q) : "";
   const actTxt = acts.map(a => esc(a.type) + (a.km ? " · " + fmtKm(a.km) : "") + (a.min ? " · " + fmtActDur(a.min) : "")).join("  ·  ");
   const SHN = { sleep: "Sueño", sup: "Suplementos", ses: "Entrenos del día", steps: "Pasos", peso: "Peso", act: "Actividad", note: "Notas del día", cyc: "Ciclo", food: "Comidas", menu: "Menú de la semana" };
@@ -172,26 +172,26 @@ function viewDiary() {
       <div class="wrow2"><label class="muted" for="slBed">${T("Acostarse")}</label><input type="time" id="slBed" value="${esc(sl.bed || "")}">
         <label class="muted" for="slWake">${T("Levantarse")}</label><input type="time" id="slWake" value="${esc(sl.wake || "")}"></div>
       <div class="row" style="margin-top:10px;align-items:center"><span class="muted" style="font-size:.85rem">${T("Calidad")}</span>
-        <div class="stars" role="group" aria-label="${T("Calidad")}">${[1, 2, 3, 4, 5].map(q => `<button data-slq="${q}" class="${(sl.q || 0) >= q ? "on" : ""}" aria-label="${q}/5" aria-pressed="${sl.q === q}"></button>`).join("")}</div>
+        <div class="stars" role="group" aria-label="${T("Calidad")}">${[1, 2, 3, 4, 5].map(q => `<button data-slq="${esc(q)}" class="${(sl.q || 0) >= q ? "on" : ""}" aria-label="${q}/5" aria-pressed="${sl.q === q}"></button>`).join("")}</div>
         <span class="spacer"></span><b>${dur !== null ? fmtHM(dur) : ""}</b></div>
       <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("La noche que termina este día.")}</p>
     </div>`,
     sup: `    <div class="sb-head"><span style="flex:1"></span><button class="btn ghost small" data-act="suppedit">${manage ? T("Hecho") : T("Gestionar")}</button></div>
     <div class="panel">
       ${manage ? `${DY.supps().map(x => `<div class="supm${x.archived ? " arch" : ""}">
-          <input type="text" value="${esc(x.name)}" data-sn="${x.id}" aria-label="${T("Nombre")}" placeholder="${T("Nombre")}">
-          <input type="text" value="${esc(x.dose ?? "")}" data-sd="${x.id}" aria-label="${T("Dosis")}" placeholder="${T("Dosis")}" inputmode="decimal">
-          <input type="text" value="${esc(x.unit || "")}" data-su="${x.id}" aria-label="${T("Unidad")}" placeholder="${T("Unidad")}">
-          <input type="text" value="${esc(x.when || "")}" data-sw="${x.id}" aria-label="${T("Momento")}" placeholder="${T("Momento (opcional)")}">
-          <button class="btn small" data-sarch="${x.id}">${x.archived ? T("Reactivar") : T("Pausar")}</button>
-          <button class="x" data-sdel="${x.id}" aria-label="${T("Eliminar")}">×</button></div>`).join("")}
+          <input type="text" value="${esc(x.name)}" data-sn="${esc(x.id)}" aria-label="${T("Nombre")}" placeholder="${T("Nombre")}">
+          <input type="text" value="${esc(x.dose ?? "")}" data-sd="${esc(x.id)}" aria-label="${T("Dosis")}" placeholder="${T("Dosis")}" inputmode="decimal">
+          <input type="text" value="${esc(x.unit || "")}" data-su="${esc(x.id)}" aria-label="${T("Unidad")}" placeholder="${T("Unidad")}">
+          <input type="text" value="${esc(x.when || "")}" data-sw="${esc(x.id)}" aria-label="${T("Momento")}" placeholder="${T("Momento (opcional)")}">
+          <button class="btn small" data-sarch="${esc(x.id)}">${x.archived ? T("Reactivar") : T("Pausar")}</button>
+          <button class="x" data-sdel="${esc(x.id)}" aria-label="${T("Eliminar")}">×</button></div>`).join("")}
         <button class="btn small" style="margin-top:10px" data-act="suppadd">${T("Añadir suplemento")}</button>
         <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("Pausar lo oculta del diario sin borrar su historial.")}</p>`
       : sp.length ? sp.map(x => { const v = taken[x.id] || {}; return `<div class="supr">
-          <button class="check ${v.taken ? "on" : ""}" data-stake="${x.id}" aria-pressed="${!!v.taken}" aria-label="${T("Tomado")}: ${esc(x.name)}">${CHECK}</button>
+          <button class="check ${v.taken ? "on" : ""}" data-stake="${esc(x.id)}" aria-pressed="${!!v.taken}" aria-label="${T("Tomado")}: ${esc(x.name)}">${CHECK}</button>
           <div style="flex:1;min-width:0"><div>${esc(x.name)}${x.when ? ` <span class="muted" style="font-size:.8rem">· ${esc(x.when)}</span>` : ""}</div>
-            <input type="text" class="snote" data-snote="${x.id}" value="${esc(v.note || "")}" placeholder="${T("Nota")}" aria-label="${T("Nota")}: ${esc(x.name)}"></div>
-          <input type="text" class="samt" data-samt="${x.id}" value="${esc(v.amount ?? x.dose ?? "")}" inputmode="decimal" aria-label="${T("Cantidad")}: ${esc(x.name)}"><span class="muted" style="font-size:.8rem;min-width:28px">${esc(x.unit || "")}</span>
+            <input type="text" class="snote" data-snote="${esc(x.id)}" value="${esc(v.note || "")}" placeholder="${T("Nota")}" aria-label="${T("Nota")}: ${esc(x.name)}"></div>
+          <input type="text" class="samt" data-samt="${esc(x.id)}" value="${esc(v.amount ?? x.dose ?? "")}" inputmode="decimal" aria-label="${T("Cantidad")}: ${esc(x.name)}"><span class="muted" style="font-size:.8rem;min-width:28px">${esc(x.unit || "")}</span>
         </div>`; }).join("")
       : `<p class="muted" style="margin:0">${T("Aún no tienes suplementos. Añádelos con Gestionar.")}</p>`}
     </div>`,
@@ -203,21 +203,21 @@ function viewDiary() {
     peso: `    <div class="panel">
       <input type="hidden" id="wDate" value="${k}">
       <div class="wrow"><label class="muted" for="wKg" style="font-size:.85rem">${T("Peso en kg")}</label><input id="wKg" type="text" inputmode="decimal" value="${dayW ? fmtNum(dayW.kg) : ""}" placeholder="${lastW ? fmtNum(lastW.kg) : "kg"}"><button class="btn primary small" data-act="w-add">${T("Guardar")}</button></div>
-      ${dayW ? `<button class="btn ghost small danger" style="margin-top:8px" data-wdel="${dayW.id}">${T("Borrar registro")}</button>` : ""}
+      ${dayW ? `<button class="btn ghost small danger" style="margin-top:8px" data-wdel="${esc(dayW.id)}">${T("Borrar registro")}</button>` : ""}
       <p class="muted" style="font-size:.8rem;margin:12px 0 0">${W.goal() ? `${T("Objetivo")}: ${fmtW(W.goal())} · ` : ""}<button class="verb" data-act="go-perfil">${T("Objetivo y recordatorio, en tu perfil")}</button></p>
-            ${W.list().length ? `<div style="margin-top:12px">${W.list().slice(-6).reverse().map(x => `<div class="rowx" style="padding:6px 0;border-top:1px solid var(--line);align-items:center"><span>${new Date(x.t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" })} · <b>${fmtW(x.kg)}</b></span><button class="x" data-wdel="${x.id}" aria-label="${T("Borrar registro")}">×</button></div>`).join("")}</div>` : ""}
+            ${W.list().length ? `<div style="margin-top:12px">${W.list().slice(-6).reverse().map(x => `<div class="rowx" style="padding:6px 0;border-top:1px solid var(--line);align-items:center"><span>${new Date(x.t).toLocaleDateString(LOC(), { day: "numeric", month: "short", year: "numeric" })} · <b>${fmtW(x.kg)}</b></span><button class="x" data-wdel="${esc(x.id)}" aria-label="${T("Borrar registro")}">×</button></div>`).join("")}</div>` : ""}
     </div>`,
     food: foodSheet(k, e),
     menu: menuSheet(k),
     note: `    <div class="panel">
       <textarea class="autofit" id="dNote" rows="3" placeholder="${T("Cómo ha ido, por qué no se ha podido entrenar, molestias…")}">${esc(e.note || "")}</textarea>
-      <div class="chips">${TAGS.map(([tk, tn]) => `<button data-dtag="${tk}" class="${(e.tags || []).includes(tk) ? "on" : ""}" aria-pressed="${(e.tags || []).includes(tk)}">${T(tn)}</button>`).join("")}</div>
+      <div class="chips">${TAGS.map(([tk, tn]) => `<button data-dtag="${esc(tk)}" class="${(e.tags || []).includes(tk) ? "on" : ""}" aria-pressed="${(e.tags || []).includes(tk)}">${T(tn)}</button>`).join("")}</div>
     </div>`
   };
   const sh = state.dsheet && SHB[state.dsheet] ? `<div class="modal" role="dialog" aria-modal="true" aria-label="${T(SHN[state.dsheet])}"><div class="mbox dsh">
       ${mHead("dshT", T(SHN[state.dsheet]), "dsheet-close")}
       ${SHB[state.dsheet]}
-      ${state.dsheet === "food" || state.dsheet === "menu" ? "" : `<button class="dlink" data-dgo="${state.dsheet}">${T("Ver en Progreso")} →</button>`}</div></div>` : "";
+      ${state.dsheet === "food" || state.dsheet === "menu" ? "" : `<button class="dlink" data-dgo="${esc(state.dsheet)}">${T("Ver en Progreso")} →</button>`}</div></div>` : "";
   return `
     <div class="dnav">
       <button class="mv" data-dmove="-1" aria-label="${T("Día anterior")}">‹</button>
@@ -241,7 +241,7 @@ function viewDiary() {
       ${tile("food", T("Comidas"), ...foodTile(e))}
       ${tile("note", T("Notas del día"), "", [(e.note || "").trim() ? esc(e.note.trim().slice(0, 60)) + (e.note.trim().length > 60 ? "…" : "") : "", (e.tags || []).map(x => T((TAGS.find(z => z[0] === x) || [0, x])[1])).join(" · ")].filter(Boolean).join(" · "), !!(e.note || "").trim() || !!(e.tags || []).length)}`;
       return `${tl.trim() ? `<div class="lgroup dlist">${tl}</div>` : `<p class="muted" style="margin:14px 4px 0">${T("Nada anotado este día")}</p>`}
-      ${miss.length ? `<p class="addh">${T("Añadir a este día")}</p><div class="lgroup dlist dadd" role="group" aria-label="${T("Añadir a este día")}">${miss.map(([kk, l]) => `<button class="srow drow" data-dsh="${kk}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[kk] || DICO.note}</svg></span><span class="t">${l}</span><span class="dplus" aria-hidden="true">+</span></button>`).join("")}</div>` : ""}`; })()}
+      ${miss.length ? `<p class="addh">${T("Añadir a este día")}</p><div class="lgroup dlist dadd" role="group" aria-label="${T("Añadir a este día")}">${miss.map(([kk, l]) => `<button class="srow drow" data-dsh="${esc(kk)}"><span class="dic"><svg viewBox="0 0 24 24" aria-hidden="true">${DICO[kk] || DICO.note}</svg></span><span class="t">${l}</span><span class="dplus" aria-hidden="true">+</span></button>`).join("")}</div>` : ""}`; })()}
     ${sh}${state.dsheet === "menu" && state.menuEd ? menuEditor() : ""}`;
 }
 

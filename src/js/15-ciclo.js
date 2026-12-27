@@ -76,7 +76,7 @@ function cycEndOn(k) {
 function cycCard() {
   if (!cycOn()) return "";
   const c = CYC.cfg(), r = cycCalc(), today = r.today;
-  const head = `<div class="row" style="align-items:center"><b style="flex:1">${T("Ciclo")}</b><button class="btn ghost small" data-cyc-open="${today}">${T("Calendario")} →</button></div>`;
+  const head = `<div class="row" style="align-items:center"><b style="flex:1">${T("Ciclo")}</b><button class="btn ghost small" data-cyc-open="${esc(today)}">${T("Calendario")} →</button></div>`;
   if (!r.last) return `<div class="panel" style="margin-top:12px">${head}
     <p class="muted" style="margin:6px 0 10px;font-size:.9rem">${T("Registra el primer día de tu última regla para empezar a calcular.")}</p>
     <div class="row"><input type="date" id="cycFirst" max="${today}" value="${today}" aria-label="${T("Primer día de la regla")}" style="flex:1"><button class="btn cycb small" data-act="cyc-first">${T("Guardar")}</button></div></div>`;
@@ -100,7 +100,7 @@ function cycCard() {
         ${c.pause ? "" : `<text x="50" y="66" text-anchor="middle" font-size="10" style="fill:var(--muted)">${T("de ~{n}", { n: r.L })}</text>`}</svg>
       <div style="display:grid;gap:4px;min-width:0"><div><b>${r.ongoing ? T("Regla · día {n}", { n: r.day }) : T("Día {n} del ciclo", { n: r.day })}</b>${ph && !r.ongoing ? ` · ${ph}` : ""}</div>${info}</div>
     </div>
-    <div class="row" style="margin-top:10px">${btn}<button class="btn small" data-cyc-open="${today}">${T("Síntomas")}</button></div>
+    <div class="row" style="margin-top:10px">${btn}<button class="btn small" data-cyc-open="${esc(today)}">${T("Síntomas")}</button></div>
     ${c.pause ? "" : `<p class="cyc-note">${cycDisclaimer(true)}</p>`}</div>`;
 }
 /* Aviso en Hoy unos días antes de la regla prevista (solo al abrir la app: no hay notificaciones) */
@@ -121,16 +121,16 @@ function cycSheet(k) {
   const allD = DY.all(), today = dayKey(Date.now());
   let cal = ["L", "M", "X", "J", "V", "S", "D"].map(h => `<span class="h">${T(h)}</span>`).join("") + "<span></span>".repeat(off);
   for (let d = 1; d <= n; d++) { const dk = `${m}-${String(d).padStart(2, "0")}`, kd = cycKind(dk, r), sy = (allD[dk]?.cyc?.sym || []).length;
-    cal += `<button class="${kd}${dk === k ? " sel" : ""}${sy ? " sym" : ""}" data-cyc-day="${dk}" ${dk > today ? "disabled" : ""} aria-label="${kFmt(dk, { day: "numeric", month: "long" })}">${d}</button>`; }
+    cal += `<button class="${kd}${dk === k ? " sel" : ""}${sy ? " sym" : ""}" data-cyc-day="${esc(dk)}" ${dk > today ? "disabled" : ""} aria-label="${kFmt(dk, { day: "numeric", month: "long" })}">${d}</button>`; }
   const mName = first.toLocaleDateString(LOC(), { month: "long", year: "numeric" });
   const manage = !!state.cycSymEdit;
   return `<div class="panel"><b>${T("Regla")}</b>
       <div class="row" style="margin-top:8px">${rec ? `<span class="chip" style="border-color:var(--cyc);color:var(--cyc)">${T("Primer día")}</span><button class="btn small" data-act="cyc-del-start">${T("Quitar")}</button>`
         : inPer ? `<button class="btn small" data-act="cyc-end-day">${T("Termina este día")}</button>` : `<button class="btn cycb small" data-act="cyc-start-day">${T("Empieza este día")}</button>`}</div>
-      ${inPer ? `<div class="muted" style="font-size:.85rem;margin-top:10px">${T("Cantidad")}</div><div class="chips" style="margin-top:6px">${[["l", "Leve"], ["m", "Moderada"], ["h", "Abundante"]].map(([v, l]) => `<button class="cy${e.flow === v ? " on" : ""}" data-cyc-flow="${v}" aria-pressed="${e.flow === v}">${T(l)}</button>`).join("")}</div>` : ""}
+      ${inPer ? `<div class="muted" style="font-size:.85rem;margin-top:10px">${T("Cantidad")}</div><div class="chips" style="margin-top:6px">${[["l", "Leve"], ["m", "Moderada"], ["h", "Abundante"]].map(([v, l]) => `<button class="cy${e.flow === v ? " on" : ""}" data-cyc-flow="${esc(v)}" aria-pressed="${e.flow === v}">${T(l)}</button>`).join("")}</div>` : ""}
     </div>
     <div class="panel" style="margin-top:10px"><div class="row" style="align-items:center"><b style="flex:1">${T("Síntomas")}</b><button class="btn ghost small" data-act="cyc-sym-edit">${manage ? T("Hecho") : T("Gestionar")}</button></div>
-      ${manage ? `${syms.map((x, i) => `<div class="csym"><input type="text" value="${esc(T(x))}" data-cyc-sname="${i}" aria-label="${T("Nombre")}" maxlength="28"><button class="x" data-cyc-sdel="${i}" aria-label="${T("Quitar")}">×</button></div>`).join("")}
+      ${manage ? `${syms.map((x, i) => `<div class="csym"><input type="text" value="${esc(T(x))}" data-cyc-sname="${esc(i)}" aria-label="${T("Nombre")}" maxlength="28"><button class="x" data-cyc-sdel="${esc(i)}" aria-label="${T("Quitar")}">×</button></div>`).join("")}
           <div class="csym"><input type="text" id="cycNewSym" placeholder="${T("Nuevo síntoma")}" maxlength="28"><button class="btn small" data-act="cyc-sym-add">${T("Añadir")}</button></div>
           <p class="muted" style="font-size:.78rem;margin:8px 0 0">${T("Quitar un síntoma lo oculta de la lista; los días ya anotados lo conservan.")}</p>`
         : `<div class="chips">${[...new Set([...syms, ...(e.sym || [])])].map(x => `<button class="cy${(e.sym || []).includes(x) ? " on" : ""}" data-cyc-sym="${esc(x)}" aria-pressed="${(e.sym || []).includes(x)}">${esc(T(x))}</button>`).join("")}</div>`}

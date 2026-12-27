@@ -313,9 +313,9 @@ const menuShopText = (m, sw = menuShopSel(m)) => (sw === null ? "" : `${menuShop
 /* USU-013: barra 0–12 de lo que se comió en lugar del plato. Sin valor hasta moverla (o tocarla, o flechas / Espacio). */
 function menuRateUI(id, v) {
   const set = v != null, sid = id.replace(":", "_");
-  return `<div class="hrate${set ? "" : " unset"}" data-hrate="${id}">
-    <div class="hhead"><label for="hr_${sid}">${T("¿Qué tal lo que comiste?")}</label>${set ? hBadge(v) : `<span class="hb hnone" aria-hidden="true">—</span>`}${set ? `<button class="hclear" data-mrateclr="${id}">${T("Quitar")}</button>` : ""}</div>
-    <div class="hrange"><div class="htrack"></div><input type="range" id="hr_${sid}" data-mrate="${id}" min="0" max="12" step="1" value="${set ? v : 6}" aria-valuetext="${set ? hText(v) : T("Sin valorar")}" aria-describedby="hh_${sid}"></div>
+  return `<div class="hrate${set ? "" : " unset"}" data-hrate="${esc(id)}">
+    <div class="hhead"><label for="hr_${sid}">${T("¿Qué tal lo que comiste?")}</label>${set ? hBadge(v) : `<span class="hb hnone" aria-hidden="true">—</span>`}${set ? `<button class="hclear" data-mrateclr="${esc(id)}">${T("Quitar")}</button>` : ""}</div>
+    <div class="hrange"><div class="htrack"></div><input type="range" id="hr_${sid}" data-mrate="${esc(id)}" min="0" max="12" step="1" value="${set ? v : 6}" aria-valuetext="${set ? hText(v) : T("Sin valorar")}" aria-describedby="hh_${sid}"></div>
     <div class="hticks" aria-hidden="true">${[0, 3, 5, 8, 10, 12].map(n => `<span style="--v:${n}">${n}</span>`).join("")}</div>
     ${set ? "" : `<p class="hunset">${T("Sin valorar: mueve la barra o tócala.")}</p>`}
     <p class="hhelp" id="hh_${sid}">${T("Proteína y verde, arriba; frito, dulce o embutido, abajo.")}</p></div>`;
@@ -327,7 +327,7 @@ function menuRateSet(inp) {
   const box = inp.closest(".hrate"); if (!box) return;
   box.classList.remove("unset"); box.querySelector(".hunset")?.remove();
   const head = box.querySelector(".hhead"); head.querySelector(".hb").outerHTML = hBadge(n);
-  if (!head.querySelector(".hclear")) head.insertAdjacentHTML("beforeend", `<button class="hclear" data-mrateclr="${inp.dataset.mrate}">${T("Quitar")}</button>`);
+  if (!head.querySelector(".hclear")) head.insertAdjacentHTML("beforeend", `<button class="hclear" data-mrateclr="${esc(inp.dataset.mrate)}">${T("Quitar")}</button>`);
   inp.setAttribute("aria-valuetext", hText(n));
 }
 function menuRow(k) {
@@ -375,15 +375,15 @@ function menuSheet(k) {
         ${dn ? `<button class="btn small" style="width:100%;margin-top:8px" data-act="menu-shop-clear">${T("Quitar lo marcado")}</button>` : ""}</div>` : ""}`;
   }
   const strip = `${W > 1 ? wsel("mw", Array.from({ length: W }, (_, i) => [i, T("Semana {n}", { n: i + 1 })]), wk, T("Semana del menú")) : ""}<div class="mdays" role="tablist" aria-label="${T("Día del menú")}">${m.days.map((x, i) => { if (Math.floor(i / 7) !== wk) return ""; const dt = new Date(keyTime(x.date)), done = MENU_MEALS.every(([y]) => !x.meals[y].name || x.meals[y].st);
-    return `<button role="tab" data-mday="${i}" class="${i === di ? "on" : ""}${x.date === dayKey(Date.now()) ? " today" : ""}" aria-selected="${i === di}"><span>${dt.toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${dt.getDate()}</b><i class="${x.train ? "tr" : ""}${done ? " ok" : ""}"></i></button>`; }).join("")}</div>`;
+    return `<button role="tab" data-mday="${esc(i)}" class="${i === di ? "on" : ""}${x.date === dayKey(Date.now()) ? " today" : ""}" aria-selected="${i === di}"><span>${dt.toLocaleDateString(LOC(), { weekday: "narrow" })}</span><b>${dt.getDate()}</b><i class="${x.train ? "tr" : ""}${done ? " ok" : ""}"></i></button>`; }).join("")}</div>`;
   const meal = ([x, n]) => { const p = d.meals[x], id = `${di}:${x}`;
     const why = `<div class="chips fchips mwhy">${MENU_WHY.map(([w, l]) => `<button data-mwhy="${id}:${w}" class="${p.why === w ? "on" : ""}" aria-pressed="${p.why === w}">${T(l)}</button>`).join("")}</div>`;
     return `<div class="panel mmeal${p.st ? " st-" + p.st : ""}">
       <div class="row" style="justify-content:space-between"><span class="mlab">${T(n)}${p.at ? ` · ${p.at}` : ""}</span>${p.time ? `<span class="muted" style="font-size:.8rem">${p.time} min</span>` : ""}</div>
-      <div class="mnrow"><span class="mname">${hBadge(hVal(p.health))}<span>${esc(p.name)}</span></span><button class="btn small medit" data-med="${id}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
+      <div class="mnrow"><span class="mname">${hBadge(hVal(p.health))}<span>${esc(p.name)}</span></span><button class="btn small medit" data-med="${esc(id)}" aria-label="${T("Editar")}: ${T(n)}">✎ ${T("Editar")}</button></div>
       <div class="mst" role="group" aria-label="${T("¿Cómo fue?")}">${[["ok", "✓ " + T("Comido")], ["no", "✗ " + T("No")], ["sw", "⇄ " + T("Cambiado")]].map(([s, l]) => `<button data-mst="${id}:${s}" class="${p.st === s ? "on" : ""}" aria-pressed="${p.st === s}">${l}</button>`).join("")}</div>
       ${p.st === "ok" ? `<p class="mval">${hVal(p.rate) != null ? `${T("Valoración:")} ${hBadge(p.rate)} <span>${T("la del plato")}</span>` : T("Sin valoración: el plato no la trae.")}</p>` : p.st === "no" ? `<p class="mval">${T("Sin valoración.")}</p>` : ""}
-      ${p.st === "sw" ? menuRateUI(id, hVal(p.rate)) + `<details class="mwhat"${p.sw ? " open" : ""}><summary>${T("Añadir qué")}</summary><input type="text" data-msw="${id}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar? (opcional)")}" aria-label="${T("¿Qué comiste en su lugar?")}" maxlength="80"></details>` : ""}
+      ${p.st === "sw" ? menuRateUI(id, hVal(p.rate)) + `<details class="mwhat"${p.sw ? " open" : ""}><summary>${T("Añadir qué")}</summary><input type="text" data-msw="${esc(id)}" value="${esc(p.sw || "")}" placeholder="${T("¿Qué comiste en su lugar? (opcional)")}" aria-label="${T("¿Qué comiste en su lugar?")}" maxlength="80"></details>` : ""}
       ${p.st === "sw" || p.st === "no" ? why : ""}
       ${p.ing.length || p.steps.length ? `<details class="aimanual"><summary>${T("Receta")}${p.ing.length ? ` · ${TN(p.ing.length, "{n} ingrediente", "{n} ingredientes")}` : ""}</summary>
         ${p.ing.length ? `<p class="flab">${T("Ingredientes")}</p><ul class="mrec">${p.ing.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
@@ -394,10 +394,10 @@ function menuSheet(k) {
   const wd = m.days.slice(wk * 7, wk * 7 + 7), marked = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name && x.meals[y].st).length, 0), total = wd.reduce((a, x) => a + MENU_MEALS.filter(([y]) => x.meals[y].name).length, 0);
   return `${tabs}${strip}
     <div class="mdhrow"><p class="mdh">${(() => { const s = new Date(keyTime(d.date)).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }); return s.charAt(0).toUpperCase() + s.slice(1); })()}</p>
-      <div class="mtog" role="group" aria-label="${T("Este día")}"><button data-mtrain="${di}" class="${d.train ? "on" : ""}" aria-pressed="${!!d.train}">${T("Entreno")}</button><button data-mfast="${di}" class="${d.fast ? "on" : ""}" aria-pressed="${!!d.fast}">${T("Ayuno")}</button></div></div>
+      <div class="mtog" role="group" aria-label="${T("Este día")}"><button data-mtrain="${esc(di)}" class="${d.train ? "on" : ""}" aria-pressed="${!!d.train}">${T("Entreno")}</button><button data-mfast="${esc(di)}" class="${d.fast ? "on" : ""}" aria-pressed="${!!d.fast}">${T("Ayuno")}</button></div></div>
     ${d.fast ? `<div class="panel mfast${d.fst ? " st-" + d.fst : ""}"><span class="mlab">${T("Ayuno")} · ${T("ventana para comer")}</span><div class="bgrid2 mfwin"><label class="flab">${T("Desde")}<input type="time" data-mfwin="${di}:from" value="${d.win.from}"></label><label class="flab">${T("Hasta")}<input type="time" data-mfwin="${di}:to" value="${d.win.to}"></label></div>
       <div class="mst" role="group" aria-label="${T("Ayuno")}">${[["ok", "✓ " + T("Cumplido")], ["no", "✗ " + T("Roto")]].map(([s, l]) => `<button data-fst="${di}:${s}" class="${d.fst === s ? "on" : ""}" aria-pressed="${d.fst === s}">${l}</button>`).join("")}</div>
-      ${d.fst === "no" ? `<div class="row" style="margin-top:8px;gap:10px"><label class="flab" for="fbat${di}" style="margin:0">${T("¿A qué hora?")}</label><input type="time" id="fbat${di}" data-fbat="${di}" value="${d.fat || ""}" style="width:auto"></div>
+      ${d.fst === "no" ? `<div class="row" style="margin-top:8px;gap:10px"><label class="flab" for="fbat${di}" style="margin:0">${T("¿A qué hora?")}</label><input type="time" id="fbat${di}" data-fbat="${esc(di)}" value="${d.fat || ""}" style="width:auto"></div>
         <div class="chips fchips mwhy">${FAST_WHY.map(([w, l]) => `<button data-fbr="${di}:${w}" class="${d.fwhy === w ? "on" : ""}" aria-pressed="${d.fwhy === w}">${T(l)}</button>`).join("")}</div>` : ""}</div>` : ""}
     ${MENU_MEALS.map(e => d.meals[e[0]].name ? meal(e) : empty(e)).join("")}
     ${m.tips.length ? `<details class="aimanual"><summary>${T("Consejos de la semana")}</summary><ul class="muted" style="font-size:.85rem;margin:6px 0 0;padding-left:20px">${m.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul></details>` : ""}
