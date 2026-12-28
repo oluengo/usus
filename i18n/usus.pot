@@ -470,6 +470,9 @@ msgstr ""
 msgid "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta."
 msgstr ""
 
+msgid "Abre Usus."
+msgstr ""
+
 msgid "Abriendo Amber…"
 msgstr ""
 
@@ -483,6 +486,9 @@ msgid "Abrir en el Diario"
 msgstr ""
 
 msgid "Abrir GitHub"
+msgstr ""
+
+msgid "Abrir Usus"
 msgstr ""
 
 msgid "Abundante"
@@ -585,6 +591,9 @@ msgid "Ajustado"
 msgstr ""
 
 msgid "Ajustes"
+msgstr ""
+
+msgid "Ajustes › Datos y copias › Importar."
 msgstr ""
 
 msgid "Ajustes → Acerca de: código fuente e informar de problemas o proponer mejoras en GitHub."
@@ -1179,9 +1188,6 @@ msgstr ""
 
 #, python-brace-format
 msgid "Cambios pedidos tras la semana anterior: {x}"
-msgstr ""
-
-msgid "canal beta"
 msgstr ""
 
 msgid "canal estable"
@@ -2524,6 +2530,9 @@ msgstr ""
 msgid "Exporta antes una copia."
 msgstr ""
 
+msgid "Exporta tus datos."
+msgstr ""
+
 msgid "Exportar"
 msgstr ""
 
@@ -2537,6 +2546,9 @@ msgid "Exportar a .txt"
 msgstr ""
 
 msgid "Exportar ahora"
+msgstr ""
+
+msgid "Exportar mis datos"
 msgstr ""
 
 msgid "Extensión"
@@ -3103,6 +3115,9 @@ msgid "L"
 msgstr ""
 
 msgid "L,M,X,J,V,S,D"
+msgstr ""
+
+msgid "La beta de Usus se retira"
 msgstr ""
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
@@ -5968,6 +5983,9 @@ msgid "Tu propuesta"
 msgstr ""
 
 msgid "Tu semana"
+msgstr ""
+
+msgid "Tus datos de la beta siguen aquí. Para pasarlos a Usus:"
 msgstr ""
 
 msgid "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden."

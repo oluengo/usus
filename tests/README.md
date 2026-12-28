@@ -1,6 +1,6 @@
 # Tests
 
-App tests with [Playwright](https://playwright.dev) in a phone-sized Chromium (Pixel 7). GitHub runs them on every change to `beta` and `main` ("Tests" workflow).
+App tests with [Playwright](https://playwright.dev) in a phone-sized Chromium (Pixel 7). GitHub runs them on every change to `main` ("Tests" workflow).
 
 ```
 npm ci
@@ -19,7 +19,7 @@ npm test
 | `imprimir` | Per-exercise sheets and weeks sheet |
 | `compartir` | Routine link with sections and supersets |
 | `datos` | Export the full backup and import it into another installation |
-| `beta` | The web beta keeps its data separate |
+| `beta` | The old web beta (/usus/beta/) keeps its data separate and shows how to move it to Usus (USU-019) |
 | `apk` | Android bridge: sharing, printing and the Back button |
 | `plan-ia` | Create a plan with AI: steps, copied instructions, reviewed and imported answer; free variant letters |
 | `guiado` | Guided plan: questions, proposal with discomfort, adjust and create A/B routines and plan; cards from the routines |

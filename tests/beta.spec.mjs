@@ -1,4 +1,4 @@
-// Web beta (…/beta/): guarda sus datos aparte de la principal
+// Web beta (…/beta/): guarda sus datos aparte de la principal. Desde USU-019, la beta se retira: ahí está la app normal con un aviso
 import { test, expect } from "@playwright/test";
 import { readFileSync } from "node:fs";
 test("la beta no ve ni toca los datos de la principal", async ({ context }) => {
@@ -11,4 +11,14 @@ test("la beta no ve ni toca los datos de la principal", async ({ context }) => {
   const keys = await main.evaluate(() => Object.keys(localStorage));
   expect(keys).toContain("beta:wk.routines"); expect(JSON.parse(await main.evaluate(() => localStorage.getItem("wk.routines")))[0].name).toBe("PRINCIPAL");
   expect(JSON.parse(await beta.evaluate(() => localStorage.getItem("wk.routines")))[0].name).toBe("BETA");
+  // USU-019: la beta se retira. En …/beta/ está la app normal con sus datos y un aviso para pasarlos a Usus
+  await beta.reload(); await beta.waitForTimeout(400);
+  const n = beta.locator(".betaret");
+  await expect(n.locator("#brT")).toHaveText("La beta de Usus se retira");
+  await expect(n.locator("li")).toHaveText(["Exporta tus datos.", "Abre Usus.", "Ajustes › Datos y copias › Importar."]);
+  await expect(n.locator('a[href="../app/"]')).toHaveText("Abrir Usus");
+  const [dl] = await Promise.all([beta.waitForEvent("download"), n.locator('[data-act="exp-all"]').click()]);
+  const j = JSON.parse(readFileSync(await dl.path(), "utf8")); expect(j.routines.map(r => r.name)).toEqual(["BETA"]);   // exporta los datos de la beta
+  expect(JSON.parse(await main.evaluate(() => localStorage.getItem("beta:wk.routines")))[0].name).toBe("BETA");          // no se borra nada
+  await main.reload(); await main.waitForTimeout(300); await expect(main.locator(".betaret")).toHaveCount(0);           // en la app normal, sin aviso
 });

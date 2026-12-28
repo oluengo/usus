@@ -1,17 +1,16 @@
 /* ---------- Actualizaciones (USU-015): aviso de versiones nuevas, solo en el APK ----------
    Opcional y de serie en No. Con Sí: como mucho una vez al día, al abrir la app; nunca en segundo plano, con un tiempo
-   de espera corto y sin reintentos. Solo pregunta a api.github.com por la última release de su canal (el APK estable,
-   por la estable; el beta, por «usus-beta») y no envía ningún dato. «Buscar ahora» funciona aunque el aviso esté en No.
+   de espera corto y sin reintentos. Solo pregunta a api.github.com por la última release estable (el canal beta se
+   retiró en USU-019) y no envía ningún dato. «Buscar ahora» funciona aunque el aviso esté en No.
    El aviso y «Buscar ahora» llevan a «Actualizar a X»: se actualiza dentro de la app, como Mimamori (UsusUpdate, nativo):
    descarga el APK de la release, comprueba la firma y Android pide confirmación. Nunca se instala sola. La PWA, sola. */
-const UPD_API = BETA ? "https://api.github.com/repos/oluengo/usus/releases/tags/usus-beta" : "https://api.github.com/repos/oluengo/usus/releases/latest";
+const UPD_API = "https://api.github.com/repos/oluengo/usus/releases/latest";
 const UPD_MS = 6000;
 const updOn = () => LS.get("wk.updOn", false) === true;
-/* Versión instalada: en el APK beta, con su número de compilación (3.17.0-beta.150) */
-const updMine = () => BETA && window.USUS_BETA_N ? `${APP_VERSION}-beta.${window.USUS_BETA_N}` : APP_VERSION;
+const updMine = () => APP_VERSION;
 const updParts = v => { const m = /(\d+)\.(\d+)\.(\d+)(?:-beta\.(\d+))?/.exec(String(v || "")); return m ? [+m[1], +m[2], +m[3], +(m[4] || 0)] : null; };
 const updNewer = (a, b) => { const x = updParts(a), y = updParts(b); if (!x || !y) return false; for (let i = 0; i < 4; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-const updChannel = () => BETA ? T("canal beta") : T("canal estable");
+const updChannel = () => T("canal estable");
 /* Versión nueva encontrada (y aún no instalada) */
 const updFound = () => { const f = LS.get("wk.updFound", null); return f && updNewer(f.v, updMine()) ? f : null; };
 const updSafeUrl = u => /^https:\/\/github\.com\/oluengo\/usus\/releases\//.test(String(u || "")) ? u : REL_URL;
@@ -24,7 +23,7 @@ async function updFetch() {
     const j = await r.json(), v = (/(\d+\.\d+\.\d+(?:-beta\.\d+)?)/.exec(`${j.name || ""} ${j.tag_name || ""}`) || [])[1];
     if (!v) throw new Error("sin versión");
     /* El APK de su canal: usus-X.apk o usus-beta-X-beta.N.apk, solo de las releases de Usus; su tamaño y su SHA-256 (si GitHub lo publica) */
-    const a = (j.assets || []).find(x => x.name === `${BETA ? "usus-beta" : "usus"}-${v}.apk` && /^https:\/\/github\.com\/oluengo\/usus\/releases\/download\//.test(x.browser_download_url || ""));
+    const a = (j.assets || []).find(x => x.name === `usus-${v}.apk` && /^https:\/\/github\.com\/oluengo\/usus\/releases\/download\//.test(x.browser_download_url || ""));
     const sha = /^sha256:([0-9a-f]{64})$/i.exec(a?.digest || "")?.[1] || "";
     return { v, url: updSafeUrl(j.html_url), ...(a ? { apk: a.browser_download_url, size: +a.size || 0, sha } : {}) };
   } finally { clearTimeout(to); }
@@ -192,4 +191,13 @@ function privacyView() {
     </div>` : ""}
     <p class="note">${T("Tus datos se guardan solo en este dispositivo. Solo sale lo que exportas o compartes tú. Los enlaces (GitHub, Zapstore…) los abres tú en el navegador.")}</p>
     <div class="row" style="margin-top:10px"><a class="btn small" href="${REPO}/blob/main/PRIVACY.md" target="_blank" rel="noopener">${T("Política de privacidad")} ↗</a></div>`;
+}
+
+/* USU-019: en …/usus/beta/, aviso fijo arriba para pasar los datos de la beta a Usus. No se borra nada. */
+function betaRetire() {
+  if (!window.USUS_WEB_BETA) return "";
+  return `<div class="betaret" role="region" aria-labelledby="brT"><b id="brT">${T("La beta de Usus se retira")}</b>
+    <p>${T("Tus datos de la beta siguen aquí. Para pasarlos a Usus:")}</p>
+    <ol><li>${T("Exporta tus datos.")}</li><li>${T("Abre Usus.")}</li><li>${T("Ajustes › Datos y copias › Importar.")}</li></ol>
+    <div class="row"><button class="btn primary" style="flex:1" data-act="exp-all">${T("Exportar mis datos")}</button><a class="btn" style="flex:1" href="../app/">${T("Abrir Usus")}</a></div></div>`;
 }

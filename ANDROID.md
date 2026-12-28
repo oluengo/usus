@@ -54,13 +54,9 @@ npx cap open android  # or: cd android && ./gradlew assembleDebug
 ## Where it is published
 
 - **GitHub Releases**: the APK of each version. With [Obtainium](https://github.com/ImranR98/Obtainium) your phone is notified of every new version.
-- **Zapstore** (on Nostr): `zapstore.yaml` points to the GitHub Releases (only `vX.Y.Z`, not the beta) and holds the store listing (Markdown description, icon and screenshots). After publishing a Release: `zsp publish` with `SIGN_WITH=bunker://…` (a NIP-46 bunker is better than the nsec). `zsp check` shows the state of the listing and what is missing.
+- **Zapstore** (on Nostr): `zapstore.yaml` points to the GitHub Releases (only `vX.Y.Z`) and holds the store listing (Markdown description, icon and screenshots). After publishing a Release: `zsp publish` with `SIGN_WITH=bunker://…` (a NIP-46 bunker is better than the nsec). `zsp check` shows the state of the listing and what is missing.
 - **Store listing**: when a version is published, `node scripts/fastlane.mjs X.Y.Z` creates its release notes (`changelogs/<versionCode>.txt`, 3.5.1 → 30501) from CHANGELOG.md. The 4 screenshots (Today, training, countdown and progress), with made-up data and in all three languages: `node scripts/capturas.mjs`.
 
-## Test version (beta)
+## Test version (beta): retired
 
-New things are tested first on the `beta` branch, without touching the main version (`main`):
-
-- **Web beta:** https://oluengo.github.io/usus/beta/ — keeps its data separate from the main web app (to test with your data, import a backup).
-- **"Usus Beta" app:** installs next to the regular Usus (a separate app, `io.github.oluengo.usus.beta`, with its own data). Every push to `beta` publishes the **Usus Beta** pre-release in Releases (version `X.Y.Z-beta.N`). In Obtainium it can be added separately with "include pre-releases" on.
-- When the beta is good, it is merged into `main` and the regular version is published.
+The beta channel was retired on 26-12-2026 (USU-019): changes go straight to `main`. At https://oluengo.github.io/usus/beta/ there is now the regular app, which still reads the old web beta's data (kept in the browser) and explains how to move it to Usus (export there, import in the app). The "Usus Beta" Android app (`io.github.oluengo.usus.beta`) gets no more versions: export its data from it and import them in Usus.

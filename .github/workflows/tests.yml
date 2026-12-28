@@ -1,10 +1,10 @@
-# Automated app tests (Playwright, phone-sized Chromium) on every push to beta or main and on pull requests.
+# Automated app tests (Playwright, phone-sized Chromium) on every push to main and on pull requests.
 # If they fail, the run is marked red and the report is left in Artifacts.
 name: Tests
 
 on:
   push:
-    branches: [beta, main]
+    branches: [main]
   pull_request:
   workflow_dispatch:
   workflow_call:

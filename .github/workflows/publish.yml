@@ -3,7 +3,7 @@
 # 2. Tests (tests.yml).
 # 3. Android (android.yml, release: true): signed APK and the GitHub Release vX.Y.Z (tag, notes from CHANGELOG.md, APK).
 #    Obtainium and Zapstore read that Release (Zapstore listing: `zsp publish` by hand, with SIGN_WITH; never a key here).
-# 4. Web (pages.yml): landing, app (main) and beta on GitHub Pages.
+# 4. Web (pages.yml): landing and app (main) on GitHub Pages (and, in /usus/beta/, the same app to move the old beta's data).
 # Secrets used: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD.
 name: Publicar
 

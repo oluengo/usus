@@ -393,3 +393,7 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .updsteps{margin:12px 0;padding-left:22px;line-height:1.45;font-size:.92rem}.updsteps li{margin:4px 0}
 .updprog{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:4px}.updprog span{display:block;height:100%;background:var(--accent);transition:width .2s}
 .upderr{color:var(--warn);font-weight:600}
+/* USU-019: aviso de retirada de la beta (solo en …/usus/beta/) */
+.betaret{margin:10px 12px 4px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));font-size:.9rem}
+.betaret b{color:var(--warn);font-size:1rem}.betaret p{margin:4px 0}.betaret ol{margin:4px 0 10px;padding-left:20px}
+.betaret a.btn{color:var(--text);text-decoration:none;display:flex;align-items:center;justify-content:center}

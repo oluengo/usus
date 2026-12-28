@@ -16,7 +16,7 @@ async function gh(page, st) {
     st.n++; st.urls.push(r.request().url());
     if (st.mode === "off") return r.abort();
     const v = st.mode === "new" ? (st.v || "3.99.0") : VERSION;
-    return r.fulfill({ contentType: "application/json", body: JSON.stringify(st.beta ? { name: `Usus Beta ${v}`, tag_name: "usus-beta", html_url: "https://github.com/oluengo/usus/releases/tag/usus-beta" } : { name: `Usus ${v}`, tag_name: `v${v}`, html_url: `https://github.com/oluengo/usus/releases/tag/v${v}` }) });
+    return r.fulfill({ contentType: "application/json", body: JSON.stringify({ name: `Usus ${v}`, tag_name: `v${v}`, html_url: `https://github.com/oluengo/usus/releases/tag/v${v}` }) });
   });
 }
 
@@ -147,22 +147,6 @@ test("APK: sin permiso de notificaciones, el aviso sale en Hoy y en Ajustes; «S
   await nav(page, "data"); await expect(page.locator('[data-stab="updates"] small')).toHaveText("Hay una versión nueva: 3.99.0");
   await page.locator('[data-stab="updates"]').click(); await expect(page.locator(".updres")).toContainText("Hay una versión nueva: 3.99.0");
   await nav(page, "train"); await b.locator('[data-act="upd-x"]').click(); await expect(b).toHaveCount(0);   // «Ahora no»
-  expect(errors).toEqual([]);
-});
-
-test("APK beta: compara con la release «usus-beta» y su número de compilación (USU-015)", async ({ page }) => {
-  await page.addInitScript(() => { window.USUS_BETA = true; window.USUS_BETA_N = 150; });
-  await page.addInitScript(APK, true);
-  const st = { mode: "new", beta: true, v: `${VERSION}-beta.150` }; await gh(page, st);
-  const errors = await openApp(page, {});
-  await nav(page, "data"); await page.locator('[data-stab="updates"]').click();
-  await expect(page.locator(".sdet")).toContainText(`Versión instalada: ${VERSION}-beta.150 · canal beta`);
-  await page.locator('[data-act="upd-check"]').click();
-  await expect(page.locator(".updres")).toHaveText(`Estás al día (${VERSION}-beta.150).`);
-  expect(st.urls[0]).toBe("https://api.github.com/repos/oluengo/usus/releases/tags/usus-beta");
-  st.v = `${VERSION}-beta.152`; await page.locator('[data-act="upd-check"]').click();
-  await expect(page.locator(".updres")).toContainText(`Hay una versión nueva: ${VERSION}-beta.152`);
-  await expect(page.locator(".updres a")).toHaveAttribute("href", "https://github.com/oluengo/usus/releases/tag/usus-beta");
   expect(errors).toEqual([]);
 });
 

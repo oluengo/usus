@@ -247,7 +247,6 @@ footer .links a:hover { color: var(--accent); }
 					<ol data-list="webSteps"></ol>
 					<div class="actions">
 						<a class="btn primary" href="app/"><svg class="glb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg><span data-i="open"></span></a>
-						<a class="btn line" href="beta/" data-i="beta"></a>
 					</div>
 				</div>
 			</div>
@@ -340,7 +339,6 @@ const I = {
 		apk: "Download APK",
 		webTitle: "iPhone or computer",
 		webSteps: ["Open Usus in your browser.", "iPhone (Safari): Share → “Add to Home Screen”.", "Chrome or Edge: the install icon in the address bar."],
-		beta: "Try the beta",
 		installNote: "The web app and the APK keep separate data: move it with a backup (Settings → Data).",
 		privTitle: "Your data never leaves your phone",
 		privLead: "Usus collects no data. There are no accounts, servers, analytics, ads or trackers.",
@@ -351,10 +349,9 @@ const I = {
 			["How much does it cost?", "Nothing. Usus is free, with no ads or in-app purchases. If you find it useful, you can support the project with a donation."],
 			["Do I need an account?", "No. Open the app and start. Your data stays on your device."],
 			["Does it work offline?", "Yes. The web app installs like an app and works without Internet; the Android APK only uses the network if you connect Nostr or turn on update notices."],
-			["How do I get updates?", "From Zapstore or Obtainium, or turn on the optional new-version notice in Settings › Updates (Android app, off by default). The web app updates itself."],
+			["How do I get updates?", "The Android app updates from inside the app: turn on the optional new-version notice (off by default) or tap “Check now” in Settings › Updates; it only installs if the signature matches, and Android always asks you to confirm. Zapstore and Obtainium work too. The web app updates itself."],
 			["How do I move my data to another phone?", "Make a backup in Settings → Data and open it on the other device."],
-			["Does Usus give medical advice?", "No. It's a logging tool. For any health question, ask a professional."],
-			["What is the beta?", "A test version with the latest changes. It keeps its own data, separate from the regular version, and may have bugs."]
+			["Does Usus give medical advice?", "No. It's a logging tool. For any health question, ask a professional."]
 		],
 		releases: "Releases", changelog: "Changelog", issues: "Report a problem", license: "MIT License",
 		support: "Support the project · tap to copy", copied: "copied",

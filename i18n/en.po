@@ -471,6 +471,9 @@ msgstr "What it connects to"
 msgid "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta."
 msgstr "A, B… = order. A1, A2 = superset or circuit: done back to back, then the round repeats."
 
+msgid "Abre Usus."
+msgstr "Open Usus."
+
 msgid "Abriendo Amber…"
 msgstr "Opening Amber…"
 
@@ -485,6 +488,9 @@ msgstr "Open in Diary"
 
 msgid "Abrir GitHub"
 msgstr "Open GitHub"
+
+msgid "Abrir Usus"
+msgstr "Open Usus"
 
 msgid "Abundante"
 msgstr "Heavy"
@@ -587,6 +593,9 @@ msgstr "Tight"
 
 msgid "Ajustes"
 msgstr "Settings"
+
+msgid "Ajustes › Datos y copias › Importar."
+msgstr "Settings › Data and backups › Import."
 
 msgid "Ajustes → Acerca de: código fuente e informar de problemas o proponer mejoras en GitHub."
 msgstr "Settings → About: source code, and report problems or suggest improvements on GitHub."
@@ -1181,9 +1190,6 @@ msgstr "Changes undone. Your routines are as before."
 #, python-brace-format
 msgid "Cambios pedidos tras la semana anterior: {x}"
 msgstr "Changes asked for after last week: {x}"
-
-msgid "canal beta"
-msgstr "beta channel"
 
 msgid "canal estable"
 msgstr "stable channel"
@@ -2525,6 +2531,9 @@ msgstr "Training experience"
 msgid "Exporta antes una copia."
 msgstr "Export a backup first."
 
+msgid "Exporta tus datos."
+msgstr "Export your data."
+
 msgid "Exportar"
 msgstr "Export"
 
@@ -2539,6 +2548,9 @@ msgstr "Export as .txt"
 
 msgid "Exportar ahora"
 msgstr "Export now"
+
+msgid "Exportar mis datos"
+msgstr "Export my data"
 
 msgid "Extensión"
 msgstr "Extension"
@@ -3105,6 +3117,9 @@ msgstr "M"
 
 msgid "L,M,X,J,V,S,D"
 msgstr "M,T,W,T,F,S,S"
+
+msgid "La beta de Usus se retira"
+msgstr "The Usus beta is being retired"
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
 msgstr "The backup, on Nostr and as a file, now also carries your settings (equipment, catalogue, timers, progression, theme, language…) and the history of exercise move-ups."
@@ -5971,6 +5986,9 @@ msgstr "Your plan"
 msgid "Tu semana"
 msgstr "Your week"
 
+msgid "Tus datos de la beta siguen aquí. Para pasarlos a Usus:"
+msgstr "Your beta data is still here. To move it to Usus:"
+
 msgid "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden."
 msgstr "Your data is stored only on this device. Make backups from Settings: clearing the browser or uninstalling the app deletes it."
 
@@ -6400,6 +6418,9 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#~ msgid "canal beta"
+#~ msgstr "beta channel"
 
 #, python-brace-format
 #~ msgid "{n} año"

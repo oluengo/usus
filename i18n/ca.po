@@ -471,6 +471,9 @@ msgstr "A què es connecta"
 msgid "A, B… = orden. A1, A2 = superserie o circuito: se hacen seguidos y se repite la vuelta."
 msgstr "A, B… = ordre. A1, A2 = supersèrie o circuit: es fan seguits i es repeteix la volta."
 
+msgid "Abre Usus."
+msgstr "Obre Usus."
+
 msgid "Abriendo Amber…"
 msgstr "Obrint Amber…"
 
@@ -485,6 +488,9 @@ msgstr "Obre al Diari"
 
 msgid "Abrir GitHub"
 msgstr "Obrir GitHub"
+
+msgid "Abrir Usus"
+msgstr "Obre Usus"
 
 msgid "Abundante"
 msgstr "Abundant"
@@ -587,6 +593,9 @@ msgstr "Ajustat"
 
 msgid "Ajustes"
 msgstr "Ajustos"
+
+msgid "Ajustes › Datos y copias › Importar."
+msgstr "Ajustos › Dades i còpies › Importa."
 
 msgid "Ajustes → Acerca de: código fuente e informar de problemas o proponer mejoras en GitHub."
 msgstr "Ajustos → Quant a: codi font i informar de problemes o proposar millores a GitHub."
@@ -1181,9 +1190,6 @@ msgstr "Canvis desfets. Les teves rutines estan com abans."
 #, python-brace-format
 msgid "Cambios pedidos tras la semana anterior: {x}"
 msgstr "Canvis demanats després de la setmana anterior: {x}"
-
-msgid "canal beta"
-msgstr "canal beta"
 
 msgid "canal estable"
 msgstr "canal estable"
@@ -2525,6 +2531,9 @@ msgstr "Experiència entrenant"
 msgid "Exporta antes una copia."
 msgstr "Exporta abans una còpia."
 
+msgid "Exporta tus datos."
+msgstr "Exporta les teves dades."
+
 msgid "Exportar"
 msgstr "Exporta"
 
@@ -2539,6 +2548,9 @@ msgstr "Exportar a .txt"
 
 msgid "Exportar ahora"
 msgstr "Exporta ara"
+
+msgid "Exportar mis datos"
+msgstr "Exporta les meves dades"
 
 msgid "Extensión"
 msgstr "Extensió"
@@ -3105,6 +3117,9 @@ msgstr "Dl"
 
 msgid "L,M,X,J,V,S,D"
 msgstr "Dl,Dt,Dc,Dj,Dv,Ds,Dg"
+
+msgid "La beta de Usus se retira"
+msgstr "La beta d'Usus es retira"
 
 msgid "La copia, en Nostr y en archivo, lleva ahora también los ajustes (material, catálogo, tiempos, progresión, tema, idioma…) y el historial de subidas de ejercicio."
 msgstr "La còpia, a Nostr i en arxiu, porta ara també els ajustos (material, catàleg, temps, progressió, tema, idioma…) i l'historial de pujades d'exercici."
@@ -5971,6 +5986,9 @@ msgstr "La teva proposta"
 msgid "Tu semana"
 msgstr "La teva setmana"
 
+msgid "Tus datos de la beta siguen aquí. Para pasarlos a Usus:"
+msgstr "Les teves dades de la beta continuen aquí. Per passar-les a Usus:"
+
 msgid "Tus datos se guardan solo en este dispositivo. Haz copias desde Ajustes: si borras el navegador o desinstalas la app, se pierden."
 msgstr "Les teves dades es desen només en aquest dispositiu. Fes còpies des d'Ajustos: si esborres el navegador o desinstal·les l'app, es perden."
 
@@ -6400,6 +6418,9 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "canal beta"
+#~ msgstr "canal beta"
 
 #, python-brace-format
 #~ msgid "{n} año"
