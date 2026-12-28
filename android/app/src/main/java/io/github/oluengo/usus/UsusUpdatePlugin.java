@@ -153,7 +153,8 @@ public class UsusUpdatePlugin extends Plugin {
     @SuppressWarnings("deprecation")
     private static String verify(Context ctx, File file) throws Exception {
         PackageManager pm = ctx.getPackageManager();
-        int flags = Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : PackageManager.GET_SIGNATURES;
+        // USU-018: también GET_SIGNATURES, como Installer.kt de Tansu: en algunos Android (9-10) signingInfo llega vacío al leer un APK
+        int flags = PackageManager.GET_SIGNATURES | (Build.VERSION.SDK_INT >= 28 ? PackageManager.GET_SIGNING_CERTIFICATES : 0);
         PackageInfo up = pm.getPackageArchiveInfo(file.getPath(), flags);
         if (up == null) return "fail";
         PackageInfo own = pm.getPackageInfo(ctx.getPackageName(), flags);
@@ -168,7 +169,8 @@ public class UsusUpdatePlugin extends Plugin {
 
     @SuppressWarnings("deprecation")
     private static Set<String> signers(PackageInfo info) throws Exception {
-        Signature[] s = Build.VERSION.SDK_INT >= 28 ? (info.signingInfo != null ? info.signingInfo.getApkContentsSigners() : null) : info.signatures;
+        Signature[] s = Build.VERSION.SDK_INT >= 28 && info.signingInfo != null ? info.signingInfo.getApkContentsSigners() : null;
+        if (s == null || s.length == 0) s = info.signatures;   // si la nueva llega vacía, la antigua
         Set<String> out = new HashSet<>();
         if (s == null) return out;
         for (Signature x : s) {

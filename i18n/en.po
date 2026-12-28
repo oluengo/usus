@@ -237,18 +237,10 @@ msgstr[0] "{n} year"
 msgstr[1] "{n} years"
 
 #, python-brace-format
-msgid "{n} año"
-msgstr "{n} year"
-
-#, python-brace-format
 msgid "{n} comida apuntada"
 msgid_plural "{n} comidas apuntadas"
 msgstr[0] "{n} meal noted"
 msgstr[1] "{n} meals noted"
-
-#, python-brace-format
-msgid "{n} comida apuntada"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} de {m}"
@@ -277,10 +269,6 @@ msgstr[0] "{n} exercise"
 msgstr[1] "{n} exercises"
 
 #, python-brace-format
-msgid "{n} ejercicio"
-msgstr "{n} exercise"
-
-#, python-brace-format
 msgid "{n} ejercicios · ≈ {m} min"
 msgstr "{n} exercises · ≈ {m} min"
 
@@ -297,10 +285,6 @@ msgid "{n} ingrediente"
 msgid_plural "{n} ingredientes"
 msgstr[0] "{n} ingredient"
 msgstr[1] "{n} ingredients"
-
-#, python-brace-format
-msgid "{n} ingrediente"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} líneas · {k} KB · {w}"
@@ -321,28 +305,16 @@ msgstr[0] "{n} routine"
 msgstr[1] "{n} routines"
 
 #, python-brace-format
-msgid "{n} rutina"
-msgstr "{n} routine"
-
-#, python-brace-format
 msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
 msgid_plural "{n} rutinas se parecen mucho a otras tuyas: se añaden igualmente."
 msgstr[0] "{n} routine is very similar to one of yours: added anyway."
 msgstr[1] "{n} routines are very similar to yours: added anyway."
 
 #, python-brace-format
-msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
-msgstr "{n} routine is very similar to one of yours: added anyway."
-
-#, python-brace-format
 msgid "{n} rutina ya la tienes igual: no se duplica."
 msgid_plural "{n} rutinas ya las tienes iguales: no se duplican."
 msgstr[0] "{n} routine you already have: not duplicated."
 msgstr[1] "{n} routines you already have: not duplicated."
-
-#, python-brace-format
-msgid "{n} rutina ya la tienes igual: no se duplica."
-msgstr "{n} routine you already have: not duplicated."
 
 #, python-brace-format
 msgid "{n} rutinas actualizadas"
@@ -371,10 +343,6 @@ msgstr[0] "{n} week"
 msgstr[1] "{n} weeks"
 
 #, python-brace-format
-msgid "{n} semana"
-msgstr "{n} week"
-
-#, python-brace-format
 msgid "{n} semanas"
 msgstr "{n} weeks"
 
@@ -389,18 +357,10 @@ msgstr[0] "{n} set"
 msgstr[1] "{n} sets"
 
 #, python-brace-format
-msgid "{n} serie"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} sesión"
 msgid_plural "{n} sesiones"
 msgstr[0] "{n} session"
 msgstr[1] "{n} sessions"
-
-#, python-brace-format
-msgid "{n} sesión"
-msgstr "{n} session"
 
 #, python-brace-format
 msgid "{n} sesiones"
@@ -415,10 +375,6 @@ msgid "{n} vaso"
 msgid_plural "{n} vasos"
 msgstr[0] "{n} glass"
 msgstr[1] "{n} glasses"
-
-#, python-brace-format
-msgid "{n} vaso"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} vueltas"
@@ -612,10 +568,6 @@ msgid "Agua: {n} vaso"
 msgid_plural "Agua: {n} vasos"
 msgstr[0] "Water: {n} glass"
 msgstr[1] "Water: {n} glasses"
-
-#, python-brace-format
-msgid "Agua: {n} vaso"
-msgstr ""
 
 #, python-brace-format
 msgid "Ahí está «{p}»: al mover, se intercambian."
@@ -895,9 +847,6 @@ msgstr "api.github.com, only with update notices on (once a day) or when you tap
 
 msgid "Aplazado a mañana"
 msgstr "Moved to tomorrow"
-
-msgid "Aplazar a mañana"
-msgstr "Move to tomorrow"
 
 msgid "Apoyar al creador"
 msgstr "Support the creator"
@@ -2906,9 +2855,6 @@ msgstr "Today"
 msgid "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."
 msgstr "Today shows only the routine due that day: with an ordered plan, the next pending routine no longer appears if it belongs to another day (nor does it count as a training day in Menu and Meals)."
 
-msgid "Hoy es el último día: lo que falte contará como saltado."
-msgstr "Today is the last day: whatever is left will count as skipped."
-
 msgid "Hoy he comido:"
 msgstr "Today I've eaten:"
 
@@ -4348,9 +4294,6 @@ msgstr "Due since {d}"
 msgid "Pendientes de la semana:"
 msgstr "Pending this week:"
 
-msgid "Pendientes esta semana"
-msgstr "Pending this week"
-
 msgid "peor lado"
 msgstr "weaker side"
 
@@ -5282,9 +5225,6 @@ msgstr "Deload week"
 msgid "Semana de descarga: solo rutinas sin variante (p. ej. Diaria)."
 msgstr "Deload week: only routines without a variant (e.g. Daily)."
 
-msgid "Semana de fuerza completa"
-msgstr "Strength week complete"
-
 #, python-brace-format
 msgid "Semana de subida · variante {v}"
 msgstr "Step-up week · variant {v}"
@@ -5400,16 +5340,6 @@ msgstr "sessions"
 
 msgid "Sesiones"
 msgstr "Sessions"
-
-#, python-brace-format
-msgid "Sesiones aplazadas {n} día desde el {d}."
-msgid_plural "Sesiones aplazadas {n} días desde el {d}."
-msgstr[0] "Sessions moved {n} day from {d}."
-msgstr[1] "Sessions moved {n} days from {d}."
-
-#, python-brace-format
-msgid "Sesiones aplazadas {n} día desde el {d}."
-msgstr "Sessions moved {n} day from {d}."
 
 msgid "sesiones con PEM"
 msgstr "sessions with RPE"
@@ -6175,9 +6105,6 @@ msgstr "Usus sends nothing: you copy or share it yourself. What happens next dep
 msgid "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."
 msgstr "Usus doesn't connect to any AI: you copy or share the text for the AI yourself."
 
-msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
-msgstr "Usus prepares a text with your data and instructions for an AI (ChatGPT, Claude, Gemini…) to analyse it. Usus sends nothing: you copy or share it yourself."
-
 #, python-brace-format
 msgid "Usus se ha actualizado a la versión {v}. Novedades en Ajustes → Acerca de."
 msgstr "Usus has been updated to version {v}. What's new is in Settings → About."
@@ -6473,6 +6400,59 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#, python-brace-format
+#~ msgid "{n} año"
+#~ msgstr "{n} year"
+
+#, python-brace-format
+#~ msgid "{n} ejercicio"
+#~ msgstr "{n} exercise"
+
+#, python-brace-format
+#~ msgid "{n} rutina"
+#~ msgstr "{n} routine"
+
+#, python-brace-format
+#~ msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
+#~ msgstr "{n} routine is very similar to one of yours: added anyway."
+
+#, python-brace-format
+#~ msgid "{n} rutina ya la tienes igual: no se duplica."
+#~ msgstr "{n} routine you already have: not duplicated."
+
+#, python-brace-format
+#~ msgid "{n} semana"
+#~ msgstr "{n} week"
+
+#, python-brace-format
+#~ msgid "{n} sesión"
+#~ msgstr "{n} session"
+
+#~ msgid "Aplazar a mañana"
+#~ msgstr "Move to tomorrow"
+
+#~ msgid "Hoy es el último día: lo que falte contará como saltado."
+#~ msgstr "Today is the last day: whatever is left will count as skipped."
+
+#~ msgid "Pendientes esta semana"
+#~ msgstr "Pending this week"
+
+#~ msgid "Semana de fuerza completa"
+#~ msgstr "Strength week complete"
+
+#, python-brace-format
+#~ msgid "Sesiones aplazadas {n} día desde el {d}."
+#~ msgid_plural "Sesiones aplazadas {n} días desde el {d}."
+#~ msgstr[0] "Sessions moved {n} day from {d}."
+#~ msgstr[1] "Sessions moved {n} days from {d}."
+
+#, python-brace-format
+#~ msgid "Sesiones aplazadas {n} día desde el {d}."
+#~ msgstr "Sessions moved {n} day from {d}."
+
+#~ msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
+#~ msgstr "Usus prepares a text with your data and instructions for an AI (ChatGPT, Claude, Gemini…) to analyse it. Usus sends nothing: you copy or share it yourself."
 
 #~ msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
 #~ msgstr "api.github.com, only with update notices on (once a day) or when you tap “Check now”. It sends none of your data."

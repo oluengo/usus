@@ -169,14 +169,6 @@ function pendingWeek(w) {
   const done = new Set(state.sessions.filter(x => x.start >= w.t && x.start < end).map(x => x.routine));
   return { total: rs.length, pend: rs.filter(r => !done.has(r.name)) };
 }
-function pendingBlock(w) {
-  const pw = pendingWeek(w); if (!pw) return "";
-  if (!pw.pend.length) return `<div class="pend"><span style="color:var(--ok)">✓</span> ${T("Semana de fuerza completa")} (${pw.total}/${pw.total})</div>`;
-  const sun = !pw.order && new Date().getDay() === 0;
-  return `<div class="pend"><b>${pw.order ? T("Esta semana del plan") : T("Pendientes esta semana")}</b> <span class="muted">(${pw.total - pw.pend.length}/${pw.total})</span>
-    ${sun ? `<p class="muted" style="font-size:.8rem;margin:2px 0 0">${T("Hoy es el último día: lo que falte contará como saltado.")}</p>` : ""}
-    ${pw.pend.map(r => `<div class="sugr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}</span><button class="btn small" data-start="${esc(r.id)}">${T("Empezar")}</button></div>`).join("")}</div>`;
-}
 /* Tarjeta "Toca hoy": con plan, según la semana; sin plan, rutinas con hoy en sus días */
 function todayCard() {
   const today = new Date().getDay(), todayK = dayKey(Date.now()), pn = planNow();
@@ -202,15 +194,6 @@ function todayCard() {
     : pn?.status === "done" ? T("Plan terminado") + ". " + T("Toca revisar el progreso y decidir el siguiente plan.") : "";
   return `<div class="panel plan-b today"><b>${T("Toca hoy")}</b>${msg ? `<p class="muted" style="margin:4px 0 0">${msg}</p>` : ""}${pn?.status === "done" ? `<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="plan-restart">${T("Reiniciar el plan")}</button><button class="btn ghost small" data-act="plan-open">${T("Ver mis planes")}</button></div>` : ""}${list(rs)}
     ${rs.length || pn ? "" : `<p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Marca los días de cada rutina al editarla.")}</p>`}</div>`;
-}
-/* Acciones del plan en Hoy: aplazar lo de hoy, deshacer, descarga esta semana */
-function planTodayActs(pn, today) {
-  const w = pn.w, sh = SHIFT.get(), shOn = sh && sh.week === dayKey(w.t), todayK = dayKey(Date.now());
-  const varToday = !pn.order && !w.deload && suggestedFor(w, today).some(r => normVar(r.variant) && !state.sessions.some(s => dayKey(s.start) === todayK && s.routine === r.name));
-  const acts = [varToday ? `<button class="btn small" data-act="pl-postpone">${T("Aplazar a mañana")}</button>` : "",
-    !w.deload ? `<button class="btn ghost small" data-act="pl-deload">${T("Descarga esta semana")}</button>` : ""].join("");
-  return `${shOn ? `<p class="muted" style="font-size:.82rem;margin:10px 0 0">${TN(sh.by, "Sesiones aplazadas {n} día desde el {d}.", "Sesiones aplazadas {n} días desde el {d}.", { d: DIAS[WEEK_ORDER[sh.from]] })} <button class="verb" data-act="pl-unshift">${T("Deshacer")}</button></p>` : ""}
-    ${acts ? `<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${acts}</div>` : ""}`;
 }
 /* Una semana del plan (al tocarla en la rejilla): qué rutinas tiene y cuáles están hechas */
 function planWeekModal() {

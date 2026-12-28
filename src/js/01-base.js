@@ -79,7 +79,6 @@ let toastT;
 function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
 
 /* ---------- Utilidades de datos ---------- */
-const sessionVolume = s => s.exercises.filter(e => !isTime(e)).reduce((a, e) => a + e.sets.filter(x => x.done).reduce((b, x) => b + (+x.w || 0) * (+x.r || 0), 0), 0);
 /* Trabajo de una sesión: reps (ejercicios de reps), segundos (de tiempo) y kg de lastre×reps */
 const sessionWork = s => s.exercises.reduce((a, e) => { e.sets.filter(x => x.done).forEach(x => { if (isTime(e)) a.secs += +x.r || 0; else { const n = (+x.r || 0) + (sideReps(e) ? (+R2(x) || 0) : 0); a.reps += n; a.kg += (+x.w || 0) * n; } }); return a; }, { reps: 0, secs: 0, kg: 0 });
 const fmtDur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} h` : `${m} min`; };

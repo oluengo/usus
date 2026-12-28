@@ -237,18 +237,10 @@ msgstr[0] "{n} any"
 msgstr[1] "{n} anys"
 
 #, python-brace-format
-msgid "{n} año"
-msgstr "{n} any"
-
-#, python-brace-format
 msgid "{n} comida apuntada"
 msgid_plural "{n} comidas apuntadas"
 msgstr[0] "{n} àpat apuntat"
 msgstr[1] "{n} àpats apuntats"
-
-#, python-brace-format
-msgid "{n} comida apuntada"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} de {m}"
@@ -277,10 +269,6 @@ msgstr[0] "{n} exercici"
 msgstr[1] "{n} exercicis"
 
 #, python-brace-format
-msgid "{n} ejercicio"
-msgstr "{n} exercici"
-
-#, python-brace-format
 msgid "{n} ejercicios · ≈ {m} min"
 msgstr "{n} exercicis · ≈ {m} min"
 
@@ -297,10 +285,6 @@ msgid "{n} ingrediente"
 msgid_plural "{n} ingredientes"
 msgstr[0] "{n} ingredient"
 msgstr[1] "{n} ingredients"
-
-#, python-brace-format
-msgid "{n} ingrediente"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} líneas · {k} KB · {w}"
@@ -321,28 +305,16 @@ msgstr[0] "{n} rutina"
 msgstr[1] "{n} rutines"
 
 #, python-brace-format
-msgid "{n} rutina"
-msgstr "{n} rutina"
-
-#, python-brace-format
 msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
 msgid_plural "{n} rutinas se parecen mucho a otras tuyas: se añaden igualmente."
 msgstr[0] "{n} rutina s'assembla molt a una de teva: s'afegeix igualment."
 msgstr[1] "{n} rutines s'assemblen molt a d'altres teves: s'afegeixen igualment."
 
 #, python-brace-format
-msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
-msgstr "{n} rutina s'assembla molt a una de teva: s'afegeix igualment."
-
-#, python-brace-format
 msgid "{n} rutina ya la tienes igual: no se duplica."
 msgid_plural "{n} rutinas ya las tienes iguales: no se duplican."
 msgstr[0] "{n} rutina ja la tens igual: no es duplica."
 msgstr[1] "{n} rutines ja les tens iguals: no es dupliquen."
-
-#, python-brace-format
-msgid "{n} rutina ya la tienes igual: no se duplica."
-msgstr "{n} rutina ja la tens igual: no es duplica."
 
 #, python-brace-format
 msgid "{n} rutinas actualizadas"
@@ -371,10 +343,6 @@ msgstr[0] "{n} setmana"
 msgstr[1] "{n} setmanes"
 
 #, python-brace-format
-msgid "{n} semana"
-msgstr "{n} setmana"
-
-#, python-brace-format
 msgid "{n} semanas"
 msgstr "{n} setmanes"
 
@@ -389,18 +357,10 @@ msgstr[0] "{n} sèrie"
 msgstr[1] "{n} sèries"
 
 #, python-brace-format
-msgid "{n} serie"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} sesión"
 msgid_plural "{n} sesiones"
 msgstr[0] "{n} sessió"
 msgstr[1] "{n} sessions"
-
-#, python-brace-format
-msgid "{n} sesión"
-msgstr "{n} sessió"
 
 #, python-brace-format
 msgid "{n} sesiones"
@@ -415,10 +375,6 @@ msgid "{n} vaso"
 msgid_plural "{n} vasos"
 msgstr[0] "{n} got"
 msgstr[1] "{n} gots"
-
-#, python-brace-format
-msgid "{n} vaso"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} vueltas"
@@ -612,10 +568,6 @@ msgid "Agua: {n} vaso"
 msgid_plural "Agua: {n} vasos"
 msgstr[0] "Aigua: {n} got"
 msgstr[1] "Aigua: {n} gots"
-
-#, python-brace-format
-msgid "Agua: {n} vaso"
-msgstr ""
 
 #, python-brace-format
 msgid "Ahí está «{p}»: al mover, se intercambian."
@@ -895,9 +847,6 @@ msgstr "api.github.com, només amb els avisos d'actualització activats (un cop 
 
 msgid "Aplazado a mañana"
 msgstr "Ajornat a demà"
-
-msgid "Aplazar a mañana"
-msgstr "Ajornar a demà"
 
 msgid "Apoyar al creador"
 msgstr "Donar suport al creador"
@@ -2906,9 +2855,6 @@ msgstr "Avui"
 msgid "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."
 msgstr "Avui mostra només la rutina que toca aquell dia: amb un pla en ordre, la següent que falta ja no surt si és d'un altre dia (tampoc compta com a dia d'entrenament a Menú i Àpats)."
 
-msgid "Hoy es el último día: lo que falte contará como saltado."
-msgstr "Avui és l'últim dia: el que falti comptarà com a saltat."
-
 msgid "Hoy he comido:"
 msgstr "Avui he menjat:"
 
@@ -4348,9 +4294,6 @@ msgstr "Pendent des de {d}"
 msgid "Pendientes de la semana:"
 msgstr "Pendents de la setmana:"
 
-msgid "Pendientes esta semana"
-msgstr "Pendents aquesta setmana"
-
 msgid "peor lado"
 msgstr "pitjor costat"
 
@@ -5282,9 +5225,6 @@ msgstr "Setmana de descàrrega"
 msgid "Semana de descarga: solo rutinas sin variante (p. ej. Diaria)."
 msgstr "Setmana de descàrrega: només rutines sense variant (p. ex. Diària)."
 
-msgid "Semana de fuerza completa"
-msgstr "Setmana de força completa"
-
 #, python-brace-format
 msgid "Semana de subida · variante {v}"
 msgstr "Setmana de pujada · variant {v}"
@@ -5400,16 +5340,6 @@ msgstr "sessions"
 
 msgid "Sesiones"
 msgstr "Sessions"
-
-#, python-brace-format
-msgid "Sesiones aplazadas {n} día desde el {d}."
-msgid_plural "Sesiones aplazadas {n} días desde el {d}."
-msgstr[0] "Sessions ajornades {n} dia des del {d}."
-msgstr[1] "Sessions ajornades {n} dies des del {d}."
-
-#, python-brace-format
-msgid "Sesiones aplazadas {n} día desde el {d}."
-msgstr "Sessions ajornades {n} dia des del {d}."
 
 msgid "sesiones con PEM"
 msgstr "sessions amb PEM"
@@ -6175,9 +6105,6 @@ msgstr "Usus no envia res: ho copies o comparteixes tu. El que passi després de
 msgid "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."
 msgstr "Usus no es connecta a cap IA: el text per a la IA el copies o comparteixes tu."
 
-msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
-msgstr "Usus prepara un text amb les teves dades i les instruccions perquè una IA (ChatGPT, Claude, Gemini…) les analitzi. Usus no envia res: el copies o el comparteixes tu."
-
 #, python-brace-format
 msgid "Usus se ha actualizado a la versión {v}. Novedades en Ajustes → Acerca de."
 msgstr "Usus s'ha actualitzat a la versió {v}. Novetats a Ajustos → Quant a."
@@ -6473,6 +6400,59 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#, python-brace-format
+#~ msgid "{n} año"
+#~ msgstr "{n} any"
+
+#, python-brace-format
+#~ msgid "{n} ejercicio"
+#~ msgstr "{n} exercici"
+
+#, python-brace-format
+#~ msgid "{n} rutina"
+#~ msgstr "{n} rutina"
+
+#, python-brace-format
+#~ msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
+#~ msgstr "{n} rutina s'assembla molt a una de teva: s'afegeix igualment."
+
+#, python-brace-format
+#~ msgid "{n} rutina ya la tienes igual: no se duplica."
+#~ msgstr "{n} rutina ja la tens igual: no es duplica."
+
+#, python-brace-format
+#~ msgid "{n} semana"
+#~ msgstr "{n} setmana"
+
+#, python-brace-format
+#~ msgid "{n} sesión"
+#~ msgstr "{n} sessió"
+
+#~ msgid "Aplazar a mañana"
+#~ msgstr "Ajornar a demà"
+
+#~ msgid "Hoy es el último día: lo que falte contará como saltado."
+#~ msgstr "Avui és l'últim dia: el que falti comptarà com a saltat."
+
+#~ msgid "Pendientes esta semana"
+#~ msgstr "Pendents aquesta setmana"
+
+#~ msgid "Semana de fuerza completa"
+#~ msgstr "Setmana de força completa"
+
+#, python-brace-format
+#~ msgid "Sesiones aplazadas {n} día desde el {d}."
+#~ msgid_plural "Sesiones aplazadas {n} días desde el {d}."
+#~ msgstr[0] "Sessions ajornades {n} dia des del {d}."
+#~ msgstr[1] "Sessions ajornades {n} dies des del {d}."
+
+#, python-brace-format
+#~ msgid "Sesiones aplazadas {n} día desde el {d}."
+#~ msgstr "Sessions ajornades {n} dia des del {d}."
+
+#~ msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
+#~ msgstr "Usus prepara un text amb les teves dades i les instruccions perquè una IA (ChatGPT, Claude, Gemini…) les analitzi. Usus no envia res: el copies o el comparteixes tu."
 
 #~ msgid "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora». No envía ningún dato tuyo."
 #~ msgstr "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara». No envia cap dada teva."

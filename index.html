@@ -1278,7 +1278,6 @@ let toastT;
 function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
 
 /* ---------- Utilidades de datos ---------- */
-const sessionVolume = s => s.exercises.filter(e => !isTime(e)).reduce((a, e) => a + e.sets.filter(x => x.done).reduce((b, x) => b + (+x.w || 0) * (+x.r || 0), 0), 0);
 /* Trabajo de una sesión: reps (ejercicios de reps), segundos (de tiempo) y kg de lastre×reps */
 const sessionWork = s => s.exercises.reduce((a, e) => { e.sets.filter(x => x.done).forEach(x => { if (isTime(e)) a.secs += +x.r || 0; else { const n = (+x.r || 0) + (sideReps(e) ? (+R2(x) || 0) : 0); a.reps += n; a.kg += (+x.w || 0) * n; } }); return a; }, { reps: 0, secs: 0, kg: 0 });
 const fmtDur = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")} h` : `${m} min`; };
@@ -1498,14 +1497,6 @@ function pendingWeek(w) {
   const done = new Set(state.sessions.filter(x => x.start >= w.t && x.start < end).map(x => x.routine));
   return { total: rs.length, pend: rs.filter(r => !done.has(r.name)) };
 }
-function pendingBlock(w) {
-  const pw = pendingWeek(w); if (!pw) return "";
-  if (!pw.pend.length) return `<div class="pend"><span style="color:var(--ok)">✓</span> ${T("Semana de fuerza completa")} (${pw.total}/${pw.total})</div>`;
-  const sun = !pw.order && new Date().getDay() === 0;
-  return `<div class="pend"><b>${pw.order ? T("Esta semana del plan") : T("Pendientes esta semana")}</b> <span class="muted">(${pw.total - pw.pend.length}/${pw.total})</span>
-    ${sun ? `<p class="muted" style="font-size:.8rem;margin:2px 0 0">${T("Hoy es el último día: lo que falte contará como saltado.")}</p>` : ""}
-    ${pw.pend.map(r => `<div class="sugr">${vChip(normVar(r.variant))}<span class="sn">${esc(r.name)}</span><button class="btn small" data-start="${esc(r.id)}">${T("Empezar")}</button></div>`).join("")}</div>`;
-}
 /* Tarjeta "Toca hoy": con plan, según la semana; sin plan, rutinas con hoy en sus días */
 function todayCard() {
   const today = new Date().getDay(), todayK = dayKey(Date.now()), pn = planNow();
@@ -1531,15 +1522,6 @@ function todayCard() {
     : pn?.status === "done" ? T("Plan terminado") + ". " + T("Toca revisar el progreso y decidir el siguiente plan.") : "";
   return `<div class="panel plan-b today"><b>${T("Toca hoy")}</b>${msg ? `<p class="muted" style="margin:4px 0 0">${msg}</p>` : ""}${pn?.status === "done" ? `<div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn small" data-act="plan-restart">${T("Reiniciar el plan")}</button><button class="btn ghost small" data-act="plan-open">${T("Ver mis planes")}</button></div>` : ""}${list(rs)}
     ${rs.length || pn ? "" : `<p class="muted" style="font-size:.8rem;margin:6px 0 0">${T("Marca los días de cada rutina al editarla.")}</p>`}</div>`;
-}
-/* Acciones del plan en Hoy: aplazar lo de hoy, deshacer, descarga esta semana */
-function planTodayActs(pn, today) {
-  const w = pn.w, sh = SHIFT.get(), shOn = sh && sh.week === dayKey(w.t), todayK = dayKey(Date.now());
-  const varToday = !pn.order && !w.deload && suggestedFor(w, today).some(r => normVar(r.variant) && !state.sessions.some(s => dayKey(s.start) === todayK && s.routine === r.name));
-  const acts = [varToday ? `<button class="btn small" data-act="pl-postpone">${T("Aplazar a mañana")}</button>` : "",
-    !w.deload ? `<button class="btn ghost small" data-act="pl-deload">${T("Descarga esta semana")}</button>` : ""].join("");
-  return `${shOn ? `<p class="muted" style="font-size:.82rem;margin:10px 0 0">${TN(sh.by, "Sesiones aplazadas {n} día desde el {d}.", "Sesiones aplazadas {n} días desde el {d}.", { d: DIAS[WEEK_ORDER[sh.from]] })} <button class="verb" data-act="pl-unshift">${T("Deshacer")}</button></p>` : ""}
-    ${acts ? `<div class="row" style="margin-top:10px;gap:6px;flex-wrap:wrap">${acts}</div>` : ""}`;
 }
 /* Una semana del plan (al tocarla en la rejilla): qué rutinas tiene y cuáles están hechas */
 function planWeekModal() {
@@ -2427,11 +2409,6 @@ function aiModal() {
     <div class="aiwarn"><b>${T("Vas a compartir datos de salud con un servicio externo")}</b>${T("Lo que pase después depende de la IA que elijas: revisa su política de privacidad. El análisis lo hace una IA, no un profesional sanitario.")}</div>
     <div class="mfoot"><button class="btn primary" data-act="ai-gen">${T("Generar texto")} ›</button></div>
   </div></div>`;
-}
-function aiCard() {
-  return `<div class="panel aicard"><div class="aih">✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span></div>
-    <p class="muted" style="font-size:.88rem;margin:6px 0 0">${T("Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú.")}</p>
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="ai-open">${T("Preparar análisis")}</button><button class="btn aibtn" data-act="aip-open">✦ ${T("Crear plan con IA")}</button></div></div>`;
 }
 /* Perfil: datos personales (también para la IA) y peso */
 function persPanel() {
@@ -5320,7 +5297,6 @@ function sanitizeShared(j) {
   if (!rs.length && !plan) return null;
   return { routines: rs, plan, sel: rs.map((_, i) => i), withPlan: !!plan, mode: {} };
 }
-const nextMonday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (8 - d.getDay()) % 7); return dayKey(d.getTime()); };
 function incomingModal() {
   const inc = state.incoming; if (!inc || !LS.get("wk.welcomed", false) || run) return "";
   const mt = incMatch(inc), sel = new Set(inc.sel), box = on => `<i class="cbx${on ? " on" : ""}">${on ? CHECK : ""}</i>`, p = inc.plan;
@@ -8011,7 +7987,6 @@ const I18N = {
     "{d} · {e} ejercicios · {s} series": "{d} · {e} exercicis · {s} sèries",
     "{e} ejercicios · {s} series": "{e} exercicis · {s} sèries",
     "{n} año\u0004{n} años": ["{n} any","{n} anys"],
-    "{n} año": "{n} any",
     "{n} comida apuntada\u0004{n} comidas apuntadas": ["{n} àpat apuntat","{n} àpats apuntats"],
     "{n} de {m}": "{n} de {m}",
     "{n} de {m} seleccionadas": "{n} de {m} seleccionades",
@@ -8019,7 +7994,6 @@ const I18N = {
     "{n} de {n} series": "{n} de {n} sèries",
     "{n} de 12, {c}": "{n} de 12, {c}",
     "{n} ejercicio\u0004{n} ejercicios": ["{n} exercici","{n} exercicis"],
-    "{n} ejercicio": "{n} exercici",
     "{n} ejercicios · ≈ {m} min": "{n} exercicis · ≈ {m} min",
     "{n} ejercicios con ficha y progresión": "{n} exercicis amb fitxa i progressió",
     "{n} hojas": "{n} fulls",
@@ -8028,23 +8002,18 @@ const I18N = {
     "{n} marcados": "{n} marcats",
     "{n} noches registradas en {d} días.": "{n} nits registrades en {d} dies.",
     "{n} rutina\u0004{n} rutinas": ["{n} rutina","{n} rutines"],
-    "{n} rutina": "{n} rutina",
     "{n} rutina se parece mucho a una tuya: se añade igualmente.\u0004{n} rutinas se parecen mucho a otras tuyas: se añaden igualmente.": ["{n} rutina s'assembla molt a una de teva: s'afegeix igualment.","{n} rutines s'assemblen molt a d'altres teves: s'afegeixen igualment."],
-    "{n} rutina se parece mucho a una tuya: se añade igualmente.": "{n} rutina s'assembla molt a una de teva: s'afegeix igualment.",
     "{n} rutina ya la tienes igual: no se duplica.\u0004{n} rutinas ya las tienes iguales: no se duplican.": ["{n} rutina ja la tens igual: no es duplica.","{n} rutines ja les tens iguals: no es dupliquen."],
-    "{n} rutina ya la tienes igual: no se duplica.": "{n} rutina ja la tens igual: no es duplica.",
     "{n} rutinas actualizadas": "{n} rutines actualitzades",
     "{n} rutinas copiadas a {x}": "{n} rutines copiades a {x}",
     "{n} rutinas para Usus. Abre el enlace para añadirlas.": "{n} rutines per a Usus. Obre l'enllaç per afegir-les.",
     "{n} s entre vueltas": "{n} s entre voltes",
     "{n} sem.": "{n} setm.",
     "{n} semana\u0004{n} semanas": ["{n} setmana","{n} setmanes"],
-    "{n} semana": "{n} setmana",
     "{n} semanas": "{n} setmanes",
     "{n} semanas, {r}": "{n} setmanes, {r}",
     "{n} serie\u0004{n} series": ["{n} sèrie","{n} sèries"],
     "{n} sesión\u0004{n} sesiones": ["{n} sessió","{n} sessions"],
-    "{n} sesión": "{n} sessió",
     "{n} sesiones": "{n} sessions",
     "{n} usos": "{n} usos",
     "{n} vaso\u0004{n} vasos": ["{n} got","{n} gots"],
@@ -8199,7 +8168,6 @@ const I18N = {
     "Añadir suplemento": "Afegeix suplement",
     "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo.": "api.github.com, només amb els avisos d'actualització activats (un cop al dia) o en tocar «Cerca ara»; i github.com, en prémer «Actualitza», per descarregar l'APK. No envia cap dada teva.",
     "Aplazado a mañana": "Ajornat a demà",
-    "Aplazar a mañana": "Ajornar a demà",
     "Apoyar al creador": "Donar suport al creador",
     "Apoyar el proyecto": "Dona suport al projecte",
     "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium.": "App Android: Ajustos → App → Actualitzacions, amb la versió instal·lada, l'enllaç a les versions i com rebre avisos amb Obtainium.",
@@ -8848,7 +8816,6 @@ const I18N = {
     "hoy": "avui",
     "Hoy": "Avui",
     "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas).": "Avui mostra només la rutina que toca aquell dia: amb un pla en ordre, la següent que falta ja no surt si és d'un altre dia (tampoc compta com a dia d'entrenament a Menú i Àpats).",
-    "Hoy es el último día: lo que falte contará como saltado.": "Avui és l'últim dia: el que falti comptarà com a saltat.",
     "Hoy he comido:": "Avui he menjat:",
     "Hoy me toca entrenar: {x}.": "Avui em toca entrenar: {x}.",
     "Hoy no entreno.": "Avui no entreno.",
@@ -9313,7 +9280,6 @@ const I18N = {
     "Pendiente": "Pendent",
     "Pendiente desde el {d}": "Pendent des de {d}",
     "Pendientes de la semana:": "Pendents de la setmana:",
-    "Pendientes esta semana": "Pendents aquesta setmana",
     "peor lado": "pitjor costat",
     "Perder grasa": "Perdre greix",
     "Perfil": "Perfil",
@@ -9611,7 +9577,6 @@ const I18N = {
     "Semana {n} de {t} del menú, {r}.": "Setmana {n} de {t} del menú, {r}.",
     "Semana de descarga": "Setmana de descàrrega",
     "Semana de descarga: solo rutinas sin variante (p. ej. Diaria).": "Setmana de descàrrega: només rutines sense variant (p. ex. Diària).",
-    "Semana de fuerza completa": "Setmana de força completa",
     "Semana de subida · variante {v}": "Setmana de pujada · variant {v}",
     "Semana del {a} al {b}": "Setmana del {a} al {b}",
     "Semana del {d}: +{p} %": "Setmana del {d}: +{p} %",
@@ -9648,8 +9613,6 @@ const I18N = {
     "Sesión sin iniciar": "Sessió sense iniciar",
     "sesiones": "sessions",
     "Sesiones": "Sessions",
-    "Sesiones aplazadas {n} día desde el {d}.\u0004Sesiones aplazadas {n} días desde el {d}.": ["Sessions ajornades {n} dia des del {d}.","Sessions ajornades {n} dies des del {d}."],
-    "Sesiones aplazadas {n} día desde el {d}.": "Sessions ajornades {n} dia des del {d}.",
     "sesiones con PEM": "sessions amb PEM",
     "Sesiones por semana": "Sessions per setmana",
     "Sexo": "Sexe",
@@ -9895,7 +9858,6 @@ const I18N = {
     "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones.": "Usus miraria GitHub un cop al dia, en obrir-la. Es pot canviar a Ajustos › Actualitzacions.",
     "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo.": "Usus no envia res: ho copies o comparteixes tu. El que passi després depèn de la IA que triïs; revisa'n la política de privacitat. El pla el fa una IA, no un entrenador ni un professional sanitari: revisa'l i escolta el teu cos.",
     "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú.": "Usus no es connecta a cap IA: el text per a la IA el copies o comparteixes tu.",
-    "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú.": "Usus prepara un text amb les teves dades i les instruccions perquè una IA (ChatGPT, Claude, Gemini…) les analitzi. Usus no envia res: el copies o el comparteixes tu.",
     "Usus se ha actualizado a la versión {v}. Novedades en Ajustes → Acerca de.": "Usus s'ha actualitzat a la versió {v}. Novetats a Ajustos → Quant a.",
     "Usus: registro de entrenos y hábitos. Gratis, sin cuentas y tus datos se quedan en tu móvil.": "Usus: registre d'entrenaments i hàbits. Gratis, sense comptes i les teves dades es queden al teu mòbil.",
     "Útil con auriculares o si entrenas con gente al lado. Si no vibra, revisa No molestar y la vibración del sistema.": "Útil amb auriculars o si entrenes amb gent al costat. Si no vibra, revisa No molestis i la vibració del sistema.",
@@ -10062,7 +10024,6 @@ const I18N = {
     "{d} · {e} ejercicios · {s} series": "{d} · {e} exercises · {s} sets",
     "{e} ejercicios · {s} series": "{e} exercises · {s} sets",
     "{n} año\u0004{n} años": ["{n} year","{n} years"],
-    "{n} año": "{n} year",
     "{n} comida apuntada\u0004{n} comidas apuntadas": ["{n} meal noted","{n} meals noted"],
     "{n} de {m}": "{n} of {m}",
     "{n} de {m} seleccionadas": "{n} of {m} selected",
@@ -10070,7 +10031,6 @@ const I18N = {
     "{n} de {n} series": "{n} of {n} sets",
     "{n} de 12, {c}": "{n} of 12, {c}",
     "{n} ejercicio\u0004{n} ejercicios": ["{n} exercise","{n} exercises"],
-    "{n} ejercicio": "{n} exercise",
     "{n} ejercicios · ≈ {m} min": "{n} exercises · ≈ {m} min",
     "{n} ejercicios con ficha y progresión": "{n} exercises with card and progression",
     "{n} hojas": "{n} sheets",
@@ -10079,23 +10039,18 @@ const I18N = {
     "{n} marcados": "{n} selected",
     "{n} noches registradas en {d} días.": "{n} nights logged in {d} days.",
     "{n} rutina\u0004{n} rutinas": ["{n} routine","{n} routines"],
-    "{n} rutina": "{n} routine",
     "{n} rutina se parece mucho a una tuya: se añade igualmente.\u0004{n} rutinas se parecen mucho a otras tuyas: se añaden igualmente.": ["{n} routine is very similar to one of yours: added anyway.","{n} routines are very similar to yours: added anyway."],
-    "{n} rutina se parece mucho a una tuya: se añade igualmente.": "{n} routine is very similar to one of yours: added anyway.",
     "{n} rutina ya la tienes igual: no se duplica.\u0004{n} rutinas ya las tienes iguales: no se duplican.": ["{n} routine you already have: not duplicated.","{n} routines you already have: not duplicated."],
-    "{n} rutina ya la tienes igual: no se duplica.": "{n} routine you already have: not duplicated.",
     "{n} rutinas actualizadas": "{n} routines updated",
     "{n} rutinas copiadas a {x}": "{n} routines copied to {x}",
     "{n} rutinas para Usus. Abre el enlace para añadirlas.": "{n} routines for Usus. Open the link to add them.",
     "{n} s entre vueltas": "{n} s between rounds",
     "{n} sem.": "{n} wk",
     "{n} semana\u0004{n} semanas": ["{n} week","{n} weeks"],
-    "{n} semana": "{n} week",
     "{n} semanas": "{n} weeks",
     "{n} semanas, {r}": "{n} weeks, {r}",
     "{n} serie\u0004{n} series": ["{n} set","{n} sets"],
     "{n} sesión\u0004{n} sesiones": ["{n} session","{n} sessions"],
-    "{n} sesión": "{n} session",
     "{n} sesiones": "{n} sessions",
     "{n} usos": "{n} uses",
     "{n} vaso\u0004{n} vasos": ["{n} glass","{n} glasses"],
@@ -10250,7 +10205,6 @@ const I18N = {
     "Añadir suplemento": "Add supplement",
     "api.github.com, solo con los avisos de actualización activados (una vez al día) o al tocar «Buscar ahora»; y github.com, al pulsar «Actualizar», para descargar el APK. No envía ningún dato tuyo.": "api.github.com, only with update notices on (once a day) or when you tap “Check now”; and github.com, when you tap “Update”, to download the APK. It sends none of your data.",
     "Aplazado a mañana": "Moved to tomorrow",
-    "Aplazar a mañana": "Move to tomorrow",
     "Apoyar al creador": "Support the creator",
     "Apoyar el proyecto": "Support the project",
     "App Android: Ajustes → App → Actualizaciones, con la versión instalada, el enlace a las versiones y cómo recibir avisos con Obtainium.": "Android app: Settings → App → Updates, with the installed version, a link to releases and how to get alerts with Obtainium.",
@@ -10899,7 +10853,6 @@ const I18N = {
     "hoy": "today",
     "Hoy": "Today",
     "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas).": "Today shows only the routine due that day: with an ordered plan, the next pending routine no longer appears if it belongs to another day (nor does it count as a training day in Menu and Meals).",
-    "Hoy es el último día: lo que falte contará como saltado.": "Today is the last day: whatever is left will count as skipped.",
     "Hoy he comido:": "Today I've eaten:",
     "Hoy me toca entrenar: {x}.": "Today I'm due to train: {x}.",
     "Hoy no entreno.": "I'm not training today.",
@@ -11364,7 +11317,6 @@ const I18N = {
     "Pendiente": "To do",
     "Pendiente desde el {d}": "Due since {d}",
     "Pendientes de la semana:": "Pending this week:",
-    "Pendientes esta semana": "Pending this week",
     "peor lado": "weaker side",
     "Perder grasa": "Lose fat",
     "Perfil": "Profile",
@@ -11662,7 +11614,6 @@ const I18N = {
     "Semana {n} de {t} del menú, {r}.": "Week {n} of {t} of the menu, {r}.",
     "Semana de descarga": "Deload week",
     "Semana de descarga: solo rutinas sin variante (p. ej. Diaria).": "Deload week: only routines without a variant (e.g. Daily).",
-    "Semana de fuerza completa": "Strength week complete",
     "Semana de subida · variante {v}": "Step-up week · variant {v}",
     "Semana del {a} al {b}": "Week of {a} to {b}",
     "Semana del {d}: +{p} %": "Week of {d}: +{p}%",
@@ -11699,8 +11650,6 @@ const I18N = {
     "Sesión sin iniciar": "Session not started",
     "sesiones": "sessions",
     "Sesiones": "Sessions",
-    "Sesiones aplazadas {n} día desde el {d}.\u0004Sesiones aplazadas {n} días desde el {d}.": ["Sessions moved {n} day from {d}.","Sessions moved {n} days from {d}."],
-    "Sesiones aplazadas {n} día desde el {d}.": "Sessions moved {n} day from {d}.",
     "sesiones con PEM": "sessions with RPE",
     "Sesiones por semana": "Sessions per week",
     "Sexo": "Sex",
@@ -11946,7 +11895,6 @@ const I18N = {
     "Usus miraría GitHub una vez al día, al abrirla. Se puede cambiar en Ajustes › Actualizaciones.": "Usus would check GitHub once a day, when you open it. You can change it in Settings › Updates.",
     "Usus no envía nada: lo copias o compartes tú. Lo que pase después depende de la IA que elijas; revisa su política de privacidad. El plan lo hace una IA, no un entrenador ni un profesional sanitario: revísalo y escucha a tu cuerpo.": "Usus sends nothing: you copy or share it yourself. What happens next depends on the AI you choose; check its privacy policy. The plan is made by an AI, not a coach or a health professional: review it and listen to your body.",
     "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú.": "Usus doesn't connect to any AI: you copy or share the text for the AI yourself.",
-    "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú.": "Usus prepares a text with your data and instructions for an AI (ChatGPT, Claude, Gemini…) to analyse it. Usus sends nothing: you copy or share it yourself.",
     "Usus se ha actualizado a la versión {v}. Novedades en Ajustes → Acerca de.": "Usus has been updated to version {v}. What's new is in Settings → About.",
     "Usus: registro de entrenos y hábitos. Gratis, sin cuentas y tus datos se quedan en tu móvil.": "Usus: workout and habit log. Free, no accounts, and your data stays on your phone.",
     "Útil con auriculares o si entrenas con gente al lado. Si no vibra, revisa No molestar y la vibración del sistema.": "Useful with headphones or when training next to others. If it doesn't vibrate, check Do Not Disturb and the system vibration.",

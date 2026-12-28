@@ -61,11 +61,6 @@ function aiModal() {
     <div class="mfoot"><button class="btn primary" data-act="ai-gen">${T("Generar texto")} ›</button></div>
   </div></div>`;
 }
-function aiCard() {
-  return `<div class="panel aicard"><div class="aih">✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span></div>
-    <p class="muted" style="font-size:.88rem;margin:6px 0 0">${T("Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú.")}</p>
-    <div class="row" style="margin-top:10px"><button class="btn" data-act="ai-open">${T("Preparar análisis")}</button><button class="btn aibtn" data-act="aip-open">✦ ${T("Crear plan con IA")}</button></div></div>`;
-}
 /* Perfil: datos personales (también para la IA) y peso */
 function persPanel() {
   const f = aiProf() || {}, last = W.list().slice(-1)[0], age = ageOf(f.birth), h = +f.height, bmi = last && h ? last.kg / ((h / 100) ** 2) : 0, on = LS.get("wk.weighOn", true) !== false;

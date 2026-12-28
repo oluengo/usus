@@ -236,18 +236,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} año"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} comida apuntada"
 msgid_plural "{n} comidas apuntadas"
 msgstr[0] ""
 msgstr[1] ""
-
-#, python-brace-format
-msgid "{n} comida apuntada"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} de {m}"
@@ -276,10 +268,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} ejercicio"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} ejercicios · ≈ {m} min"
 msgstr ""
 
@@ -296,10 +284,6 @@ msgid "{n} ingrediente"
 msgid_plural "{n} ingredientes"
 msgstr[0] ""
 msgstr[1] ""
-
-#, python-brace-format
-msgid "{n} ingrediente"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} líneas · {k} KB · {w}"
@@ -320,28 +304,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} rutina"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
 msgid_plural "{n} rutinas se parecen mucho a otras tuyas: se añaden igualmente."
 msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} rutina se parece mucho a una tuya: se añade igualmente."
-msgstr ""
-
-#, python-brace-format
 msgid "{n} rutina ya la tienes igual: no se duplica."
 msgid_plural "{n} rutinas ya las tienes iguales: no se duplican."
 msgstr[0] ""
 msgstr[1] ""
-
-#, python-brace-format
-msgid "{n} rutina ya la tienes igual: no se duplica."
-msgstr ""
 
 #, python-brace-format
 msgid "{n} rutinas actualizadas"
@@ -370,10 +342,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} semana"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} semanas"
 msgstr ""
 
@@ -388,18 +356,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, python-brace-format
-msgid "{n} serie"
-msgstr ""
-
-#, python-brace-format
 msgid "{n} sesión"
 msgid_plural "{n} sesiones"
 msgstr[0] ""
 msgstr[1] ""
-
-#, python-brace-format
-msgid "{n} sesión"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} sesiones"
@@ -414,10 +374,6 @@ msgid "{n} vaso"
 msgid_plural "{n} vasos"
 msgstr[0] ""
 msgstr[1] ""
-
-#, python-brace-format
-msgid "{n} vaso"
-msgstr ""
 
 #, python-brace-format
 msgid "{n} vueltas"
@@ -611,10 +567,6 @@ msgid "Agua: {n} vaso"
 msgid_plural "Agua: {n} vasos"
 msgstr[0] ""
 msgstr[1] ""
-
-#, python-brace-format
-msgid "Agua: {n} vaso"
-msgstr ""
 
 #, python-brace-format
 msgid "Ahí está «{p}»: al mover, se intercambian."
@@ -893,9 +845,6 @@ msgid "api.github.com, solo con los avisos de actualización activados (una vez 
 msgstr ""
 
 msgid "Aplazado a mañana"
-msgstr ""
-
-msgid "Aplazar a mañana"
 msgstr ""
 
 msgid "Apoyar al creador"
@@ -2905,9 +2854,6 @@ msgstr ""
 msgid "Hoy enseña solo la rutina que toca ese día: con un plan en orden, la siguiente que falta ya no sale si es de otro día (tampoco cuenta como día de entreno en Menú y Comidas)."
 msgstr ""
 
-msgid "Hoy es el último día: lo que falte contará como saltado."
-msgstr ""
-
 msgid "Hoy he comido:"
 msgstr ""
 
@@ -4347,9 +4293,6 @@ msgstr ""
 msgid "Pendientes de la semana:"
 msgstr ""
 
-msgid "Pendientes esta semana"
-msgstr ""
-
 msgid "peor lado"
 msgstr ""
 
@@ -5281,9 +5224,6 @@ msgstr ""
 msgid "Semana de descarga: solo rutinas sin variante (p. ej. Diaria)."
 msgstr ""
 
-msgid "Semana de fuerza completa"
-msgstr ""
-
 #, python-brace-format
 msgid "Semana de subida · variante {v}"
 msgstr ""
@@ -5398,16 +5338,6 @@ msgid "sesiones"
 msgstr ""
 
 msgid "Sesiones"
-msgstr ""
-
-#, python-brace-format
-msgid "Sesiones aplazadas {n} día desde el {d}."
-msgid_plural "Sesiones aplazadas {n} días desde el {d}."
-msgstr[0] ""
-msgstr[1] ""
-
-#, python-brace-format
-msgid "Sesiones aplazadas {n} día desde el {d}."
 msgstr ""
 
 msgid "sesiones con PEM"
@@ -6172,9 +6102,6 @@ msgid "Usus no envía nada: lo copias o compartes tú. Lo que pase después depe
 msgstr ""
 
 msgid "Usus no se conecta a ninguna IA: el texto para la IA lo copias o compartes tú."
-msgstr ""
-
-msgid "Usus prepara un texto con tus datos y las instrucciones para que una IA (ChatGPT, Claude, Gemini…) los analice. Usus no envía nada: lo copias o compartes tú."
 msgstr ""
 
 #, python-brace-format

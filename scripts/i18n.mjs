@@ -81,7 +81,9 @@ function extract(html, keep = new Set()) {
   for (const m of code.matchAll(new RegExp(String.raw`\b(?:T|N_)\(\s*` + lit, "g"))) add(unq('"' + m[1] + '"'), undefined, `index.html:${lineOf(m.index)}`);
   for (const m of code.matchAll(new RegExp(String.raw`\bTN\(\s*[^,]+,\s*` + lit + String.raw`\s*,\s*` + lit, "g"))) add(unq('"' + m[1] + '"'), unq('"' + m[2] + '"'), `index.html:${lineOf(m.index)}`);
   // Textos que se traducen con T(variable): se conservan si siguen apareciendo tal cual en el código
-  for (const id of keep) if (!found.has(id) && code.includes(JSON.stringify(id))) add(id, undefined, "index.html (dinámico)");
+  // (USU-018: no si es el singular de un TN, que ya está en su entrada con plural)
+  const sing = new Set([...found.values()].filter(e => e.idp).map(e => e.id));
+  for (const id of keep) if (!found.has(id) && !sing.has(id) && code.includes(JSON.stringify(id))) add(id, undefined, "index.html (dinámico)");
   return [...found.values()];
 }
 const brace = s => /\{\w+\}/.test(s);

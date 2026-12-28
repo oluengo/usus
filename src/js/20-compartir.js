@@ -197,7 +197,6 @@ function sanitizeShared(j) {
   if (!rs.length && !plan) return null;
   return { routines: rs, plan, sel: rs.map((_, i) => i), withPlan: !!plan, mode: {} };
 }
-const nextMonday = () => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + (8 - d.getDay()) % 7); return dayKey(d.getTime()); };
 function incomingModal() {
   const inc = state.incoming; if (!inc || !LS.get("wk.welcomed", false) || run) return "";
   const mt = incMatch(inc), sel = new Set(inc.sel), box = on => `<i class="cbx${on ? " on" : ""}">${on ? CHECK : ""}</i>`, p = inc.plan;

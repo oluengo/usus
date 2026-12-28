@@ -20,14 +20,18 @@ self.addEventListener("fetch", e => {
   // Red primero para la página (coge actualizaciones), caché si no hay conexión
   // Algo compartido con Usus (?share&text=…): la página guardada, sin pasar por el servidor (el texto puede ser largo)
   if (req.mode === "navigate" && new URL(req.url).searchParams.has("share")) { e.respondWith(caches.match("index.html").then(h => h || fetch("index.html"))); return; }
+  // USU-018: solo se guarda como index.html la página de la app (la raíz o index.html) y si ha llegado bien
   if (req.mode === "navigate") {
-    e.respondWith(fetch(req).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put("index.html", c)); return r; })
-      .catch(() => caches.match("index.html")));
+    const p = new URL(req.url).pathname, root = new URL("./", self.registration.scope).pathname, app = p === root || p === root + "index.html";
+    e.respondWith(fetch(req).then(r => { if (app && r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put("index.html", c)); } return r; })
+      .catch(() => app ? caches.match("index.html") : caches.match("index.html").then(h => h || Response.error())));
     return;
   }
+  // Lo de otros dominios (fotos de perfil, imágenes de Blossom…): a la red, sin guardarlo
+  if (new URL(req.url).origin !== self.location.origin) return;
   // Caché primero para lo demás (incluidas las fuentes)
   e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
-    if (r.ok || r.type === "opaque") { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
+    if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(req, c)); }
     return r;
   }).catch(() => hit)));
 });
