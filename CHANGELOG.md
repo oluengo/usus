@@ -2,6 +2,14 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.20.0] — 2026-12-28
+
+- Session: removing a set has a bigger button, away from ✓, and a few seconds to undo it. In the countdown, “Back to the list” returns to the session without ending it.
+- Bigger touch areas for small buttons (set type, ×, editor arrows, the Diary date) and fields.
+- Desktop: Today in two columns. Settings: better contrast in the selected row; the open Usus block has a one-line header.
+- Progress: “Analyse with AI” without repeating “external”. Menu: options in a row on phones. Diary: future days look disabled.
+- Landing: bigger screenshots at the top.
+
 ## [3.19.0] — 2026-12-28
 
 - Nostr backup that survives interruptions: if saving is cut off, the previous backup stays whole. Usus versions older than this one can't read the new backups: update Usus on all your devices (Tansu reads them since 0.5.7).

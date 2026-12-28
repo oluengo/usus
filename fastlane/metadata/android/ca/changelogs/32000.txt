@@ -1,0 +1,5 @@
+• Session: removing a set has a bigger button, away from ✓, and a few seconds to undo it. In the countdown, “Back to the list” returns to the session without ending it.
+• Bigger touch areas for small buttons and fields.
+• Desktop: Today in two columns. Settings: better contrast in the selected row; the open Usus block has a one-line header.
+• Progress: “Analyse with AI” without repeating “external”. Menu: options in a row on phones. Diary: future days look disabled.
+…

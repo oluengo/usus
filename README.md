@@ -29,11 +29,10 @@
 <td width="25%"><img src="screenshots/06-progress.jpg" alt="Progress"></td>
 </tr></table>
 
-## Latest version: 3.19.0
+## Latest version: 3.20.0
 
-- Nostr backup that survives interruptions: the previous backup stays whole if saving is cut off. Older Usus versions can't read the new backups, so update Usus everywhere (Tansu reads them since 0.5.7).
-- Security: a content security policy (CSP) in the web app and the APK.
-- The beta channel is retired; /usus/beta/ explains how to move its data to Usus.
+- Design: undo when removing a set, “Back to the list” in the countdown, bigger touch areas, Today in two columns on desktop and better contrast.
+- Since 3.19.0: Nostr backup that survives interruptions (older versions can't read it) and a content security policy.
 
 All versions: [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/oluengo/usus/releases)
 
