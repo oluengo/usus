@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-NKRl9IylnY35nJuX5vEkMapfQkMo8NzxbZJE7WNtG8Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-t2JnT8l0HRGk29FHIowmXL/+/ziDVxRIcIP0yySnKxQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Usus · esta página se monta desde src/ con «npm run build» (scripts/build.mjs) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usus</title>
@@ -1080,6 +1080,30 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .betaret{margin:10px 12px 4px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));font-size:.9rem}
 .betaret b{color:var(--warn);font-size:1rem}.betaret p{margin:4px 0}.betaret ol{margin:4px 0 10px;padding-left:20px}
 .betaret a.btn{color:var(--text);text-decoration:none;display:flex;align-items:center;justify-content:center}
+/* ---------- USU-020 (diseño) ---------- */
+/* 1) Quitar serie: zona de toque de 44 px, separada del ✓ */
+.sets{grid-template-columns:28px 1fr 1fr 44px 44px;column-gap:8px}.sets.two{grid-template-columns:22px 1fr 1fr 1fr 44px 44px}
+.sets .x{width:44px;height:44px;margin-left:4px;border-radius:10px;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+.sets .x:hover{background:var(--bg);color:var(--danger)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;white-space:nowrap}
+.toast.act button{background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;min-height:36px;padding:0 10px;font-size:.9rem}
+/* 2) Cuenta atrás: volver a la lista sin terminar, al lado de «Terminar sesión» */
+.fends{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.fends .fstop{min-height:44px}
+/* 3) Progreso: separación entre «Analizar con IA» y lo siguiente */
+.aimini{margin-bottom:14px}
+/* 5) Menú: en el móvil, la etiqueta encima y las opciones en fila */
+@media (max-width:560px){.mcfg{grid-template-columns:1fr;gap:4px}.mcfg>span{margin-top:8px}.mcfg .fchips{display:flex;flex-wrap:wrap;gap:8px}}
+/* 6) Diario: los días futuros, apagados */
+[data-dsel]:disabled{opacity:.4;cursor:default}
+/* 7 y 11) Zonas de toque: el selector de fecha, el tipo de serie, la × y los iconos del editor, a 44 px sin cambiar cómo se ven */
+.dpick{min-height:44px;top:50%;bottom:auto;transform:translateY(-50%)}
+.type-t,.ex-head .x,.ex-edit .x,.ex-edit .ico,.sech .x,.sech .ico{position:relative}
+.type-t::after,.ex-head .x::after,.ex-edit .x::after,.ex-edit .ico::after,.sech .x::after,.sech .ico::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.ex-edit input[type=number],.sets input{min-height:44px}
+/* 8) Escritorio: Hoy en dos columnas */
+@media (min-width:1000px){.hoycols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}.hoycols .hcol>:first-child{margin-top:0}.hoycols .hcol h2:first-child{margin-top:0}}
+/* 10) Contraste: el texto pequeño de la fila activa (Ajustes en escritorio), 4,5 o más */
+.lrow.cur small{color:color-mix(in srgb,var(--ink) 72%,var(--accent-soft))}
 /* Pantalla ancha: barra de secciones lateral */
 @media (min-width:1000px){
   body{padding-left:216px}
@@ -1281,7 +1305,12 @@ const state = {
 const saveActive = () => LS.set("wk.active", state.active);
 
 let toastT;
-function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.classList.remove("act"); t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+/* Aviso con un botón (USU-020: «Deshacer» al quitar una serie), unos segundos */
+function toastAct(msg, label, fn, ms = 6000) {
+  const t = $("#toast"); t.textContent = msg + " "; const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+  b.onclick = () => { clearTimeout(toastT); t.classList.remove("show", "act"); fn(); }; t.append(b); t.classList.add("show", "act"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show", "act"), ms);
+}
 
 /* ---------- Utilidades de datos ---------- */
 /* Trabajo de una sesión: reps (ejercicios de reps), segundos (de tiempo) y kg de lastre×reps */
@@ -2386,7 +2415,7 @@ function aiModal() {
   const fem = curProf().sex !== "m";
   if (a.step === 2) {
     const kb = (new Blob([a.txt]).size / 1024).toLocaleString(LOC(), { maximumFractionDigits: 1 });
-    return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="mbox dsh full">${mHead("aiT", `✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span>`, "ai-close")}
+    return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="mbox dsh full">${mHead("aiT", `✦ ${T("Analizar con IA")} <span class="aibadge">${T("Externa")}</span>`, "ai-close")}
       ${mSteps([T("Datos"), T("Exportar")], 1)}
       <p class="muted" style="font-size:.85rem;margin:8px 0 6px">${T("{n} líneas · {k} KB · {w}", { n: a.txt.split("\n").length, k: kb, w: a.weeks ? T("{n} semanas", { n: a.weeks }) : T("Todo") })}</p>
       <pre class="aipre">${esc(a.txt.slice(0, 1800))}…</pre>
@@ -2402,7 +2431,7 @@ function aiModal() {
       <div class="mfoot"><button class="btn" data-act="ai-back">‹ ${T("Atrás")}</button></div>
     </div></div>`;
   }
-  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="mbox dsh full">${mHead("aiT", `✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span>`, "ai-close")}
+  return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="aiT"><div class="mbox dsh full">${mHead("aiT", `✦ ${T("Analizar con IA")} <span class="aibadge">${T("Externa")}</span>`, "ai-close")}
     ${mSteps([T("Datos"), T("Exportar")], 0)}
     <h3 class="wh">${T("Período")}</h3>
     <div class="chips">${[4, 8, 12, 26, 0].map(w => `<button data-aiw="${esc(w)}" class="${a.weeks === w ? "on" : ""}" aria-pressed="${a.weeks === w}">${w ? T("{n} semanas", { n: w }) : T("Todo")}</button>`).join("")}</div>
@@ -2971,10 +3000,10 @@ function viewTrain() {
     return `
       <div class="phead"><h1>${T("Hoy")}</h1>${multiProf() ? profChip() : `<span class="sub">${dt}</span>`}</div>
       ${multiProf() ? `<p class="sub" style="margin:-10px 0 14px">${dt}</p>` : ""}
-      ${planUpNotice()}${todayCard()}
+      <div class="hoycols"><div class="hcol">${planUpNotice()}${todayCard()}
       <div class="quick"><button class="btn" data-tab="routines">${QICO.list}${T("Otra rutina")}</button><button class="btn" data-start="free">${QICO.free}${T("Sesión libre")}</button><button class="btn" data-act="act-open">${QICO.act}${T("Actividad")}</button></div>
-      ${cycCard()}
-      ${pendingCard()}
+      </div><div class="hcol">${cycCard()}
+      ${pendingCard()}</div></div>
       <p class="sync" style="margin-top:22px">${last ? T("Última sesión: {d}", { d: new Date(last.start).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }) }) + " · " : ""}${T("Datos guardados solo en este dispositivo. Haz copias desde Ajustes.")}</p>`;
   }
   if (a.pre) return viewPre(a);
@@ -3405,7 +3434,7 @@ function focusView() {
     <div class="fadj"><button class="btn" data-act="run-adj" data-d="-5" ${rest ? "" : "disabled"}>−5 s</button><button class="btn" data-act="run-adj" data-d="5" ${rest ? "" : "disabled"}>+5 s</button></div>
     <div class="fbtns"><button class="btn primary" data-act="run-pause" aria-pressed="${holding}">${holding ? "▶ " + T("Reanudar") : "❚❚ " + T("Pausa")}</button>
       <button class="btn" data-act="run-skip">${T("Saltar")}</button></div>
-    <button class="btn ghost small fstop" data-act="run-end">${T("Terminar sesión")}</button>
+    <div class="fends"><button class="btn ghost small fstop" data-act="run-stop">${T("Volver a la lista")}</button><button class="btn ghost small fstop" data-act="run-end">${T("Terminar sesión")}</button></div>
   </div></div>`;
 }
 function tick() {
@@ -4517,7 +4546,7 @@ function viewResumen(S, IX, now) {
     peso = `<div class="kpr wsp">${[[fmtW(last.kg), T("Último")], [dv === null ? "—" : `${dv > 0 ? "+" : dv < 0 ? "−" : ""}${fmtW(Math.abs(dv))}`, T("4 semanas")], ...(g ? [[last.kg > g ? fmtW(last.kg - g) : T("Conseguido"), T("Para el objetivo ({g})", { g: fmtW(g) })]] : [])].map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join("")}</div>
       ${wl.length > 1 ? `<div class="rspark">${spark(wl.slice(-12).map(x => ({ v: x.kg })), "var(--accent)").replace('width="72" height="24"', 'preserveAspectRatio="none"')}</div>` : ""}`;
   }
-  return `<div class="aimini"><span>✦ ${T("Analizar con IA externa")} <span class="aibadge">${T("Externa")}</span></span><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="ai-open">${T("Preparar análisis")}</button><button class="btn small aibtn" data-act="aip-open">✦ ${T("Crear plan con IA")}</button></span></div>
+  return `<div class="aimini"><span>✦ ${T("Analizar con IA")} <span class="aibadge">${T("Externa")}</span></span><span class="row" style="gap:6px;flex-wrap:wrap"><button class="btn small" data-act="ai-open">${T("Preparar análisis")}</button><button class="btn small aibtn" data-act="aip-open">✦ ${T("Crear plan con IA")}</button></span></div>
 <div class="rgrid">${card(T("Esta semana"), semana, "", "")}${card(T("Constancia"), constancia, "ent", T("Calendario"))}${card(T("Récords recientes"), records, "ent", T("Ejercicios"))}${peso ? card(T("Peso"), peso, "peso", T("Evolución")) : ""}</div>`;
 }
 function viewStats() {
@@ -4755,7 +4784,7 @@ const SICO = {
 };
 /* El bloque propio de la app, plegable: sale plegado, con una línea que dice qué hay dentro; se recuerda abierto o no */
 const setFoldOpen = () => LS.get("wk.setFold", false) === true;
-const setFoldBtn = b => `<button class="sfold" data-act="set-fold" aria-expanded="${setFoldOpen()}"><span class="sfar" aria-hidden="true">▸</span><span>Usus · ${b.map(k => T(SET_GROUPS.find(g => g[0] === k)[1])).join(" · ")}</span></button>`;
+const setFoldBtn = b => `<button class="sfold" data-act="set-fold" aria-expanded="${setFoldOpen()}"><span class="sfar" aria-hidden="true">▸</span><span>${setFoldOpen() ? "Usus" : `Usus · ${b.map(k => T(SET_GROUPS.find(g => g[0] === k)[1])).join(" · ")}`}</span></button>`;   // abierto, solo el nombre: lo demás sale debajo (USU-020)
 const SET_BLOCKS = [["entreno", "avisos", "menu", "ia", "perfil", "datos"], ["general"], ["nostr"], ["updates"], ["privacidad"], ["acerca"]];
 function setSub(k, lastBk) {
   if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles, datos personales y ciclo");
@@ -7464,7 +7493,9 @@ document.addEventListener("click", async ev => {
     const e = a.exercises[+d.addset]; const last = e.sets[e.sets.length - 1];
     e.sets.push({ w: last?.w ?? "", r: last?.r ?? "", r2: last ? R2(last) : "", done: false }); saveActive(); render(); return;
   }
-  if (d.rmset && a) { cancelRun(); const [ei, si] = d.rmset.split(":").map(Number); a.exercises[ei].sets.splice(si, 1); saveActive(); render(); return; }
+  if (d.rmset && a) { cancelRun(); const [ei, si] = d.rmset.split(":").map(Number), [gone] = a.exercises[ei].sets.splice(si, 1); saveActive(); render();
+    // USU-020: unos segundos para deshacerlo
+    toastAct(T("Serie {n} quitada", { n: si + 1 }), T("Deshacer"), () => { const b = state.active; if (b && b.exercises[ei]) { b.exercises[ei].sets.splice(Math.min(si, b.exercises[ei].sets.length), 0, gone); saveActive(); render(); } }); return; }
   if (d.rmex && a) { if (!confirm(T("¿Quitar \"{x}\" de la sesión?", { x: a.exercises[+d.rmex].name }))) return; cancelRun(); a.exercises.splice(+d.rmex, 1); saveActive(); render(); return; }
   if (d.edit) { const r = state.routines.find(x => x.id === d.edit); state.editing = normRoutine(JSON.parse(JSON.stringify(r))); state.edSel = null; state.edSec = null; state.edOpen = null; render(); window.scrollTo(0, 0); return; }
   if (d.pmode && state.print) { state.print.mode = d.pmode; render(); return; }
@@ -8157,7 +8188,7 @@ const I18N = {
     "Análisis con IA": "Anàlisi amb IA",
     "Análisis guardado": "Anàlisi desada",
     "Análisis guardado: se tendrá en cuenta en el próximo menú": "Anàlisi desada: es tindrà en compte al proper menú",
-    "Analizar con IA externa": "Analitzar amb IA externa",
+    "Analizar con IA": "Analitza amb IA",
     "Analizar con IA externa (Stats → Resumen): Usus prepara un texto con tus datos y las instrucciones para que la IA que uses (ChatGPT, Claude, Gemini…) haga un informe con gráficos, listo para imprimir en A4. Usus no envía nada.": "Analitzar amb IA externa (Stats → Resum): Usus prepara un text amb les teves dades i les instruccions perquè la IA que facis servir (ChatGPT, Claude, Gemini…) faci un informe amb gràfics, a punt per imprimir en A4. Usus no envia res.",
     "Analizar la semana": "Analitzar la setmana",
     "Analizar la semana {n}": "Analitzar la setmana {n}",
@@ -9634,6 +9665,7 @@ const I18N = {
     "Serie {n}": "Sèrie {n}",
     "serie {n} · {x}": "sèrie {n} · {x}",
     "Serie {n} hecha": "Sèrie {n} feta",
+    "Serie {n} quitada": "Sèrie {n} treta",
     "Serie terminada": "Sèrie acabada",
     "series": "sèries",
     "Series": "Sèries",
@@ -9964,6 +9996,7 @@ const I18N = {
     "Vista previa": "Previsualització",
     "Vista previa: {n} semanas, {d} de descarga.": "Previsualització: {n} setmanes, {d} de descàrrega.",
     "Volver": "Torna",
+    "Volver a la lista": "Torna a la llista",
     "Volver a leer de Nostr": "Torna a llegir de Nostr",
     "Volver a proponer en todos ({n} silenciados)": "Torna a proposar a tots ({n} silenciats)",
     "Volver al paso anterior": "Tornar al pas anterior",
@@ -10201,7 +10234,7 @@ const I18N = {
     "Análisis con IA": "AI analysis",
     "Análisis guardado": "Analysis saved",
     "Análisis guardado: se tendrá en cuenta en el próximo menú": "Analysis saved: it will be taken into account in the next menu",
-    "Analizar con IA externa": "Analyse with external AI",
+    "Analizar con IA": "Analyse with AI",
     "Analizar con IA externa (Stats → Resumen): Usus prepara un texto con tus datos y las instrucciones para que la IA que uses (ChatGPT, Claude, Gemini…) haga un informe con gráficos, listo para imprimir en A4. Usus no envía nada.": "Analyse with external AI (Stats → Summary): Usus prepares a text with your data and instructions for the AI you use (ChatGPT, Claude, Gemini…) to write a report with charts, ready to print on A4. Usus sends nothing.",
     "Analizar la semana": "Analyse the week",
     "Analizar la semana {n}": "Analyse week {n}",
@@ -11678,6 +11711,7 @@ const I18N = {
     "Serie {n}": "Set {n}",
     "serie {n} · {x}": "set {n} · {x}",
     "Serie {n} hecha": "Set {n} done",
+    "Serie {n} quitada": "Set {n} removed",
     "Serie terminada": "Set done",
     "series": "sets",
     "Series": "Sets",
@@ -12008,6 +12042,7 @@ const I18N = {
     "Vista previa": "Preview",
     "Vista previa: {n} semanas, {d} de descarga.": "Preview: {n} weeks, {d} deload.",
     "Volver": "Back",
+    "Volver a la lista": "Back to the list",
     "Volver a leer de Nostr": "Read again from Nostr",
     "Volver a proponer en todos ({n} silenciados)": "Suggest for all again ({n} muted)",
     "Volver al paso anterior": "Go back a step",

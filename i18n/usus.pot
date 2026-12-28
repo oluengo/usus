@@ -711,7 +711,7 @@ msgstr ""
 msgid "Análisis guardado: se tendrá en cuenta en el próximo menú"
 msgstr ""
 
-msgid "Analizar con IA externa"
+msgid "Analizar con IA"
 msgstr ""
 
 msgid "Analizar con IA externa (Stats → Resumen): Usus prepara un texto con tus datos y las instrucciones para que la IA que uses (ChatGPT, Claude, Gemini…) haga un informe con gráficos, listo para imprimir en A4. Usus no envía nada."
@@ -5304,6 +5304,10 @@ msgstr ""
 msgid "Serie {n} hecha"
 msgstr ""
 
+#, python-brace-format
+msgid "Serie {n} quitada"
+msgstr ""
+
 msgid "Serie terminada"
 msgstr ""
 
@@ -6328,6 +6332,9 @@ msgid "Vista previa: {n} semanas, {d} de descarga."
 msgstr ""
 
 msgid "Volver"
+msgstr ""
+
+msgid "Volver a la lista"
 msgstr ""
 
 msgid "Volver a leer de Nostr"

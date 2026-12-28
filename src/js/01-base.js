@@ -77,7 +77,12 @@ const state = {
 const saveActive = () => LS.set("wk.active", state.active);
 
 let toastT;
-function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.classList.remove("act"); t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), ms); }
+/* Aviso con un botón (USU-020: «Deshacer» al quitar una serie), unos segundos */
+function toastAct(msg, label, fn, ms = 6000) {
+  const t = $("#toast"); t.textContent = msg + " "; const b = document.createElement("button"); b.type = "button"; b.textContent = label;
+  b.onclick = () => { clearTimeout(toastT); t.classList.remove("show", "act"); fn(); }; t.append(b); t.classList.add("show", "act"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show", "act"), ms);
+}
 
 /* ---------- Utilidades de datos ---------- */
 /* Trabajo de una sesión: reps (ejercicios de reps), segundos (de tiempo) y kg de lastre×reps */

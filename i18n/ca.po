@@ -712,8 +712,8 @@ msgstr "Anàlisi desada"
 msgid "Análisis guardado: se tendrá en cuenta en el próximo menú"
 msgstr "Anàlisi desada: es tindrà en compte al proper menú"
 
-msgid "Analizar con IA externa"
-msgstr "Analitzar amb IA externa"
+msgid "Analizar con IA"
+msgstr "Analitza amb IA"
 
 msgid "Analizar con IA externa (Stats → Resumen): Usus prepara un texto con tus datos y las instrucciones para que la IA que uses (ChatGPT, Claude, Gemini…) haga un informe con gráficos, listo para imprimir en A4. Usus no envía nada."
 msgstr "Analitzar amb IA externa (Stats → Resum): Usus prepara un text amb les teves dades i les instruccions perquè la IA que facis servir (ChatGPT, Claude, Gemini…) faci un informe amb gràfics, a punt per imprimir en A4. Usus no envia res."
@@ -5305,6 +5305,10 @@ msgstr "sèrie {n} · {x}"
 msgid "Serie {n} hecha"
 msgstr "Sèrie {n} feta"
 
+#, python-brace-format
+msgid "Serie {n} quitada"
+msgstr "Sèrie {n} treta"
+
 msgid "Serie terminada"
 msgstr "Sèrie acabada"
 
@@ -6331,6 +6335,9 @@ msgstr "Previsualització: {n} setmanes, {d} de descàrrega."
 msgid "Volver"
 msgstr "Torna"
 
+msgid "Volver a la lista"
+msgstr "Torna a la llista"
+
 msgid "Volver a leer de Nostr"
 msgstr "Torna a llegir de Nostr"
 
@@ -6421,6 +6428,9 @@ msgstr "Zona lumbar"
 
 msgid "Zona peligrosa"
 msgstr "Zona perillosa"
+
+#~ msgid "Analizar con IA externa"
+#~ msgstr "Analitzar amb IA externa"
 
 #~ msgid "canal beta"
 #~ msgstr "canal beta"

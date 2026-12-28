@@ -147,7 +147,7 @@ test("pantalla de trabajo: las mismas filas en el mismo sitio en todas las fases
 test("«Terminar sesión» en la cuenta atrás pide confirmación y la termina guardando lo hecho (USU-010)", async ({ page }) => {
   const errors = await start(page, "r3", true);
   await page.locator('[data-play="0:0"]').click(); await page.clock.runFor(300);
-  await expect(page.locator(".focus .fstop")).toHaveText("Terminar sesión");
+  await expect(page.locator(".focus [data-act=\"run-end\"]")).toHaveText("Terminar sesión");
   for (let s = 0; s < 40 && !(await page.locator(".focus .fph").textContent()).startsWith("Descanso"); s++) await page.clock.runFor(1000);
   const asked = []; page.removeAllListeners("dialog"); page.on("dialog", d => { asked.push(d.message()); d.accept(); });
   await page.locator('.focus [data-act="run-end"]').click(); await page.clock.runFor(400);

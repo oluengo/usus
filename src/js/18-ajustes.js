@@ -153,7 +153,7 @@ const SICO = {
 };
 /* El bloque propio de la app, plegable: sale plegado, con una línea que dice qué hay dentro; se recuerda abierto o no */
 const setFoldOpen = () => LS.get("wk.setFold", false) === true;
-const setFoldBtn = b => `<button class="sfold" data-act="set-fold" aria-expanded="${setFoldOpen()}"><span class="sfar" aria-hidden="true">▸</span><span>Usus · ${b.map(k => T(SET_GROUPS.find(g => g[0] === k)[1])).join(" · ")}</span></button>`;
+const setFoldBtn = b => `<button class="sfold" data-act="set-fold" aria-expanded="${setFoldOpen()}"><span class="sfar" aria-hidden="true">▸</span><span>${setFoldOpen() ? "Usus" : `Usus · ${b.map(k => T(SET_GROUPS.find(g => g[0] === k)[1])).join(" · ")}`}</span></button>`;   // abierto, solo el nombre: lo demás sale debajo (USU-020)
 const SET_BLOCKS = [["entreno", "avisos", "menu", "ia", "perfil", "datos"], ["general"], ["nostr"], ["updates"], ["privacidad"], ["acerca"]];
 function setSub(k, lastBk) {
   if (k === "perfil") return multiProf() ? esc(profName(curProf())) : T("Perfiles, datos personales y ciclo");

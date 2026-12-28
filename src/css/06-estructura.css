@@ -397,3 +397,27 @@ textarea.autofit{resize:none;overflow:hidden;field-sizing:content;min-height:cal
 .betaret{margin:10px 12px 4px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--warn) 14%,var(--surface));border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));font-size:.9rem}
 .betaret b{color:var(--warn);font-size:1rem}.betaret p{margin:4px 0}.betaret ol{margin:4px 0 10px;padding-left:20px}
 .betaret a.btn{color:var(--text);text-decoration:none;display:flex;align-items:center;justify-content:center}
+/* ---------- USU-020 (diseño) ---------- */
+/* 1) Quitar serie: zona de toque de 44 px, separada del ✓ */
+.sets{grid-template-columns:28px 1fr 1fr 44px 44px;column-gap:8px}.sets.two{grid-template-columns:22px 1fr 1fr 1fr 44px 44px}
+.sets .x{width:44px;height:44px;margin-left:4px;border-radius:10px;font-size:1.25rem;display:flex;align-items:center;justify-content:center}
+.sets .x:hover{background:var(--bg);color:var(--danger)}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;white-space:nowrap}
+.toast.act button{background:none;border:0;color:var(--bg);font-weight:700;text-decoration:underline;min-height:36px;padding:0 10px;font-size:.9rem}
+/* 2) Cuenta atrás: volver a la lista sin terminar, al lado de «Terminar sesión» */
+.fends{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}.fends .fstop{min-height:44px}
+/* 3) Progreso: separación entre «Analizar con IA» y lo siguiente */
+.aimini{margin-bottom:14px}
+/* 5) Menú: en el móvil, la etiqueta encima y las opciones en fila */
+@media (max-width:560px){.mcfg{grid-template-columns:1fr;gap:4px}.mcfg>span{margin-top:8px}.mcfg .fchips{display:flex;flex-wrap:wrap;gap:8px}}
+/* 6) Diario: los días futuros, apagados */
+[data-dsel]:disabled{opacity:.4;cursor:default}
+/* 7 y 11) Zonas de toque: el selector de fecha, el tipo de serie, la × y los iconos del editor, a 44 px sin cambiar cómo se ven */
+.dpick{min-height:44px;top:50%;bottom:auto;transform:translateY(-50%)}
+.type-t,.ex-head .x,.ex-edit .x,.ex-edit .ico,.sech .x,.sech .ico{position:relative}
+.type-t::after,.ex-head .x::after,.ex-edit .x::after,.ex-edit .ico::after,.sech .x::after,.sech .ico::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.ex-edit input[type=number],.sets input{min-height:44px}
+/* 8) Escritorio: Hoy en dos columnas */
+@media (min-width:1000px){.hoycols{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:20px;align-items:start}.hoycols .hcol>:first-child{margin-top:0}.hoycols .hcol h2:first-child{margin-top:0}}
+/* 10) Contraste: el texto pequeño de la fila activa (Ajustes en escritorio), 4,5 o más */
+.lrow.cur small{color:color-mix(in srgb,var(--ink) 72%,var(--accent-soft))}

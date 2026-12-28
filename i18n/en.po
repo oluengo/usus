@@ -712,8 +712,8 @@ msgstr "Analysis saved"
 msgid "Análisis guardado: se tendrá en cuenta en el próximo menú"
 msgstr "Analysis saved: it will be taken into account in the next menu"
 
-msgid "Analizar con IA externa"
-msgstr "Analyse with external AI"
+msgid "Analizar con IA"
+msgstr "Analyse with AI"
 
 msgid "Analizar con IA externa (Stats → Resumen): Usus prepara un texto con tus datos y las instrucciones para que la IA que uses (ChatGPT, Claude, Gemini…) haga un informe con gráficos, listo para imprimir en A4. Usus no envía nada."
 msgstr "Analyse with external AI (Stats → Summary): Usus prepares a text with your data and instructions for the AI you use (ChatGPT, Claude, Gemini…) to write a report with charts, ready to print on A4. Usus sends nothing."
@@ -5305,6 +5305,10 @@ msgstr "set {n} · {x}"
 msgid "Serie {n} hecha"
 msgstr "Set {n} done"
 
+#, python-brace-format
+msgid "Serie {n} quitada"
+msgstr "Set {n} removed"
+
 msgid "Serie terminada"
 msgstr "Set done"
 
@@ -6331,6 +6335,9 @@ msgstr "Preview: {n} weeks, {d} deload."
 msgid "Volver"
 msgstr "Back"
 
+msgid "Volver a la lista"
+msgstr "Back to the list"
+
 msgid "Volver a leer de Nostr"
 msgstr "Read again from Nostr"
 
@@ -6421,6 +6428,9 @@ msgstr "Lower back"
 
 msgid "Zona peligrosa"
 msgstr "Danger zone"
+
+#~ msgid "Analizar con IA externa"
+#~ msgstr "Analyse with external AI"
 
 #~ msgid "canal beta"
 #~ msgstr "beta channel"

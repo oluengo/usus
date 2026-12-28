@@ -85,7 +85,10 @@ section { padding: 4.5rem 0; }
 .hero figure img { width: 100%; border-radius: 18px 18px 0 0; }
 @media (min-width: 60rem) {
 	.hero { padding-top: 5rem; }
-	.hero .wrap { grid-template-columns: 1fr 1.25fr; align-items: end; }
+	/* USU-020: capturas más grandes; la imagen llega hasta el borde derecho de la pantalla */
+	.hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); align-items: end; }
+	.hero figure { margin-right: min(0px, calc((68rem - 100vw) / 2)); }
+	.hero h1 { font-size: clamp(2.4rem, 4.4vw, 3.5rem); }
 	.hero .copy { padding-bottom: 4.5rem; }
 }
 

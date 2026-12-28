@@ -182,7 +182,9 @@ document.addEventListener("click", async ev => {
     const e = a.exercises[+d.addset]; const last = e.sets[e.sets.length - 1];
     e.sets.push({ w: last?.w ?? "", r: last?.r ?? "", r2: last ? R2(last) : "", done: false }); saveActive(); render(); return;
   }
-  if (d.rmset && a) { cancelRun(); const [ei, si] = d.rmset.split(":").map(Number); a.exercises[ei].sets.splice(si, 1); saveActive(); render(); return; }
+  if (d.rmset && a) { cancelRun(); const [ei, si] = d.rmset.split(":").map(Number), [gone] = a.exercises[ei].sets.splice(si, 1); saveActive(); render();
+    // USU-020: unos segundos para deshacerlo
+    toastAct(T("Serie {n} quitada", { n: si + 1 }), T("Deshacer"), () => { const b = state.active; if (b && b.exercises[ei]) { b.exercises[ei].sets.splice(Math.min(si, b.exercises[ei].sets.length), 0, gone); saveActive(); render(); } }); return; }
   if (d.rmex && a) { if (!confirm(T("¿Quitar \"{x}\" de la sesión?", { x: a.exercises[+d.rmex].name }))) return; cancelRun(); a.exercises.splice(+d.rmex, 1); saveActive(); render(); return; }
   if (d.edit) { const r = state.routines.find(x => x.id === d.edit); state.editing = normRoutine(JSON.parse(JSON.stringify(r))); state.edSel = null; state.edSec = null; state.edOpen = null; render(); window.scrollTo(0, 0); return; }
   if (d.pmode && state.print) { state.print.mode = d.pmode; render(); return; }

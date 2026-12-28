@@ -48,10 +48,10 @@ function viewTrain() {
     return `
       <div class="phead"><h1>${T("Hoy")}</h1>${multiProf() ? profChip() : `<span class="sub">${dt}</span>`}</div>
       ${multiProf() ? `<p class="sub" style="margin:-10px 0 14px">${dt}</p>` : ""}
-      ${planUpNotice()}${todayCard()}
+      <div class="hoycols"><div class="hcol">${planUpNotice()}${todayCard()}
       <div class="quick"><button class="btn" data-tab="routines">${QICO.list}${T("Otra rutina")}</button><button class="btn" data-start="free">${QICO.free}${T("Sesión libre")}</button><button class="btn" data-act="act-open">${QICO.act}${T("Actividad")}</button></div>
-      ${cycCard()}
-      ${pendingCard()}
+      </div><div class="hcol">${cycCard()}
+      ${pendingCard()}</div></div>
       <p class="sync" style="margin-top:22px">${last ? T("Última sesión: {d}", { d: new Date(last.start).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }) }) + " · " : ""}${T("Datos guardados solo en este dispositivo. Haz copias desde Ajustes.")}</p>`;
   }
   if (a.pre) return viewPre(a);
