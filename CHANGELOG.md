@@ -2,6 +2,10 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.18.1] — 2026-12-28
+
+- Security: importing a full backup (file or Nostr) now cleans the identifiers of routines, sessions, plans and the rest, and every value the app writes into the page is escaped. A crafted backup can no longer run code in Usus.
+
 ## [3.18.0] — 2026-12-25
 
 - Android app: update inside the app. The notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed with the same certificate as your app, and Android asks you to confirm (your data stays). It works even if you installed from Zapstore or Obtainium.

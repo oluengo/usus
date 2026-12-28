@@ -29,10 +29,10 @@
 <td width="25%"><img src="screenshots/06-progress.jpg" alt="Progress"></td>
 </tr></table>
 
-## Latest version: 3.18.0
+## Latest version: 3.18.1
 
-- Android: update inside the app. The new-version notice and “Check now” lead to “Update to X”: Usus downloads the APK from GitHub, installs it only if it's signed with the same certificate as yours, and Android asks you to confirm (your data stays). It works even if you installed from Zapstore or Obtainium.
-- Permissions: notifications are asked for only when you turn the notice on; “Install unknown apps” only when you tap “Update”. Usus never installs anything by itself.
+- Security: importing a full backup (file or Nostr) cleans its identifiers and everything written into the page is escaped, so a crafted backup can't run code.
+- Since 3.18.0, the Android app updates itself from inside the app (Settings › Updates), always with Android's confirmation.
 
 All versions: [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/oluengo/usus/releases)
 

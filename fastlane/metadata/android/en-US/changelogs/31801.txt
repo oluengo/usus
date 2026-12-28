@@ -1,0 +1,1 @@
+• Security: importing a full backup (file or Nostr) now cleans the identifiers of routines, sessions, plans and the rest, and every value the app writes into the page is escaped. A crafted backup can no longer run code in Usus.
