@@ -137,14 +137,12 @@ jobs:
 
       - name: GitHub Release
         if: (startsWith(github.ref, 'refs/tags/v') || inputs.release) && steps.key.outputs.signed == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: v${{ steps.v.outputs.version }}
-          target_commitish: ${{ github.sha }}
-          make_latest: true
-          name: Usus ${{ steps.v.outputs.version }}
-          files: dist/*.apk
-          body_path: ${{ runner.temp }}/notas.md
+        # USU-021: con gh (viene con GitHub), en vez de una acción de terceros sin fijar que puede escribir en el repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.v.outputs.version }}
+          NOTES: ${{ runner.temp }}/notas.md
+        run: gh release create "v$V" dist/*.apk --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Usus $V" --notes-file "$NOTES" --latest
 
       # Beta: a single "Usus Beta" pre-release (tag usus-beta) rebuilt on every push; it doesn't count as the latest version.
       - name: Pre-release beta

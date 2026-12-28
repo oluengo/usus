@@ -66,7 +66,7 @@ function profFormModal() {
     <div class="panel" style="margin-top:12px;font-size:.9rem">${T("El sexo no se podrá cambiar después. El nombre y el color, sí.")}</div>
     <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" data-act="pf-back">${T("Revisar")}</button><button class="btn primary" style="flex:1" data-act="pf-ok">${f.forMain ? T("Guardar") : T("Crear perfil")}</button></div>
   </div></div>`;
-  const src = PROFS().find(p => p.id === f.src) || curProf(), srcR = f.src === PROF ? state.routines : (rawGet(PK("wk.routines", f.src), []) || []);
+  const srcR = f.src === PROF ? state.routines : (rawGet(PK("wk.routines", f.src), []) || []);
   const sel = new Set(f.sel || srcR.map(r => r.id)), box = on => `<i class="cbx${on ? " on" : ""}">${on ? CHECK : ""}</i>`;
   return `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="pfT"><div class="mbox dsh">
     ${mHead("pfT", f.forMain ? T("Tu perfil") : T("Nuevo perfil"), "pf-close")}

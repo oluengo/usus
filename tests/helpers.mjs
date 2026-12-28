@@ -7,6 +7,7 @@ export const VERSION = /const APP_VERSION = "([\d.]+)"/.exec(readFileSync("index
 export async function openApp(page, opts = {}) {
   const errors = opts.errors || [];
   page.on("pageerror", e => errors.push(String(e)));
+  if (opts.csp !== false) page.on("console", m => { if (/Content Security Policy/i.test(m.text())) errors.push("CSP: " + m.text()); });   // USU-021
   page.on("dialog", d => d.accept());
   const data = { "wk.welcomed": true, "wk.seenVersion": VERSION, "wk.updAsked": true, "wk.setFold": true, "wk.catalog": opts.catalog ?? false, ...(opts.lang ? { "wk.lang": opts.lang } : {}), ...(opts.data || {}) };
   await page.addInitScript(d => { if (!sessionStorage.__seed) { sessionStorage.__seed = 1; for (const k in d) localStorage.setItem(k, JSON.stringify(d[k])); } }, data);
@@ -42,5 +43,5 @@ export const TIMERS = { "wk.prep": 2, "wk.warn": 1, "wk.switch": 2, "wk.fx": "of
 export const phase = page => page.evaluate(() => { const f = document.querySelector(".focus"); if (!f) return "vista: " + (document.querySelector(".ex .ex-head strong")?.textContent || "—");
   // USU-010: la fase de trabajo dice «Trabaja»; la serie está en la tabla («1 de 2»)
   const ph = f.querySelector(".fph").textContent, se = f.querySelector(".ftab b")?.textContent, m = /^Trabaja(?: · lado (\d))?$/.exec(ph);
-  return f.querySelector(".fx").textContent + " / " + (m ? `Serie ${se}${m[1] ? ` · lado ${m[1]}` : ""}` : ph); return "vista: " + (document.querySelector(".ex .ex-head strong")?.textContent || "—"); });
+  return f.querySelector(".fx").textContent + " / " + (m ? `Serie ${se}${m[1] ? ` · lado ${m[1]}` : ""}` : ph); });
 export const done = page => page.evaluate(() => JSON.parse(localStorage.getItem("wk.active")).exercises.map(e => e.sets.map(s => (s.done ? 1 : 0)).join("")).join(" "));
