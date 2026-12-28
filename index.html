@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-xf2r6Lr/JMTwmPrxlAzZW0FQ9xUbAzt6e35CrDkF3t8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-2hCpHNfy5wgO1wx9zHDdY94vllG0HAF/pAQzR4YCUxA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Usus · esta página se monta desde src/ con «npm run build» (scripts/build.mjs) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usus</title>
@@ -6096,11 +6096,18 @@ async function nsDisconnect() {
 
 /* Copia de seguridad cifrada para uno mismo, por apartados (3.7.2). Cada perfil tiene su sitio: d = usus/p/<perfil>/<apartado>
    (índice cifrado: partes, longitud, fecha) y usus/p/<perfil>/<apartado>/N (partes). Así una copia de otro perfil, o
-   de un apartado, no pisa a las demás. La copia anterior (d = usus/backup, una sola pieza) se puede seguir recuperando. */
+   de un apartado, no pisa a las demás. La copia anterior (d = usus/backup, una sola pieza) se puede seguir recuperando.
+   USU-016, a prueba de cortes: cada vez que se guarda, un id nuevo (8 cifras hexadecimales) y las partes en
+   usus/p/<perfil>/<apartado>/<id>/N; el índice, en su sitio de siempre, va al final y lleva ["set","<id>"]. Si se corta
+   antes, el índice anterior sigue apuntando a sus partes, que están enteras. Solo cuando un relé acepta el índice nuevo
+   se borran (NIP-09) las partes anteriores de ese apartado, también las del formato sin id (…/<apartado>/N).
+   Al leer valen los tres formatos: con set · sin set (…/<apartado>/N) · el primero (usus/backup). */
 const NS_SECS = [["rut", N_("Rutinas y planes")], ["ent", N_("Entrenos y progreso")], ["dia", N_("Diario, peso y ciclo")], ["aj", N_("Ajustes")]];
 const nsSecName = k => T((NS_SECS.find(s => s[0] === k) || [k, k])[1]);
 const nsD = (pid, s) => `usus/p/${pid}/${s}`;
 const nsDRe = /^usus\/p\/([^/]+)\/(rut|ent|dia|aj)$/;
+const nsSetId = () => [...crypto.getRandomValues(new Uint8Array(4))].map(b => b.toString(16).padStart(2, "0")).join("");
+const nsSetOk = v => typeof v === "string" && /^[0-9a-f]{8}$/.test(v);
 async function nsHash(text) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)))].slice(0, 12).map(b => b.toString(16).padStart(2, "0")).join(""); }
 /* Guardar: los apartados elegidos; en la copia automática, solo los que han cambiado desde la última */
 async function nsBackupSave(auto, secs) {
@@ -6113,13 +6120,19 @@ async function nsBackupSave(auto, secs) {
     const L = await nsSigner(), c = NS.cfg(), rel = nsRelays(), now = Math.floor(Date.now() / 1000), plan = [];
     for (const [s, o, sig] of todo) { const z = await gzB64(JSON.stringify(o)), parts = []; for (let i = 0; i < z.length; i += NS_PART) parts.push(z.slice(i, i + NS_PART)); plan.push({ s, z, parts, sig }); }
     const n = plan.reduce((a, x) => a + x.parts.length + 1, 0); let k = 0;
-    const put = async (d, text) => { k++; nsBusy(T("Guardando {k} de {n}… acepta en tu bunker si lo pide.", { k, n }));
-      const ev = await nsTime(L.sign({ kind: 30078, created_at: now, tags: [["d", d]], content: await nsTime(L.encrypt(c.pubkey, text), 90000) }), 90000);
+    const put = async (d, text, more) => { k++; nsBusy(T("Guardando {k} de {n}… acepta en tu bunker si lo pide.", { k, n }));
+      const ev = await nsTime(L.sign({ kind: 30078, created_at: now, tags: [["d", d], ...(more || [])], content: await nsTime(L.encrypt(c.pubkey, text), 90000) }), 90000);
       await nsTime(L.publish(rel, ev), 30000); };
+    // Las partes que ya hay (para borrar las anteriores cuando el índice nuevo esté publicado)
+    let had = []; try { had = ((await L.query(rel, { kinds: [30078], authors: [c.pubkey] })) || []).map(e => (e.tags.find(t => t[0] === "d") || [])[1] || ""); } catch {}
     for (const x of plan) {
-      for (let i = 0; i < x.parts.length; i++) await put(`${nsD(pid, x.s)}/${i}`, x.parts[i]);
-      await put(nsD(pid, x.s), JSON.stringify({ v: 2, s: x.s, parts: x.parts.length, len: x.z.length, t: Date.now(), app: APP_VERSION, profile: profName(curProf()) }));
+      const set = nsSetId(), base = nsD(pid, x.s);
+      for (let i = 0; i < x.parts.length; i++) await put(`${base}/${set}/${i}`, x.parts[i]);
+      await put(base, JSON.stringify({ v: 3, s: x.s, set, parts: x.parts.length, len: x.z.length, t: Date.now(), app: APP_VERSION, profile: profName(curProf()) }), [["set", set]]);
       h[x.s] = x.sig;
+      // Índice aceptado por un relé (publish solo vuelve si alguno lo acepta): fuera las partes anteriores de este apartado
+      const old = [...new Set(had.filter(d => d.startsWith(base + "/") && !d.startsWith(`${base}/${set}/`)))];
+      if (old.length) try { const del = await nsTime(L.sign({ kind: 5, created_at: now, tags: old.map(d => ["a", `30078:${c.pubkey}:${d}`]), content: "" }), 90000); await nsTime(L.publish(rel, del), 30000); } catch {}
     }
     NS.save({ ...NS.cfg(), h, lastBk: Date.now(), seen: now }); LS.set("wk.lastBackup", Date.now()); state.nsNewer = null; state.nsBk = null;
     toast(T("Copia guardada en Nostr"));
@@ -6156,8 +6169,10 @@ async function nsBackupRestore(pid, secs) {
     for (const [d, mev] of pieces) {
       nsBusy(T("Descifrando… acepta en tu bunker si lo pide."));
       const man = JSON.parse(await nsTime(L.decrypt(c.pubkey, mev.content), 90000)); let z = "";
+      // Con set (USU-016): …/<apartado>/<set>/N; sin set (formato anterior): …/<apartado>/N; usus/backup: una sola pieza
+      const tag = (mev.tags.find(t => t[0] === "set") || [])[1], set = nsSetOk(man.set) ? man.set : nsSetOk(tag) ? tag : null, pre = set ? `${d}/${set}` : d;
       for (let i = 0; i < man.parts; i++) { nsBusy(T("Recuperando {k} de {n}…", { k: i + 1, n: man.parts }));
-        const ev = await q(`${d}/${i}`); if (!ev) throw new Error(T("falta una parte")); z += await nsTime(L.decrypt(c.pubkey, ev.content), 90000); }
+        const ev = await q(`${pre}/${i}`); if (!ev) throw new Error(T("falta una parte")); z += await nsTime(L.decrypt(c.pubkey, ev.content), 90000); }
       if (z.length !== man.len) throw new Error(T("copia incompleta"));
       all = { ...all, ...JSON.parse(await gunB64(z)) }; seen = Math.max(seen, mev.created_at);
     }

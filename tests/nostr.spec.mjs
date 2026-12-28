@@ -303,3 +303,80 @@ test("copia de Nostr con ids maliciosos: al recuperarla no se ejecuta nada y los
   expect((await ls(p2, "wk.routines")).find(r => r.name === "Mala").id).toMatch(/^[A-Za-z0-9_-]{1,64}$/);
   expect(e2).toEqual([]);
 });
+
+/* USU-016: copia a prueba de cortes. Las partes van en …/<apartado>/<set>/N y el índice, al final, con ["set", id]. */
+const dOfE = e => (e.tags.find(t => t[0] === "d") || [])[1];
+const R = n => [{ id: "r" + n, name: "Rutina " + n, block: "empuje", variant: "", days: [1], exercises: [{ name: "Flexiones", sets: 2, reps: 8, type: "reps" }] }];
+async function saveBk(page) { await nav(page, "data"); await page.locator('[data-stab="nostr"]').click(); await page.locator('[data-act="ns-bk-save"]').click(); await page.locator('[data-act="ns-bk-go"]').click(); }
+async function restoreBk(page) { await nav(page, "data"); await page.locator('[data-stab="nostr"]').click(); await page.locator('[data-act="ns-bk-load"]').click(); await page.locator('[data-act="ns-bk-go"]').click(); }
+
+test("copia en Nostr: partes con id nuevo, índice al final con set y, después, se borran las anteriores (USU-016)", async ({ page, context }) => {
+  await mockNostr(page, []);
+  const errors = await openApp(page, { data: { "wk.nostr": CFG, "wk.routines": R(1) } });
+  await saveBk(page); await expect(page.locator("#toast")).toContainText("Copia guardada en Nostr");
+  let evs = await page.evaluate(() => window.__ev);
+  const man = evs.find(e => dOfE(e) === "usus/p/main/rut"), set1 = man.tags.find(t => t[0] === "set")[1];
+  expect(set1).toMatch(/^[0-9a-f]{8}$/); expect(JSON.parse(man.content.slice(4))).toMatchObject({ v: 3, set: set1 });
+  expect(evs.filter(e => dOfE(e)?.startsWith("usus/p/main/rut/")).every(e => dOfE(e).startsWith(`usus/p/main/rut/${set1}/`))).toBe(true);
+  // El índice se publica después de sus partes
+  const order = await page.evaluate(() => window.__d.filter(d => d?.startsWith("usus/p/main/rut")));
+  expect(order[order.length - 1]).toBe("usus/p/main/rut");
+  // Segunda copia: set nuevo y borrado (NIP-09) de las partes de la primera, solo de ese apartado
+  await page.evaluate(() => { localStorage.setItem("wk.routines", JSON.stringify([{ id: "r2", name: "Rutina 2", block: "empuje", variant: "", days: [1], exercises: [] }])); });
+  await page.reload(); await page.waitForTimeout(400); await page.evaluate(e => { window.__ev = e; }, evs);   // el simulador empieza vacío al recargar
+  await saveBk(page); await expect(page.locator("#toast")).toContainText("Copia guardada en Nostr");
+  evs = await page.evaluate(() => window.__ev);
+  const set2 = evs.find(e => dOfE(e) === "usus/p/main/rut").tags.find(t => t[0] === "set")[1]; expect(set2).not.toBe(set1);
+  const dels = evs.filter(e => e.kind === 5), a = dels.flatMap(e => e.tags.filter(t => t[0] === "a").map(t => t[1]));
+  expect(a).toContain(`30078:${PK}:usus/p/main/rut/${set1}/0`);
+  expect(a.some(x => x.includes(`/${set2}/`))).toBe(false);                               // nunca las nuevas
+  expect(a.every(x => x.startsWith(`30078:${PK}:usus/p/main/`))).toBe(true);
+  // Se recupera la última en otro móvil
+  const p2 = await context.newPage(); await mockNostr(p2, evs.filter(e => e.kind !== 5));
+  await openApp(p2, { data: { "wk.nostr": CFG, "wk.routines": [] } }); await restoreBk(p2);
+  await expect.poll(async () => ((await ls(p2, "wk.routines")) || []).map(r => r.name)).toEqual(["Rutina 2"]);
+  expect(errors).toEqual([]);
+});
+
+test("copia en Nostr: si se corta tras la segunda parte, la copia anterior se recupera entera (USU-016)", async ({ page, context }) => {
+  await mockNostr(page, []);
+  await openApp(page, { data: { "wk.nostr": CFG, "wk.routines": R(1), "wk.sessions": [] } });
+  await saveBk(page); await expect(page.locator("#toast")).toContainText("Copia guardada en Nostr");
+  const before = await page.evaluate(() => window.__ev);
+  // Muchos datos para que haya varias partes, y el relé deja de responder tras la segunda
+  await page.evaluate(() => { const big = Array.from({ length: 400 }, (_, i) => ({ id: "x" + i, name: "Rutina larga " + i + " " + Array.from({ length: 30 }, () => Math.random().toString(36).slice(2)).join(""), block: "empuje", variant: "", days: [], exercises: [] }));
+    localStorage.setItem("wk.routines", JSON.stringify(big)); });
+  await page.reload(); await page.waitForTimeout(400); await page.evaluate(e => { window.__ev = e; }, before);
+  await page.evaluate(() => { const pub = window.UsusNostr.publish; let n = 0; window.UsusNostr.publish = async (r, ev) => { if (++n > 2) throw new Error("relé caído"); return pub.call(window.UsusNostr, r, ev); }; });
+  await saveBk(page); await expect(page.locator("#toast")).toContainText("No se pudo guardar la copia en Nostr");
+  const after = await page.evaluate(() => window.__ev);
+  expect(after.filter(e => dOfE(e)?.startsWith("usus/p/main/rut/")).length - before.filter(e => dOfE(e)?.startsWith("usus/p/main/rut/")).length).toBe(2);   // las dos partes nuevas que llegaron
+  expect(after.filter(e => dOfE(e)?.startsWith("usus/p/main/rut/")).length).toBeGreaterThan(before.filter(e => dOfE(e)?.startsWith("usus/p/main/rut/")).length);   // llegaron partes nuevas
+  expect(after.find(e => dOfE(e) === "usus/p/main/rut").id).toBe(before.find(e => dOfE(e) === "usus/p/main/rut").id);   // el índice sigue siendo el anterior
+  const p2 = await context.newPage(); await mockNostr(p2, after);
+  const e2 = await openApp(p2, { data: { "wk.nostr": CFG, "wk.routines": [] } }); await restoreBk(p2);
+  await expect.poll(async () => ((await ls(p2, "wk.routines")) || []).map(r => r.name)).toEqual(["Rutina 1"]);
+  expect(e2).toEqual([]);
+});
+
+test("copia en Nostr: se leen el formato sin set (…/<apartado>/N) y, al guardar, se borran sus partes (USU-016)", async ({ page, context }) => {
+  // Copia hecha con una versión anterior: índice v2 sin set y partes en …/rut/0
+  const p0 = await context.newPage(); await mockNostr(p0, []);
+  await openApp(p0, { data: { "wk.nostr": CFG, "wk.routines": R(7) } });
+  await p0.evaluate(() => { const pub = window.UsusNostr.publish, sign = window.UsusNostr.sign;
+    window.UsusNostr.sign = async ev => { const d = (ev.tags.find(t => t[0] === "d") || [])[1] || ""; const m = /^(usus\/p\/main\/[a-z]+)\/[0-9a-f]{8}\/(\d+)$/.exec(d);
+      if (m) ev = { ...ev, tags: [["d", `${m[1]}/${m[2]}`]] }; else if (/^usus\/p\/main\/[a-z]+$/.test(d)) ev = { ...ev, tags: [["d", d]], content: (() => { const j = JSON.parse(ev.content.slice(4)); delete j.set; j.v = 2; return "enc:" + JSON.stringify(j); })() };
+      return sign.call(window.UsusNostr, ev); }; });
+  await saveBk(p0); await expect(p0.locator("#toast")).toContainText("Copia guardada en Nostr");
+  const old = (await p0.evaluate(() => window.__ev)).filter(e => e.kind !== 5);
+  expect(old.some(e => dOfE(e) === "usus/p/main/rut/0")).toBe(true); expect(old.some(e => e.tags.some(t => t[0] === "set"))).toBe(false);
+  // Esta versión la recupera…
+  await mockNostr(page, old);
+  const errors = await openApp(page, { data: { "wk.nostr": CFG, "wk.routines": [] } }); await restoreBk(page);
+  await expect.poll(async () => ((await ls(page, "wk.routines")) || []).map(r => r.name)).toEqual(["Rutina 7"]);
+  // …y al guardar, borra las partes del formato anterior
+  await saveBk(page); await expect(page.locator("#toast")).toContainText("Copia guardada en Nostr");
+  const a = (await page.evaluate(() => window.__ev)).filter(e => e.kind === 5).flatMap(e => e.tags.map(t => t[1]));
+  expect(a).toContain(`30078:${PK}:usus/p/main/rut/0`);
+  expect(errors).toEqual([]);
+});
