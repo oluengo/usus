@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-qKkNDXt+AN/oD6b8L29aJ9hXbcF72ufbPKNxzIup06M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-xZEFAOsQmDO16E+cwRbaOXNgK1czlVBDaQLWm3VUf1M='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Usus · esta página se monta desde src/ con «npm run build» (scripts/build.mjs) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usus</title>
@@ -3068,7 +3068,8 @@ function sessionPanel(a, sheet) {
 /* Material que hace falta, antes de iniciar: una línea discreta */
 function preMats(a) {
   if (!CAT && a.exercises.some(e => e.xid)) loadCatalog().then(c => c && render());   // el material de los del catálogo está en él, aunque esté oculto
-  const r = state.routines.find(x => x.id === a.rid), m = matsNeeded([...a.exercises, ...(r?.exercises || [])]);   // el material propio está en la rutina if (!m.keys.length && !m.other.length) return `<p class="premat"><span class="muted">${T("Material")}:</span> ${T("ninguno, solo suelo")}</p>`;
+  const r = state.routines.find(x => x.id === a.rid), m = matsNeeded([...a.exercises, ...(r?.exercises || [])]);   // el material propio está en la rutina
+  if (!m.keys.length && !m.other.length) return `<p class="premat"><span class="muted">${T("Material")}:</span> ${T("ninguno, solo suelo")}</p>`;
   return `<p class="premat"><span class="muted">${T("Material")}:</span> ${m.keys.map(k => `<span class="pmi${haveMat(k) ? "" : " no"}">${matIco(k)}${T(MAT[k][0])}</span>`).join("")}${m.other.map(o => `<span class="pmi">${esc(o)}</span>`).join("")}</p>`;
 }
 /* Antes de iniciar: se revisa la sesión; el reloj y las series quedan bloqueados */
