@@ -1524,6 +1524,9 @@ msgstr "Backup on Nostr: the full backup, compressed and encrypted so only you c
 msgid "Copia en Nostr"
 msgstr "Backup on Nostr"
 
+msgid "Copia en Nostr a prueba de cortes: si se corta mientras se guarda, la copia anterior sigue entera. Las versiones de Usus anteriores a esta no leen las copias nuevas: actualiza Usus en todos tus dispositivos."
+msgstr "Nostr backup that survives interruptions: if saving is cut off, the previous backup stays whole. Usus versions older than this one can't read the new backups: update Usus on all your devices."
+
 msgid "Copia en Nostr por apartados: rutinas y planes, entrenos y progreso, diario, peso y ciclo, y ajustes. Al guardar y al recuperar eliges cuáles."
 msgstr "Nostr backup by sections: routines and plans, workouts and progress, diary, weight and cycle, and settings. When saving and restoring you choose which."
 

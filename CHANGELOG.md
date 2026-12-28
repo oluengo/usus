@@ -2,6 +2,15 @@
 
 All Usus versions. Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); [SemVer](https://semver.org/) numbering (MAJOR.MINOR.PATCH).
 
+## [3.19.0] — 2026-12-28
+
+- Nostr backup that survives interruptions: if saving is cut off, the previous backup stays whole. Usus versions older than this one can't read the new backups: update Usus on all your devices (Tansu reads them since 0.5.7).
+- Security: a content security policy (CSP) in the web app and the APK, so code slipped into the page can't run.
+- Offline: a missing page or an image from another site is no longer stored as if it were the app.
+- A session that needs no equipment says “Material: none, just the floor” again.
+- The beta channel is retired: /usus/beta/ now shows how to move its data to Usus (nothing is deleted).
+- Landing: the release date is plain text and the gallery can be scrolled with the keyboard.
+
 ## [3.18.1] — 2026-12-28
 
 - Security: importing a full backup (file or Nostr) now cleans the identifiers of routines, sessions, plans and the rest, and every value the app writes into the page is escaped. A crafted backup can no longer run code in Usus.

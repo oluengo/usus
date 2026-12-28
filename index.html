@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-2hCpHNfy5wgO1wx9zHDdY94vllG0HAF/pAQzR4YCUxA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GTbYss/FA/aXeXkFHs0NxYk/kehb94aHsyzjeDGUH6U=' 'sha256-2xdRmcnpe7WZaT0NBrGnmDgq4SQVSXpQ9bD4hw/PLJQ=' 'sha256-NKRl9IylnY35nJuX5vEkMapfQkMo8NzxbZJE7WNtG8Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; font-src 'self'; media-src 'self' data: blob:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <!-- Usus · esta página se monta desde src/ con «npm run build» (scripts/build.mjs) -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Usus</title>
@@ -1298,7 +1298,7 @@ function lastSetsFor(ref) {
   }
   return null;
 }
-const APP_VERSION = "3.18.1";
+const APP_VERSION = "3.19.0";
 const THEMES = [["protector", "Protector", "Oscuro cálido, sin azul"], ["dark", "Oscuro", "Neutro"], ["light", "Claro", "Para el día"], ["auto", "Automático", "Sigue al sistema"]];
 const curTheme = () => document.documentElement.dataset.theme || "auto";
 function applyTheme(t) {
@@ -4810,6 +4810,9 @@ function installBlock() {
 }
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.19.0", [
+    N_("Copia en Nostr a prueba de cortes: si se corta mientras se guarda, la copia anterior sigue entera. Las versiones de Usus anteriores a esta no leen las copias nuevas: actualiza Usus en todos tus dispositivos.")
+  ]],
   ["3.18.0", [
     N_("App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium."),
     N_("Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad.")
@@ -8418,6 +8421,7 @@ const I18N = {
     "Copia de seguridad": "Còpia de seguretat",
     "Copia de seguridad en Nostr: la copia completa, comprimida y cifrada para que solo tú puedas leerla. «Guardar copia en Nostr» y «Recuperar de Nostr», por ejemplo para pasar tus datos a otro móvil.": "Còpia de seguretat a Nostr: la còpia completa, comprimida i xifrada perquè només tu la puguis llegir. «Desar còpia a Nostr» i «Recuperar de Nostr», per exemple per passar les teves dades a un altre mòbil.",
     "Copia en Nostr": "Còpia a Nostr",
+    "Copia en Nostr a prueba de cortes: si se corta mientras se guarda, la copia anterior sigue entera. Las versiones de Usus anteriores a esta no leen las copias nuevas: actualiza Usus en todos tus dispositivos.": "Còpia a Nostr a prova de talls: si es talla mentre es desa, la còpia anterior continua sencera. Les versions d'Usus anteriors a aquesta no llegeixen les còpies noves: actualitza Usus a tots els teus dispositius.",
     "Copia en Nostr por apartados: rutinas y planes, entrenos y progreso, diario, peso y ciclo, y ajustes. Al guardar y al recuperar eliges cuáles.": "Còpia a Nostr per apartats: rutines i plans, entrenaments i progrés, diari, pes i cicle, i ajustos. En desar i en recuperar tries quins.",
     "Copia guardada en Nostr": "Còpia desada a Nostr",
     "copia incompleta": "còpia incompleta",
@@ -10461,6 +10465,7 @@ const I18N = {
     "Copia de seguridad": "Backup",
     "Copia de seguridad en Nostr: la copia completa, comprimida y cifrada para que solo tú puedas leerla. «Guardar copia en Nostr» y «Recuperar de Nostr», por ejemplo para pasar tus datos a otro móvil.": "Backup on Nostr: the full backup, compressed and encrypted so only you can read it. “Save backup to Nostr” and “Restore from Nostr”, for example to move your data to another phone.",
     "Copia en Nostr": "Backup on Nostr",
+    "Copia en Nostr a prueba de cortes: si se corta mientras se guarda, la copia anterior sigue entera. Las versiones de Usus anteriores a esta no leen las copias nuevas: actualiza Usus en todos tus dispositivos.": "Nostr backup that survives interruptions: if saving is cut off, the previous backup stays whole. Usus versions older than this one can't read the new backups: update Usus on all your devices.",
     "Copia en Nostr por apartados: rutinas y planes, entrenos y progreso, diario, peso y ciclo, y ajustes. Al guardar y al recuperar eliges cuáles.": "Nostr backup by sections: routines and plans, workouts and progress, diary, weight and cycle, and settings. When saving and restoring you choose which.",
     "Copia guardada en Nostr": "Backup saved on Nostr",
     "copia incompleta": "incomplete backup",

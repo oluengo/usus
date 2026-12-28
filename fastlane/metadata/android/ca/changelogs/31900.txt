@@ -1,0 +1,5 @@
+• Nostr backup that survives interruptions: if saving is cut off, the previous backup stays whole. Usus versions older than this one can't read the new backups: update Usus on all your devices.
+• Security: a content security policy in the web app and the APK, so code slipped into the page can't run.
+• Offline: a missing page or an image from another site is no longer stored as if it were the app.
+• A session that needs no equipment says “Material: none, just the floor” again.
+…

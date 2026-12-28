@@ -1,5 +1,8 @@
 /* ---------- Novedades (una vez por versión; historial al tocar la versión) ---------- */
 const CHANGES = [  // Novedades: solo en castellano; las traducciones, en i18n/*.po
+  ["3.19.0", [
+    N_("Copia en Nostr a prueba de cortes: si se corta mientras se guarda, la copia anterior sigue entera. Las versiones de Usus anteriores a esta no leen las copias nuevas: actualiza Usus en todos tus dispositivos.")
+  ]],
   ["3.18.0", [
     N_("App Android: se actualiza dentro de la app. El aviso y «Buscar ahora» llevan a «Actualizar a X»: Usus descarga el APK de GitHub, solo lo instala si la firma es la misma que la de tu app y Android te pide confirmar (tus datos se conservan). Vale aunque la instalaras desde Zapstore u Obtainium."),
     N_("Permisos: las notificaciones se piden solo al activar el aviso; «Instalar apps desconocidas», solo al pulsar «Actualizar». Usus nunca se instala sola. Lo explica Ajustes › Privacidad.")

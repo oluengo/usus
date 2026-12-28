@@ -1524,6 +1524,9 @@ msgstr "Còpia de seguretat a Nostr: la còpia completa, comprimida i xifrada pe
 msgid "Copia en Nostr"
 msgstr "Còpia a Nostr"
 
+msgid "Copia en Nostr a prueba de cortes: si se corta mientras se guarda, la copia anterior sigue entera. Las versiones de Usus anteriores a esta no leen las copias nuevas: actualiza Usus en todos tus dispositivos."
+msgstr "Còpia a Nostr a prova de talls: si es talla mentre es desa, la còpia anterior continua sencera. Les versions d'Usus anteriors a aquesta no llegeixen les còpies noves: actualitza Usus a tots els teus dispositius."
+
 msgid "Copia en Nostr por apartados: rutinas y planes, entrenos y progreso, diario, peso y ciclo, y ajustes. Al guardar y al recuperar eliges cuáles."
 msgstr "Còpia a Nostr per apartats: rutines i plans, entrenaments i progrés, diari, pes i cicle, i ajustos. En desar i en recuperar tries quins."
 

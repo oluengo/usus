@@ -29,10 +29,11 @@
 <td width="25%"><img src="screenshots/06-progress.jpg" alt="Progress"></td>
 </tr></table>
 
-## Latest version: 3.18.1
+## Latest version: 3.19.0
 
-- Security: importing a full backup (file or Nostr) cleans its identifiers and everything written into the page is escaped, so a crafted backup can't run code.
-- Since 3.18.0, the Android app updates itself from inside the app (Settings › Updates), always with Android's confirmation.
+- Nostr backup that survives interruptions: the previous backup stays whole if saving is cut off. Older Usus versions can't read the new backups, so update Usus everywhere (Tansu reads them since 0.5.7).
+- Security: a content security policy (CSP) in the web app and the APK.
+- The beta channel is retired; /usus/beta/ explains how to move its data to Usus.
 
 All versions: [CHANGELOG](CHANGELOG.md) · [Releases](https://github.com/oluengo/usus/releases)
 
